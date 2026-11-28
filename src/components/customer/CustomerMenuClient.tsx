@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import {
@@ -34,6 +34,8 @@ import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { MenuDetailModal } from "./MenuDetailModal";
 import { CartDrawer } from "./CartDrawer";
+
+const emptySubscribe = () => () => {};
 
 interface CustomerMenuClientProps {
   store: Store;
@@ -114,6 +116,7 @@ export function CustomerMenuClient({
   vouchers = [],
   mejaParam,
 }: CustomerMenuClientProps) {
+  const isClient = useSyncExternalStore(emptySubscribe, () => true, () => false);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>("all");
   const [activeMenu, setActiveMenu] = useState<Menu | null>(null);
@@ -487,7 +490,7 @@ export function CustomerMenuClient({
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-5 pt-4 pb-28 space-y-4 sm:space-y-5">
+      <main className="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-5 pt-4 pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))] sm:pb-28 space-y-4 sm:space-y-5">
         {/* Store Closed Guard Banner */}
         {!store.is_open && (
           <div className="bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 rounded-2xl p-3.5 flex items-center gap-3 text-rose-700 dark:text-rose-300">
@@ -828,83 +831,87 @@ export function CustomerMenuClient({
       </main>
 
       {/* Floating Bottom Bar Glass/Blur: Pesanan Saya, Voucher, WA, Keranjang */}
-      <div className="fixed bottom-0 inset-x-0 z-40 bg-white/80 dark:bg-[#111827]/85 backdrop-blur-md border-t border-sky-200/70 dark:border-slate-800 shadow-[0_-4px_24px_rgba(15,23,42,0.08)]">
-        <div className="max-w-5xl mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            {/* Pesanan Saya Button with Small Processing Dot (no count number) */}
-            <button
-              type="button"
-              onClick={() => setIsOrderStatusOpen(true)}
-              className="relative inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-2.5 rounded-full bg-[#F8FAFC] dark:bg-[#090D16] border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 hover:border-[#2563EB] transition shrink-0"
-            >
-              <span className="relative inline-flex">
-                <ClipboardList className="w-4 h-4 text-[#2563EB]" />
-                {hasInProgressOrder && (
-                  <span
-                    className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-white dark:ring-[#090D16] animate-pulse"
-                    aria-label="Ada pesanan sedang diproses"
-                  />
-                )}
-              </span>
-              <span>Pesanan Saya</span>
-            </button>
+      {isClient &&
+        createPortal(
+          <div className="fixed bottom-0 inset-x-0 z-40 bg-white/85 dark:bg-[#111827]/85 backdrop-blur-md border-t border-sky-200/70 dark:border-slate-800 shadow-[0_-4px_24px_rgba(15,23,42,0.08)] pb-[env(safe-area-inset-bottom,0px)]">
+            <div className="max-w-5xl mx-auto px-2.5 sm:px-5 py-2.5 flex items-center justify-between gap-1.5 sm:gap-2">
+              <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                {/* Pesanan Saya Button with Small Processing Dot (no count number) */}
+                <button
+                  type="button"
+                  onClick={() => setIsOrderStatusOpen(true)}
+                  className="relative inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-full bg-[#F8FAFC] dark:bg-[#090D16] border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 hover:border-[#2563EB] transition shrink-0"
+                >
+                  <span className="relative inline-flex">
+                    <ClipboardList className="w-4 h-4 text-[#2563EB]" />
+                    {hasInProgressOrder && (
+                      <span
+                        className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-white dark:ring-[#090D16] animate-pulse"
+                        aria-label="Ada pesanan sedang diproses"
+                      />
+                    )}
+                  </span>
+                  <span>Pesanan Saya</span>
+                </button>
 
-            {/* Voucher Promo Button */}
-            {activeVouchers.length > 0 && (
+                {/* Voucher Promo Button */}
+                {activeVouchers.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setIsPromoModalOpen(true)}
+                    aria-label="Lihat Voucher Promo"
+                    title="Lihat Voucher Promo"
+                    className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300 flex items-center justify-center hover:bg-amber-100 dark:hover:bg-amber-900/50 transition shrink-0"
+                  >
+                    <TicketPercent className="w-4 h-4" />
+                  </button>
+                )}
+
+                {/* WhatsApp Button */}
+                {store.show_wa && store.wa_number && (
+                  <a
+                    href={buildWhatsAppUrl(
+                      store.wa_number,
+                      store.name,
+                      tableBadgeText
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Hubungi WhatsApp Resto"
+                    title="Hubungi WhatsApp Resto"
+                    className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-400 flex items-center justify-center hover:bg-emerald-100 dark:hover:bg-emerald-900/50 transition shrink-0"
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                  </a>
+                )}
+              </div>
+
+              {/* Checkout / Cart Button (Always Visible) */}
               <button
                 type="button"
-                onClick={() => setIsPromoModalOpen(true)}
-                aria-label="Lihat Voucher Promo"
-                title="Lihat Voucher Promo"
-                className="w-10 h-10 rounded-full bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300 flex items-center justify-center hover:bg-amber-100 dark:hover:bg-amber-900/50 transition shrink-0"
+                onClick={() => setIsCartOpen(true)}
+                className="flex-1 sm:flex-none min-w-0 sm:min-w-[240px] py-2 sm:py-2.5 px-3 sm:px-4 rounded-full text-white shadow-md flex items-center justify-between gap-2 transition active:scale-[0.99]"
+                style={{
+                  backgroundColor:
+                    totalItems > 0 && store.is_open ? accentColor : "#475569",
+                }}
               >
-                <TicketPercent className="w-4 h-4" />
+                <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                  <ShoppingBag className="w-4 h-4 shrink-0" />
+                  <span className="text-xs sm:text-sm font-bold font-mono tabular-nums truncate">
+                    {!store.is_open
+                      ? `Tutup • ${totalItems} Item`
+                      : `${totalItems} Item`}
+                  </span>
+                </div>
+                <span className="text-xs sm:text-sm font-extrabold font-mono tabular-nums shrink-0">
+                  {formatRupiah(totalPrice)}
+                </span>
               </button>
-            )}
-
-            {/* WhatsApp Button */}
-            {store.show_wa && store.wa_number && (
-              <a
-                href={buildWhatsAppUrl(
-                  store.wa_number,
-                  store.name,
-                  tableBadgeText
-                )}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Hubungi WhatsApp Resto"
-                title="Hubungi WhatsApp Resto"
-                className="w-10 h-10 rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-400 flex items-center justify-center hover:bg-emerald-100 dark:hover:bg-emerald-900/50 transition shrink-0"
-              >
-                <MessageCircle className="w-4 h-4" />
-              </a>
-            )}
-          </div>
-
-          {/* Checkout / Cart Button (Always Visible) */}
-          <button
-            type="button"
-            onClick={() => setIsCartOpen(true)}
-            className="flex-1 sm:flex-none sm:min-w-[240px] py-2.5 px-4 rounded-full text-white shadow-md flex items-center justify-between gap-3 transition active:scale-[0.99]"
-            style={{
-              backgroundColor:
-                totalItems > 0 && store.is_open ? accentColor : "#475569",
-            }}
-          >
-            <div className="flex items-center gap-2">
-              <ShoppingBag className="w-4 h-4 shrink-0" />
-              <span className="text-xs sm:text-sm font-bold font-mono tabular-nums">
-                {!store.is_open
-                  ? `Tutup • ${totalItems} Item`
-                  : `${totalItems} Item`}
-              </span>
             </div>
-            <span className="text-xs sm:text-sm font-extrabold font-mono tabular-nums">
-              {formatRupiah(totalPrice)}
-            </span>
-          </button>
-        </div>
-      </div>
+          </div>,
+          document.body
+        )}
 
       {/* Menu Detail Modal */}
       {activeMenu && (
