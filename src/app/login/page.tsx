@@ -21,6 +21,7 @@ import { MukaroLogo } from "@/components/MukaroLogo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { getStoredReferralCode } from "@/components/ReferralTracker";
 import { TRIAL_DAYS_REFERRAL, TRIAL_DAYS_STANDARD } from "@/lib/subscription";
+import { DEMO_ACCOUNTS_SUMMARY } from "@/lib/demo-data";
 
 function subscribeNoop() {
   return () => {};
@@ -604,6 +605,65 @@ export default function LoginPage() {
               </button>
             )}
           </form>
+        </div>
+
+        {/* Quick Access 3 Demo Accounts (Starter, Pro, Enterprise) */}
+        <div className="bg-white/90 dark:bg-[#111827]/95 border border-[#E2E8F0] dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3 shadow-xs">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-extrabold text-[#0F172A] dark:text-slate-100">
+              Akses Cepat 3 Akun Demo
+            </p>
+            <span className="text-[10px] font-mono text-[#475569] dark:text-slate-400">
+              PIN Karyawan: 1234
+            </span>
+          </div>
+          <div className="grid grid-cols-1 gap-2">
+            {DEMO_ACCOUNTS_SUMMARY.map((demo) => (
+              <div
+                key={demo.slug}
+                className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#F8FAFC] dark:bg-[#090D16] border border-[#E2E8F0] dark:border-slate-800"
+              >
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <span className="px-1.5 py-0.5 rounded bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-blue-300 text-[10px] font-extrabold uppercase">
+                      {demo.tier}
+                    </span>
+                    <span className="text-xs font-bold text-[#0F172A] dark:text-slate-100 truncate">
+                      {demo.name}
+                    </span>
+                  </div>
+                  <p className="text-[10px] font-mono text-[#475569] dark:text-slate-400 mt-0.5 truncate">
+                    /{demo.slug} • {demo.statusLabel}
+                  </p>
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <Link
+                    href={`/${demo.slug}`}
+                    className="px-2.5 py-1.5 rounded-lg border border-[#E2E8F0] dark:border-slate-700 bg-white dark:bg-[#111827] text-[11px] font-bold text-[#0F172A] dark:text-slate-200 hover:border-[#2563EB] transition"
+                  >
+                    Menu
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMode("login");
+                      setLoginRole("staff");
+                      setStaffSlug(demo.slug);
+                      setStaffName(`Kasir ${demo.tier}`);
+                      setStaffPin(demo.staffPin);
+                      setError(null);
+                      setInfo(
+                        `Form Karyawan diisi untuk ${demo.name} (/${demo.slug}). Klik Masuk untuk mencoba.`
+                      );
+                    }}
+                    className="px-2.5 py-1.5 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-[11px] font-bold transition"
+                  >
+                    Login Staf
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </div>

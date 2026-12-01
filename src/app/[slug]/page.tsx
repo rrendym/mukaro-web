@@ -2,11 +2,7 @@ import React from "react";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
-import {
-  DEMO_CATEGORIES,
-  DEMO_MENUS,
-  DEMO_STORE,
-} from "@/lib/demo-data";
+import { getDemoStoreBundle } from "@/lib/demo-data";
 import { Category, Menu, Store, Voucher } from "@/types/database";
 import { CustomerMenuClient } from "@/components/customer/CustomerMenuClient";
 import { MukaroLogo } from "@/components/MukaroLogo";
@@ -65,10 +61,16 @@ export default async function StoreMenuPage({
       menus = (menuData as Menu[]) || [];
       vouchers = (voucherData as Voucher[]) || [];
     }
-  } else if (slug === "kopi-senja") {
-    store = DEMO_STORE;
-    categories = DEMO_CATEGORIES;
-    menus = DEMO_MENUS;
+  }
+
+  if (!store) {
+    const demoBundle = getDemoStoreBundle(slug);
+    if (demoBundle) {
+      store = demoBundle.store;
+      categories = demoBundle.categories;
+      menus = demoBundle.menus;
+      vouchers = demoBundle.vouchers;
+    }
   }
 
   if (!store) {

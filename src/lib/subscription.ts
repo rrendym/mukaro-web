@@ -43,9 +43,15 @@ export interface SubscriptionCheckResult {
   formattedExpiredAt: string;
 }
 
+const DEMO_STORE_SLUGS = new Set([
+  "kopi-senja",
+  "demo-starter",
+  "demo-enterprise",
+]);
+
 /**
  * Checks whether a store's SaaS subscription is active or expired.
- * Demo store ('kopi-senja') remains accessible unless explicitly set to 'expired'.
+ * Demo stores ('kopi-senja', 'demo-starter', 'demo-enterprise') remain accessible unless explicitly set to 'expired'.
  */
 export function checkStoreSubscription(
   store: Pick<Store, "slug" | "subscription_status" | "expired_at">
@@ -66,11 +72,11 @@ export function checkStoreSubscription(
   const daysRemaining = Math.max(0, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
   const isTrial = store.subscription_status === "trial";
 
-  if (store.slug === "kopi-senja" && store.subscription_status !== "expired") {
+  if (DEMO_STORE_SLUGS.has(store.slug) && store.subscription_status !== "expired") {
     return {
       isExpired: false,
-      isTrial: false,
-      daysRemaining: 365,
+      isTrial,
+      daysRemaining: isTrial ? Math.max(1, daysRemaining || 14) : 365,
       expiredAtDate,
       formattedExpiredAt,
     };
