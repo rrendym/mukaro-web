@@ -30,6 +30,7 @@ import { Store } from "@/types/database";
 import { createClient } from "@/lib/supabase/client";
 import { formatRupiah, slugify } from "@/lib/format";
 import { getStorePlanTier } from "@/lib/subscription";
+import { AdminRole, isStaffAllowedPath } from "@/lib/auth-role";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { MukaroLogo } from "@/components/MukaroLogo";
 import { ScrollToTopButton } from "@/components/ScrollToTopButton";
@@ -38,6 +39,8 @@ interface AdminShellProps {
   store: Store;
   ownerStores?: Store[];
   userEmail?: string;
+  userRole?: AdminRole;
+  staffName?: string;
   children: React.ReactNode;
 }
 
@@ -46,6 +49,8 @@ interface SidebarContentProps {
   ownerStores: Store[];
   canAddBranch: boolean;
   userEmail: string;
+  userRole: AdminRole;
+  staffName?: string;
   isOpen: boolean;
   togglingOpen: boolean;
   pathname: string;
@@ -69,6 +74,8 @@ function SidebarContent({
   ownerStores,
   canAddBranch,
   userEmail,
+  userRole,
+  staffName,
   isOpen,
   togglingOpen,
   pathname,
@@ -86,7 +93,11 @@ function SidebarContent({
         {/* Top Brand: Blue Geometric Mukaro Logo */}
         <div className="px-2 pt-1 flex items-center justify-between">
           <Link
-            href={`/${store.slug}/admin`}
+            href={
+              userRole === "staff"
+                ? `/${store.slug}/admin/orders`
+                : `/${store.slug}/admin`
+            }
             prefetch={true}
             className="inline-flex items-center"
           >
@@ -103,36 +114,47 @@ function SidebarContent({
           </button>
         </div>
 
-        {/* Outlet Switcher Dropdown */}
-        <div className="space-y-2">
-          <div className="flex items-center justify-between px-1">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-              Cabang Aktif ({ownerStores.length})
-            </span>
-            {canAddBranch && (
-              <button
-                type="button"
-                onClick={onOpenAddBranch}
-                className="inline-flex items-center gap-1 text-[11px] font-bold text-[#2563EB] hover:underline cursor-pointer"
-              >
-                <Plus className="w-3 h-3" />
-                <span>Tambah Cabang</span>
-              </button>
-            )}
+        {/* Outlet Switcher Dropdown (Owner only) */}
+        {userRole === "owner" ? (
+          <div className="space-y-2">
+            <div className="flex items-center justify-between px-1">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                Cabang Aktif ({ownerStores.length})
+              </span>
+              {canAddBranch && (
+                <button
+                  type="button"
+                  onClick={onOpenAddBranch}
+                  className="inline-flex items-center gap-1 text-[11px] font-bold text-[#2563EB] hover:underline cursor-pointer"
+                >
+                  <Plus className="w-3 h-3" />
+                  <span>Tambah Cabang</span>
+                </button>
+              )}
+            </div>
+            <select
+              value={store.slug}
+              onChange={(e) => onSwitchStore(e.target.value)}
+              aria-label="Pilih cabang outlet"
+              className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[#2563EB]"
+            >
+              {ownerStores.map((s) => (
+                <option key={s.id} value={s.slug}>
+                  {s.name} (/{s.slug})
+                </option>
+              ))}
+            </select>
           </div>
-          <select
-            value={store.slug}
-            onChange={(e) => onSwitchStore(e.target.value)}
-            aria-label="Pilih cabang outlet"
-            className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[#2563EB]"
-          >
-            {ownerStores.map((s) => (
-              <option key={s.id} value={s.slug}>
-                {s.name} (/{s.slug})
-              </option>
-            ))}
-          </select>
-        </div>
+        ) : (
+          <div className="px-3 py-2 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200/80 dark:border-blue-900/60">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[#2563EB] dark:text-blue-400">
+              Mode Karyawan
+            </p>
+            <p className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">
+              {staffName || "Kasir / Staf"}
+            </p>
+          </div>
+        )}
       </div>
 
       {/* Navigation Menu (scrollable middle) */}
@@ -174,7 +196,7 @@ function SidebarContent({
 
       {/* Bottom Sidebar: Store Status Card + Profile */}
       <div className="shrink-0 mt-auto space-y-2 sm:space-y-2.5 pt-2.5 sm:pt-3 border-t border-slate-200 dark:border-slate-800">
-        {isSuperadmin && (
+        {userRole === "owner" && isSuperadmin && (
           <Link
             href="/superadmin"
             prefetch={true}
@@ -186,15 +208,17 @@ function SidebarContent({
           </Link>
         )}
 
-        <Link
-          href="/partner"
-          prefetch={true}
-          onClick={onCloseMobile}
-          className="w-full flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 hover:border-[#2563EB] transition"
-        >
-          <Handshake className="w-4 h-4 text-[#2563EB] shrink-0" />
-          <span>Partner Affiliate (30%)</span>
-        </Link>
+        {userRole === "owner" && (
+          <Link
+            href="/partner"
+            prefetch={true}
+            onClick={onCloseMobile}
+            className="w-full flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 hover:border-[#2563EB] transition"
+          >
+            <Handshake className="w-4 h-4 text-[#2563EB] shrink-0" />
+            <span>Partner Affiliate (30%)</span>
+          </Link>
+        )}
 
         {/* Store Status Card */}
         <div className="p-2.5 sm:p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 space-y-2 sm:space-y-2.5">
@@ -220,31 +244,44 @@ function SidebarContent({
             </div>
           </div>
 
-          <button
-            type="button"
-            disabled={togglingOpen}
-            onClick={onToggleStoreOpen}
-            className="w-full py-2 px-3 rounded-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 text-xs font-semibold flex items-center justify-between hover:border-slate-300 transition cursor-pointer"
-          >
-            <span className="flex items-center gap-2 text-slate-900 dark:text-slate-100">
+          {userRole === "owner" ? (
+            <button
+              type="button"
+              disabled={togglingOpen}
+              onClick={onToggleStoreOpen}
+              className="w-full py-2 px-3 rounded-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 text-xs font-semibold flex items-center justify-between hover:border-slate-300 transition cursor-pointer"
+            >
+              <span className="flex items-center gap-2 text-slate-900 dark:text-slate-100">
+                <span
+                  className={`w-2 h-2 rounded-full ${
+                    isOpen ? "bg-emerald-600" : "bg-rose-600"
+                  }`}
+                />
+                {isOpen ? "Toko Buka" : "Toko Tutup"}
+              </span>
+              <span className="text-[11px] font-semibold text-[#2563EB]">
+                Ubah
+              </span>
+            </button>
+          ) : (
+            <div className="w-full py-2 px-3 rounded-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 text-xs font-semibold flex items-center gap-2 text-slate-900 dark:text-slate-100">
               <span
                 className={`w-2 h-2 rounded-full ${
                   isOpen ? "bg-emerald-600" : "bg-rose-600"
                 }`}
               />
-              {isOpen ? "Toko Buka" : "Toko Tutup"}
-            </span>
-            <span className="text-[11px] font-semibold text-[#2563EB]">
-              Ubah
-            </span>
-          </button>
+              <span>{isOpen ? "Toko Buka" : "Toko Tutup"}</span>
+            </div>
+          )}
         </div>
 
         {/* Compact Profile + Sign Out */}
         <div className="flex items-center justify-between px-2 py-1">
           <div className="min-w-0">
             <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
-              {userEmail || "Owner Outlet"}
+              {userRole === "staff"
+                ? `Karyawan: ${staffName || "Kasir"}`
+                : userEmail || "Owner Outlet"}
             </p>
           </div>
           <button
@@ -265,6 +302,8 @@ export function AdminShell({
   store: initialStore,
   ownerStores = [initialStore],
   userEmail = "",
+  userRole = "owner",
+  staffName,
   children,
 }: AdminShellProps) {
   const pathname = usePathname();
@@ -418,6 +457,16 @@ export function AdminShell({
     },
   ];
 
+  const visibleNavItems =
+    userRole === "staff"
+      ? navItems.filter((item) =>
+          isStaffAllowedPath(initialStore.slug, item.href)
+        )
+      : navItems;
+
+  const isStaffBlocked =
+    userRole === "staff" && !isStaffAllowedPath(initialStore.slug, pathname);
+
   const handleToggleStoreOpen = async () => {
     if (!isOpen) {
       setTargetInput(String(initialStore.daily_sales_target || 1000000));
@@ -463,8 +512,12 @@ export function AdminShell({
   };
 
   const handleSignOut = async () => {
-    const supabase = createClient();
-    await supabase.auth.signOut();
+    if (userRole === "staff") {
+      await fetch("/api/auth/staff-logout", { method: "POST" });
+    } else {
+      const supabase = createClient();
+      await supabase.auth.signOut();
+    }
     router.push("/login");
     router.refresh();
   };
@@ -484,11 +537,13 @@ export function AdminShell({
           ownerStores={ownerStores}
           canAddBranch={canAddBranch}
           userEmail={userEmail}
+          userRole={userRole}
+          staffName={staffName}
           isOpen={isOpen}
           togglingOpen={togglingOpen}
           pathname={pathname}
           isSuperadmin={isSuperadmin}
-          navItems={navItems}
+          navItems={visibleNavItems}
           onCloseMobile={() => setMobileNavOpen(false)}
           onSwitchStore={handleSwitchStore}
           onOpenAddBranch={() => {
@@ -522,11 +577,13 @@ export function AdminShell({
                 ownerStores={ownerStores}
                 canAddBranch={canAddBranch}
                 userEmail={userEmail}
+                userRole={userRole}
+                staffName={staffName}
                 isOpen={isOpen}
                 togglingOpen={togglingOpen}
                 pathname={pathname}
                 isSuperadmin={isSuperadmin}
-                navItems={navItems}
+                navItems={visibleNavItems}
                 onCloseMobile={() => setMobileNavOpen(false)}
                 onSwitchStore={handleSwitchStore}
                 onOpenAddBranch={() => {
@@ -544,7 +601,7 @@ export function AdminShell({
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top Header Bar */}
-        <header className="admin-sticky-header animate-nav-enter sticky top-0 z-30 bg-white dark:bg-[#111827] border-b border-slate-200 dark:border-slate-800 px-3 sm:px-6 py-2.5 sm:py-3.5 flex items-center justify-between gap-2 sm:gap-4 print:hidden">
+        <header className="admin-sticky-header animate-nav-enter sticky top-0 z-30 bg-white/85 dark:bg-[#111827]/90 backdrop-blur-md border-b border-sky-200/70 dark:border-slate-800 px-3 sm:px-6 py-2.5 sm:py-3.5 flex items-center justify-between gap-2 sm:gap-4 print:hidden">
           {/* Left: Mobile Menu Toggle + Greeting */}
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <button
@@ -556,30 +613,45 @@ export function AdminShell({
               <MenuIcon className="w-5 h-5" />
             </button>
             <div className="min-w-0">
-              <h2 className="text-sm sm:text-lg font-bold tracking-[-0.02em] text-slate-900 dark:text-slate-100 truncate">
-                Halo, {initialStore.name}
-              </h2>
+              <div className="flex items-center gap-2">
+                <h2 className="text-sm sm:text-lg font-bold tracking-[-0.02em] text-slate-900 dark:text-slate-100 truncate">
+                  Halo, {userRole === "staff" ? staffName || "Karyawan" : initialStore.name}
+                </h2>
+                <span
+                  className={`hidden sm:inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider shrink-0 ${
+                    userRole === "staff"
+                      ? "bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800"
+                      : "bg-blue-50 dark:bg-blue-950/50 text-[#2563EB] dark:text-blue-300 border border-blue-200 dark:border-blue-800"
+                  }`}
+                >
+                  {userRole === "staff" ? "Karyawan" : "Owner"}
+                </span>
+              </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 hidden sm:block truncate">
-                Kelola operasional outlet, kasir POS, dan stok harian Anda.
+                {userRole === "staff"
+                  ? "Akses operasional harian: kelola pesanan masuk & kasir POS."
+                  : "Kelola operasional outlet, kasir POS, dan stok harian Anda."}
               </p>
             </div>
           </div>
 
           {/* Right: Quick Search Pill + Notification Bell + Store Shortcut */}
           <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-            <form
-              onSubmit={handleQuickSearchSubmit}
-              className="hidden md:flex items-center relative"
-            >
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none" />
-              <input
-                type="text"
-                value={quickSearch}
-                onChange={(e) => setQuickSearch(e.target.value)}
-                placeholder="Cari menu cepat..."
-                className="bg-[#F8FAFC] dark:bg-[#090D16] rounded-full pl-9 pr-4 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 border border-slate-200 dark:border-slate-800 focus:border-[#2563EB] focus:bg-white dark:bg-[#111827] focus:outline-none w-48 xl:w-60 transition"
-              />
-            </form>
+            {userRole === "owner" && (
+              <form
+                onSubmit={handleQuickSearchSubmit}
+                className="hidden md:flex items-center relative"
+              >
+                <Search className="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none" />
+                <input
+                  type="text"
+                  value={quickSearch}
+                  onChange={(e) => setQuickSearch(e.target.value)}
+                  placeholder="Cari menu cepat..."
+                  className="bg-[#F8FAFC] dark:bg-[#090D16] rounded-full pl-9 pr-4 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 border border-slate-200 dark:border-slate-800 focus:border-[#2563EB] focus:bg-white dark:focus:bg-[#111827] focus:outline-none w-48 xl:w-60 transition"
+                />
+              </form>
+            )}
 
             <ThemeToggle />
 
@@ -587,7 +659,7 @@ export function AdminShell({
               href={`/${initialStore.slug}/admin/orders`}
               prefetch={true}
               aria-label="Pesanan Live"
-              className="relative w-10 h-10 rounded-full bg-[#F8FAFC] dark:bg-[#090D16] border border-slate-200 dark:border-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-300 hover:bg-white dark:bg-[#111827] transition"
+              className="relative w-10 h-10 rounded-full bg-[#F8FAFC] dark:bg-[#090D16] border border-slate-200 dark:border-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-[#111827] transition"
             >
               <Bell className="w-4 h-4" />
               <span className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-[#2563EB] border-2 border-white" />
@@ -606,7 +678,40 @@ export function AdminShell({
         </header>
 
         <main className="flex-1 p-3 sm:p-5 lg:p-6 max-w-7xl w-full mx-auto min-w-0">
-          {children}
+          {isStaffBlocked ? (
+            <div className="max-w-lg mx-auto my-10 bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 text-center space-y-4 shadow-sm">
+              <div className="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 flex items-center justify-center mx-auto">
+                <ShieldCheck className="w-6 h-6 text-amber-600 dark:text-amber-400" />
+              </div>
+              <div className="space-y-1.5">
+                <h3 className="text-lg font-extrabold text-slate-900 dark:text-slate-100">
+                  Akses Terbatas (Khusus Owner)
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+                  Halaman ini hanya dapat diakses oleh akun <strong>Owner</strong>.
+                  Sebagai <strong>Karyawan</strong>, Anda dapat mengelola pesanan masuk dan transaksi Kasir POS.
+                </p>
+              </div>
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-2">
+                <Link
+                  href={`/${initialStore.slug}/admin/orders`}
+                  prefetch={true}
+                  className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold transition"
+                >
+                  Buka Pesanan Live
+                </Link>
+                <Link
+                  href={`/${initialStore.slug}/admin/pos`}
+                  prefetch={true}
+                  className="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 hover:border-[#2563EB] transition"
+                >
+                  Buka Kasir POS
+                </Link>
+              </div>
+            </div>
+          ) : (
+            children
+          )}
         </main>
       </div>
 

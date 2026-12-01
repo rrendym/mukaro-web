@@ -99,9 +99,9 @@ const FAQS = [
 
 export default function LandingPage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [billingCycle, setBillingCycle] = useState<"monthly" | "yearly">(
-    "monthly"
-  );
+  const [billingCycle, setBillingCycle] = useState<
+    "monthly" | "semiannual" | "yearly"
+  >("monthly");
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const [showFloatingActions, setShowFloatingActions] = useState(false);
   const [activeSection, setActiveSection] = useState<string>("");
@@ -195,10 +195,32 @@ export default function LandingPage() {
   };
 
   const pricing = {
-    starter: billingCycle === "monthly" ? "Rp 79.000" : "Rp 63.000",
-    pro: billingCycle === "monthly" ? "Rp 149.000" : "Rp 119.000",
-    enterprise: billingCycle === "monthly" ? "Rp 299.000" : "Rp 239.000",
+    starter:
+      billingCycle === "monthly"
+        ? "Rp 49.000"
+        : billingCycle === "semiannual"
+          ? "Rp 41.500"
+          : "Rp 39.000",
+    pro:
+      billingCycle === "monthly"
+        ? "Rp 99.000"
+        : billingCycle === "semiannual"
+          ? "Rp 84.000"
+          : "Rp 79.000",
+    enterprise:
+      billingCycle === "monthly"
+        ? "Rp 199.000"
+        : billingCycle === "semiannual"
+          ? "Rp 169.000"
+          : "Rp 159.000",
   };
+
+  const billingNote =
+    billingCycle === "monthly"
+      ? "Tagihan bulanan fleksibel • 0% komisi transaksi"
+      : billingCycle === "semiannual"
+        ? "Bayar per 6 bulan • Hemat 15% dibanding bulanan"
+        : "Bayar per tahun • Hemat 20% dibanding bulanan";
 
   const leftFaqs = FAQS.slice(0, 4);
   const rightFaqs = FAQS.slice(4, 8);
@@ -777,11 +799,11 @@ export default function LandingPage() {
               </p>
 
               {/* Billing Toggle */}
-              <div className="inline-flex items-center p-1 rounded-xl bg-slate-900 border border-slate-800">
+              <div className="inline-flex flex-wrap items-center justify-center p-1 rounded-xl bg-slate-900 border border-slate-800 gap-1">
                 <button
                   type="button"
                   onClick={() => setBillingCycle("monthly")}
-                  className={`px-4 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
+                  className={`px-3.5 sm:px-4 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
                     billingCycle === "monthly"
                       ? "bg-[#2563EB] text-white"
                       : "text-slate-400 hover:text-white"
@@ -791,8 +813,22 @@ export default function LandingPage() {
                 </button>
                 <button
                   type="button"
+                  onClick={() => setBillingCycle("semiannual")}
+                  className={`px-3.5 sm:px-4 py-2 rounded-lg text-xs font-bold transition inline-flex items-center gap-1.5 cursor-pointer ${
+                    billingCycle === "semiannual"
+                      ? "bg-[#2563EB] text-white"
+                      : "text-slate-400 hover:text-white"
+                  }`}
+                >
+                  <span>6 Bulan</span>
+                  <span className="px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 text-[10px] font-mono font-bold">
+                    Hemat 15%
+                  </span>
+                </button>
+                <button
+                  type="button"
                   onClick={() => setBillingCycle("yearly")}
-                  className={`px-4 py-2 rounded-lg text-xs font-bold transition inline-flex items-center gap-1.5 cursor-pointer ${
+                  className={`px-3.5 sm:px-4 py-2 rounded-lg text-xs font-bold transition inline-flex items-center gap-1.5 cursor-pointer ${
                     billingCycle === "yearly"
                       ? "bg-[#2563EB] text-white"
                       : "text-slate-400 hover:text-white"
@@ -804,6 +840,7 @@ export default function LandingPage() {
                   </span>
                 </button>
               </div>
+              <p className="text-xs text-slate-400 font-medium">{billingNote}</p>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch pt-2">
@@ -811,9 +848,9 @@ export default function LandingPage() {
               <div className="rounded-2xl border-2 border-slate-800 bg-slate-900/90 p-7 flex flex-col justify-between gap-6">
                 <div className="space-y-4">
                   <div>
-                    <h3 className="text-lg font-bold text-white">Starter</h3>
+                    <h3 className="text-lg font-bold text-white">Starter / Basic</h3>
                     <p className="text-xs text-slate-400 mt-1">
-                      Untuk kedai kopi rintisan, warmindo &amp; booth minuman.
+                      Pintu masuk ringan untuk katalog digital, order Dine-in/Take Away, dan operasional inti.
                     </p>
                   </div>
                   <div className="flex items-baseline gap-1.5">
@@ -824,11 +861,11 @@ export default function LandingPage() {
                   </div>
                   <ul className="space-y-2.5 pt-2 text-sm text-slate-300">
                     {[
-                      "1 Outlet aktif",
-                      "Maksimal 10 meja QR",
-                      "Kasir POS manual",
-                      "Cetak struk thermal 58mm",
-                      "QRIS Statis & pembayaran tunai",
+                      "1 Outlet aktif & pengelolaan toko inti",
+                      "Katalog & menu digital responsif",
+                      "Alur order simpel (Dine-in & Take Away)",
+                      "Kasir POS & cetak struk thermal 58mm",
+                      "QRIS Statis & tunai (0% komisi transaksi)",
                     ].map((f) => (
                       <li key={f} className="flex items-start gap-2.5">
                         <Check className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
@@ -847,14 +884,14 @@ export default function LandingPage() {
 
               {/* Pro (Highlighted & Elevated) */}
               <div className="rounded-2xl border-2 border-[#3B82F6] bg-gradient-to-b from-[#1E3A8A] to-[#0F172A] p-7 ring-4 ring-blue-500/20 md:-translate-y-3 flex flex-col justify-between gap-6 relative shadow-2xl">
-                <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-[#2563EB] border border-blue-400 text-white text-[11px] font-extrabold tracking-wider uppercase">
-                  PALING DIMINATI
+                <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-[#2563EB] border border-blue-400 text-white text-[11px] font-extrabold tracking-wider uppercase whitespace-nowrap">
+                  PALING WORTH IT
                 </span>
                 <div className="space-y-4">
                   <div>
-                    <h3 className="text-lg font-bold text-white">Pro</h3>
+                    <h3 className="text-lg font-bold text-white">Pro / Growth</h3>
                     <p className="text-xs text-blue-200 mt-1">
-                      Untuk kedai kopi, resto &amp; cloud kitchen penuh.
+                      Fitur penjualan &amp; tim lengkap untuk kedai kopi, resto, dan UMKM bertumbuh.
                     </p>
                   </div>
                   <div className="flex items-baseline gap-1.5">
@@ -865,12 +902,12 @@ export default function LandingPage() {
                   </div>
                   <ul className="space-y-2.5 pt-2 text-sm text-slate-100">
                     {[
-                      "Meja QR Unlimited",
-                      "QRIS Otomatis Midtrans",
-                      "Harga terpisah GoFood / Grab / Shopee",
-                      "Stok Resep & Stock Opname",
-                      "Voucher Promo & PIN Staf Void",
-                      "Rekap Perkembangan Penjualan & Export Google Sheets (3 Tab) / PDF",
+                      "Semua fitur Starter + Meja QR Unlimited",
+                      "Poster promo carousel di menu customer",
+                      "Floating promo modal & voucher diskon",
+                      "Akses tim & login Karyawan (Multi-Role)",
+                      "Stok resep, opname & QRIS otomatis Midtrans",
+                      "Rekap penjualan & Export Excel (3 Tab) / PDF",
                     ].map((f) => (
                       <li key={f} className="flex items-start gap-2.5">
                         <Check className="w-4 h-4 text-blue-300 shrink-0 mt-0.5" />
@@ -909,10 +946,10 @@ export default function LandingPage() {
                   </p>
                   <ul className="space-y-2.5 pt-1 text-sm text-slate-300">
                     {[
-                      "Hingga 3 Outlet / Tenant",
+                      "Hingga 3 Outlet / Tenant aktif",
                       "Laporan konsolidasi lintas cabang",
-                      "Dukungan multi-kasir & dapur",
-                      "Rekap Perkembangan Penjualan & Export Google Sheets (3 Tab) / PDF",
+                      "Akses multi-role Owner & banyak Karyawan",
+                      "Rekap & Export Google Sheets (3 Tab) / PDF",
                       "Pendampingan onboarding prioritas",
                     ].map((f) => (
                       <li key={f} className="flex items-start gap-2.5">

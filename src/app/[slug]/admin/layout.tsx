@@ -1,4 +1,5 @@
 import React from "react";
+import { cookies } from "next/headers";
 import { redirect, notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
@@ -6,6 +7,11 @@ import { Store } from "@/types/database";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { SubscriptionPaywall } from "@/components/admin/SubscriptionPaywall";
 import { checkStoreSubscription } from "@/lib/subscription";
+import {
+  AdminRole,
+  STAFF_COOKIE_NAME,
+  verifyStaffSessionToken,
+} from "@/lib/auth-role";
 
 export const dynamic = "force-dynamic";
 
@@ -25,14 +31,6 @@ export default async function AdminLayout({
   }
 
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    redirect("/login");
-  }
-
   const { data: storeData } = await supabase
     .from("stores")
     .select("*")
@@ -45,8 +43,27 @@ export default async function AdminLayout({
 
   const store = storeData as Store;
 
-  if (store.owner_id !== user.id) {
-    redirect("/login");
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  let userRole: AdminRole | null = null;
+  let staffName: string | undefined;
+
+  if (user && store.owner_id === user.id) {
+    userRole = "owner";
+  } else {
+    const cookieStore = await cookies();
+    const staffToken = cookieStore.get(STAFF_COOKIE_NAME)?.value;
+    const staffSession = verifyStaffSessionToken(staffToken);
+    if (staffSession && staffSession.storeId === store.id) {
+      userRole = "staff";
+      staffName = staffSession.staffName;
+    }
+  }
+
+  if (!userRole) {
+    redirect("/login?reason=auth_required");
   }
 
   const { isExpired, formattedExpiredAt } = checkStoreSubscription(store);
@@ -59,22 +76,26 @@ export default async function AdminLayout({
     );
   }
 
-  const { data: ownerStoresData } = await supabase
-    .from("stores")
-    .select("*")
-    .eq("owner_id", user.id)
-    .order("created_at", { ascending: true });
+  let ownerStores: Store[] = [store];
+  if (userRole === "owner" && user) {
+    const { data: ownerStoresData } = await supabase
+      .from("stores")
+      .select("*")
+      .eq("owner_id", user.id)
+      .order("created_at", { ascending: true });
 
-  const ownerStores =
-    ownerStoresData && ownerStoresData.length > 0
-      ? (ownerStoresData as Store[])
-      : [store];
+    if (ownerStoresData && ownerStoresData.length > 0) {
+      ownerStores = ownerStoresData as Store[];
+    }
+  }
 
   return (
     <AdminShell
       store={store}
       ownerStores={ownerStores}
-      userEmail={user.email || ""}
+      userEmail={user?.email || ""}
+      userRole={userRole}
+      staffName={staffName}
     >
       {children}
     </AdminShell>
