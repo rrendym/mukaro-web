@@ -930,7 +930,7 @@ export default function LandingPage() {
                   <div>
                     <h3 className="text-lg font-bold text-white">Enterprise</h3>
                     <p className="text-xs text-slate-400 mt-1">
-                      Untuk multi-cabang &amp; pengelola food court.
+                      Solusi multi-cabang &amp; pengelola food court dengan seluruh fitur Pro.
                     </p>
                   </div>
                   <div className="flex items-baseline gap-1.5">
@@ -939,17 +939,17 @@ export default function LandingPage() {
                     </span>
                     <span className="text-xs text-slate-400">/bln</span>
                   </div>
-                  <p className="text-[11px] font-medium text-blue-300 bg-blue-950/60 border border-blue-900 rounded-lg px-3 py-2">
+                  <div className="rounded-xl bg-blue-950/60 border border-blue-800/80 px-3.5 py-2.5 text-xs leading-relaxed text-blue-200">
                     Cabang tambahan di atas 3 outlet hanya{" "}
-                    <strong className="font-mono">+Rp 75.000</strong> / outlet /
-                    bulan.
-                  </p>
+                    <strong className="font-mono text-white">+Rp 75.000</strong>{" "}
+                    <span className="text-blue-300">/ outlet / bulan</span>.
+                  </div>
                   <ul className="space-y-2.5 pt-1 text-sm text-slate-300">
                     {[
-                      "Hingga 3 Outlet / Tenant aktif",
+                      "Semua fitur Pro untuk hingga 3 Outlet / Tenant aktif",
                       "Laporan konsolidasi lintas cabang",
                       "Akses multi-role Owner & banyak Karyawan",
-                      "Rekap & Export Google Sheets (3 Tab) / PDF",
+                      "Export rekap Google Sheets (3 Tab) / PDF",
                       "Pendampingan onboarding prioritas",
                     ].map((f) => (
                       <li key={f} className="flex items-start gap-2.5">

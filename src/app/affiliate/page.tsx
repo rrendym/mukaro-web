@@ -23,7 +23,7 @@ import { formatRupiah } from "@/lib/format";
 const AFFILIATE_FAQS = [
   {
     q: "Bagaimana cara kerja komisi 30% Mukaro?",
-    a: "Komisi 30% diberikan dari setiap aktivasi dan perpanjangan paket berbayar merchant yang mendaftar lewat link referral Anda, hingga Rp 90.000/outlet/bulan (Starter Rp 24.000, Pro Rp 45.000, Enterprise Rp 90.000).",
+    a: "Komisi 30% diberikan 1 kali dari transaksi berbayar pertama setiap merchant yang mendaftar lewat link referral Anda setelah pembayaran terverifikasi lunas (Starter Rp 14.700, Pro Rp 29.700, Enterprise Rp 59.700).",
   },
   {
     q: "Apakah pendaftaran affiliate gratis dan butuh modal?",
@@ -31,11 +31,11 @@ const AFFILIATE_FAQS = [
   },
   {
     q: "Kapan dan bagaimana komisi bisa dicairkan?",
-    a: "Pencairan dapat diajukan langsung dari Dashboard Partner ke rekening bank atau e-wallet (BCA, Mandiri, BRI, BNI, GoPay, DANA, OVO) setelah memiliki minimal 2 outlet aktif berbayar dan saldo komisi minimal Rp 50.000.",
+    a: "Pencairan dapat diajukan langsung dari Dashboard Partner ke rekening bank atau e-wallet (BCA, Mandiri, BRI, BNI, GoPay, DANA, OVO) setelah memiliki minimal 1 outlet berbayar dan saldo komisi minimal Rp 100.000.",
   },
   {
-    q: "Bagaimana cara mendapatkan banyak merchant aktif lebih cepat?",
-    a: "Tawarkan langsung ke kedai kopi, rumah makan, warmindo, atau UMKM kuliner di sekitar Anda dengan memanfaatkan materi promosi siap pakai di Dashboard Partner (template WhatsApp, script video pendek, dan broadcast komunitas) serta tawarkan masa uji coba gratis 14 hari tanpa risiko bagi calon merchant.",
+    q: "Apa keuntungan bagi merchant yang mendaftar lewat link saya?",
+    a: "Merchant baru mendapatkan tambahan bonus +14 hari masa uji coba (total 28 hari trial gratis, tanpa double diskon ganda) sehingga mereka lebih leluasa menguji operasional toko.",
   },
   {
     q: "Bagaimana cara mempromosikan Mukaro jika belum punya banyak followers?",
@@ -156,7 +156,7 @@ export default function AffiliatePage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FFFFFF] dark:bg-[#090D16] text-slate-900 dark:text-slate-100 flex flex-col">
+    <div className="min-h-screen bg-[linear-gradient(180deg,#E0F2FE_0%,#F0F9FF_38%,#FFFFFF_100%)] dark:bg-none dark:bg-[#090D16] text-slate-900 dark:text-slate-100 flex flex-col">
       {/* Header */}
       <header className="animate-nav-enter sticky top-0 z-30 bg-white/85 dark:bg-[#090D16]/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
@@ -201,18 +201,18 @@ export default function AffiliatePage() {
               Rekomendasikan Mukaro ke pemilik kedai kopi, resto, warmindo, atau
               tenant food court. Mereka dapat bonus{" "}
               <strong className="text-slate-900 dark:text-slate-100">
-                +7 hari ekstra trial
+                total 28 hari trial gratis
               </strong>
-              , dan Anda mendapat komisi tunai langsung saat mereka aktif
-              berlangganan.
+              , dan Anda mendapat komisi 30% sekali bayar pada transaksi berbayar
+              pertama mereka (minimal penarikan Rp 100.000).
             </p>
 
             {/* Tier Commission Breakdown */}
             <div className="grid grid-cols-3 gap-3">
               {[
-                { plan: "Starter", comm: 24000 },
-                { plan: "Pro", comm: 45000 },
-                { plan: "Enterprise", comm: 90000 },
+                { plan: "Starter", comm: 14700 },
+                { plan: "Pro", comm: 29700 },
+                { plan: "Enterprise", comm: 59700 },
               ].map((t) => (
                 <div
                   key={t.plan}
@@ -225,7 +225,7 @@ export default function AffiliatePage() {
                     {formatRupiah(t.comm)}
                   </p>
                   <p className="text-[10px] text-slate-500 dark:text-slate-400">
-                    per aktivasi
+                    1x saat bayar pertama
                   </p>
                 </div>
               ))}
@@ -237,7 +237,7 @@ export default function AffiliatePage() {
                 <div className="flex items-center gap-2">
                   <Coins className="w-4 h-4 text-[#2563EB]" />
                   <span className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                    Simulasi Penghasilan (Paket Pro)
+                    Simulasi Komisi (Paket Pro)
                   </span>
                 </div>
                 <span className="px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] text-xs font-mono font-bold tabular-nums">
@@ -256,10 +256,10 @@ export default function AffiliatePage() {
 
               <div className="flex items-center justify-between pt-2 border-t border-slate-200 dark:border-slate-800">
                 <span className="text-xs text-slate-600 dark:text-slate-400">
-                  Estimasi Komisi Anda
+                  Estimasi Komisi (30% &times; 1x bayar)
                 </span>
                 <span className="text-2xl font-extrabold font-mono tabular-nums text-emerald-600">
-                  {formatRupiah(simOutlets * 45000)}
+                  {formatRupiah(simOutlets * 29700)}
                 </span>
               </div>
             </div>

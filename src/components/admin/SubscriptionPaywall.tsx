@@ -11,7 +11,7 @@ interface SubscriptionPaywallProps {
   formattedExpiredAt: string;
 }
 
-type PaywallPlan = "starter" | "pro";
+type PaywallPlan = "starter" | "pro" | "enterprise";
 type PaywallDuration = "1m" | "6m" | "12m";
 
 const PLAN_OPTIONS: {
@@ -34,6 +34,12 @@ const PLAN_OPTIONS: {
     tagline: "Poster promo carousel, voucher, stok & tim Karyawan",
     badge: "Paling Worth It",
   },
+  {
+    id: "enterprise",
+    name: "Enterprise",
+    monthlyPrice: 199000,
+    tagline: "Semua fitur Pro untuk hingga 3 outlet / tenant aktif",
+  },
 ];
 
 const DURATION_OPTIONS: {
@@ -52,7 +58,11 @@ export function SubscriptionPaywall({
   formattedExpiredAt,
 }: SubscriptionPaywallProps) {
   const [selectedPlan, setSelectedPlan] = useState<PaywallPlan>(
-    store.plan_tier === "starter" ? "starter" : "pro"
+    store.plan_tier === "starter"
+      ? "starter"
+      : store.plan_tier === "enterprise"
+        ? "enterprise"
+        : "pro"
   );
   const [selectedDuration, setSelectedDuration] =
     useState<PaywallDuration>("1m");
@@ -123,7 +133,7 @@ export function SubscriptionPaywall({
               <label className="block text-xs font-bold text-slate-900 dark:text-slate-100">
                 1. Pilih Paket
               </label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 {PLAN_OPTIONS.map((plan) => {
                   const active = selectedPlan === plan.id;
                   return (

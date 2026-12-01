@@ -156,7 +156,7 @@ export function PartnerDashboardClient({
 
   const handleShareWa = () => {
     const text = encodeURIComponent(
-      `Pakai Mukaro untuk QR Self-Order & Kasir POS kedai/resto kamu! Daftar lewat link ini untuk dapat BONUS +7 hari ekstra trial (total 21 hari gratis): ${referralLink}`
+      `Pakai Mukaro untuk QR Self-Order & Kasir POS kedai/resto kamu! Daftar lewat link ini untuk dapat BONUS +14 hari ekstra trial (total 28 hari gratis): ${referralLink}`
     );
     window.open(`https://wa.me/?text=${text}`, "_blank", "noopener,noreferrer");
   };
@@ -484,7 +484,7 @@ export function PartnerDashboardClient({
                 />
                 <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
                   <span className="text-xs text-slate-600 dark:text-slate-400">
-                    Estimasi Penghasilan Pasif Bulanan ({simOutlets} ×{" "}
+                    Estimasi Komisi Sekali Bayar ({simOutlets} ×{" "}
                     {formatRupiah(activeSimPlan.comm)})
                   </span>
                   <span className="text-xl font-extrabold font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
@@ -658,7 +658,7 @@ export function PartnerDashboardClient({
 
                           const funnelBadge = selfRef
                             ? {
-                                label: "Self-Referral",
+                                label: "Tidak Memenuhi Syarat",
                                 cls: "bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300",
                               }
                             : storeStatus === "active"
@@ -712,7 +712,7 @@ export function PartnerDashboardClient({
                                   }`}
                                 >
                                   {selfRef
-                                    ? "Invalid (Self-Referral)"
+                                    ? "Tidak Berlaku"
                                     : c.status === "paid"
                                       ? "Sudah Cair"
                                       : c.status === "available"
