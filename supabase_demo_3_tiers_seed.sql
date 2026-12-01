@@ -23,6 +23,7 @@ BEGIN
     subscription_status = 'active',
     staff_pin = COALESCE(NULLIF(staff_pin, ''), '1234'),
     staff_list = '["Budi","Sari","Dimas"]'::jsonb,
+    staff_pins = '{"Budi":"1234","Sari":"2345","Dimas":"3456"}'::jsonb,
     active_staff_name = COALESCE(NULLIF(active_staff_name, ''), 'Budi')
   WHERE slug = 'kopi-senja';
 
@@ -52,6 +53,7 @@ BEGIN
       max_outlets = 1,
       staff_pin = '1234',
       staff_list = '["Rina"]'::jsonb,
+      staff_pins = '{"Rina":"1234"}'::jsonb,
       active_staff_name = 'Rina'
     WHERE id = v_starter_id;
   END IF;
@@ -103,6 +105,7 @@ BEGIN
       max_outlets = 3,
       staff_pin = '1234',
       staff_list = '["Andi","Dewi","Raka","Siti"]'::jsonb,
+      staff_pins = '{"Andi":"1234","Dewi":"2345","Raka":"3456","Siti":"4567"}'::jsonb,
       active_staff_name = 'Andi'
     WHERE id = v_ent_id;
   END IF;

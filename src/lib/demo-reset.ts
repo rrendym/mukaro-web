@@ -159,6 +159,7 @@ async function resetSingleDemoStore(
     cash_drawer_initial: baseline.cash_drawer_initial,
     staff_pin: baseline.staff_pin,
     staff_list: baseline.staff_list || [],
+    staff_pins: baseline.staff_pins || {},
     active_staff_name: baseline.active_staff_name || null,
     plan_tier: baseline.plan_tier || "pro",
     max_outlets: baseline.max_outlets || 1,
@@ -182,6 +183,7 @@ async function resetSingleDemoStore(
       const safePayload = { ...storePayload };
       delete safePayload.demo_last_reset_date;
       delete safePayload.promo_posters;
+      delete safePayload.staff_pins;
       await supabase
         .from("stores")
         .update(safePayload)
@@ -199,6 +201,7 @@ async function resetSingleDemoStore(
       const safePayload = { ...storePayload };
       delete safePayload.demo_last_reset_date;
       delete safePayload.promo_posters;
+      delete safePayload.staff_pins;
       const { data: fallbackIns } = await supabase
         .from("stores")
         .insert(safePayload)

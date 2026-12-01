@@ -18,6 +18,13 @@ import { OrderMode, Store } from "@/types/database";
 import { createClient } from "@/lib/supabase/client";
 import { compressImageFile } from "@/lib/image-compression";
 import { getStoreTrialLimits } from "@/lib/subscription";
+import {
+  findDuplicateStaffPins,
+  generateUniquePin,
+  isValidStaffPin,
+  normalizeStaffPinsMap,
+  sanitizePinInput,
+} from "@/lib/staff-pins";
 
 const ACCENT_PRESETS = [
   { name: "Crimson Red", hex: "#C8102E" },
@@ -61,10 +68,13 @@ export function StoreSettingsClient({ store }: { store: Store }) {
   const [showSupervisorPin, setShowSupervisorPin] = useState(false);
   const [companyName, setCompanyName] = useState(store.company_name || "");
   const [npwp, setNpwp] = useState(store.npwp || "");
-  const [staffList, setStaffList] = useState<string[]>(
-    Array.isArray(store.staff_list) ? store.staff_list : []
+  const initialStaff = Array.isArray(store.staff_list) ? store.staff_list : [];
+  const [staffList, setStaffList] = useState<string[]>(initialStaff);
+  const [staffPins, setStaffPins] = useState<Record<string, string>>(() =>
+    normalizeStaffPinsMap(store.staff_pins, initialStaff, store.staff_pin)
   );
   const [newStaffName, setNewStaffName] = useState("");
+  const [newStaffPin, setNewStaffPin] = useState("");
   const [activeStaffName, setActiveStaffName] = useState(
     store.active_staff_name || ""
   );
@@ -212,6 +222,29 @@ export function StoreSettingsClient({ store }: { store: Store }) {
     setError(null);
     setSavedToast(false);
 
+    // Validate unique per-staff PINs
+    const cleanPinsMap: Record<string, string> = {};
+    for (const st of staffList) {
+      const pin = sanitizePinInput(staffPins[st] || "");
+      if (!isValidStaffPin(pin)) {
+        setSaving(false);
+        setError(
+          `PIN untuk karyawan "${st}" harus berupa 4–6 digit angka.`
+        );
+        return;
+      }
+      cleanPinsMap[st] = pin;
+    }
+
+    const dupPins = findDuplicateStaffPins(cleanPinsMap, staffList);
+    if (dupPins.length > 0) {
+      setSaving(false);
+      setError(
+        `PIN antar-karyawan tidak boleh sama (duplikat: ${dupPins.join(", ")}).`
+      );
+      return;
+    }
+
     try {
       const supabase = createClient();
       const basePayload = {
@@ -244,6 +277,7 @@ export function StoreSettingsClient({ store }: { store: Store }) {
           stock_pin: stockPin.trim() || "1234",
           supervisor_pin: supervisorPin.trim() || "1234",
           staff_list: staffList,
+          staff_pins: cleanPinsMap,
           active_staff_name: activeStaffName.trim() || null,
         })
         .eq("id", store.id);
@@ -251,6 +285,7 @@ export function StoreSettingsClient({ store }: { store: Store }) {
       if (updateErr) {
         const msg = updateErr.message.toLowerCase();
         if (
+          msg.includes("staff_pins") ||
           msg.includes("stock_pin") ||
           msg.includes("supervisor_pin") ||
           msg.includes("company_name") ||
@@ -757,11 +792,17 @@ export function StoreSettingsClient({ store }: { store: Store }) {
           </div>
         </div>
 
-        <div className="space-y-2.5 pt-2 border-t border-slate-100 dark:border-slate-800">
-          <label className="flex items-center gap-1.5 text-xs font-bold text-slate-900 dark:text-slate-100">
-            <Users className="w-3.5 h-3.5 text-[#2563EB]" />
-            <span>Daftar Karyawan / Kasir</span>
-          </label>
+        <div className="space-y-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+            <label className="flex items-center gap-1.5 text-xs font-bold text-slate-900 dark:text-slate-100">
+              <Users className="w-3.5 h-3.5 text-[#2563EB]" />
+              <span>Daftar Karyawan / Kasir &amp; PIN Unik</span>
+            </label>
+            <span className="text-[11px] text-neutral-500 dark:text-slate-400">
+              Setiap karyawan memiliki PIN pribadi (4–6 digit angka) untuk login.
+            </span>
+          </div>
+
           <div className="flex flex-wrap gap-2">
             <input
               type="text"
@@ -771,15 +812,40 @@ export function StoreSettingsClient({ store }: { store: Store }) {
                 if (e.key === "Enter") {
                   e.preventDefault();
                   const trimmed = newStaffName.trim();
-                  if (trimmed && !staffList.includes(trimmed)) {
-                    setStaffList((prev) => [...prev, trimmed]);
-                    if (!activeStaffName) setActiveStaffName(trimmed);
-                    setNewStaffName("");
+                  if (!trimmed || staffList.includes(trimmed)) return;
+                  const { isTrial, maxStaff } = getStoreTrialLimits(store);
+                  if (isTrial && staffList.length >= maxStaff) {
+                    setError(
+                      `Batas masa trial maksimal ${maxStaff} akun karyawan. Upgrade paket untuk menambah karyawan lebih banyak.`
+                    );
+                    return;
                   }
+                  const used = new Set(Object.values(staffPins));
+                  const cleanNewPin = sanitizePinInput(newStaffPin);
+                  if (cleanNewPin && (!isValidStaffPin(cleanNewPin) || used.has(cleanNewPin))) {
+                    setError("PIN karyawan baru harus 4–6 digit angka dan belum dipakai staf lain.");
+                    return;
+                  }
+                  const assignedPin = cleanNewPin || generateUniquePin(used, 1234 + staffList.length);
+                  setError(null);
+                  setStaffList((prev) => [...prev, trimmed]);
+                  setStaffPins((prev) => ({ ...prev, [trimmed]: assignedPin }));
+                  if (!activeStaffName) setActiveStaffName(trimmed);
+                  setNewStaffName("");
+                  setNewStaffPin("");
                 }
               }}
-              placeholder="Tambah nama karyawan (misal: Budi)"
-              className="flex-1 min-w-[200px] px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] text-xs focus:outline-none focus:border-[#2563EB]"
+              placeholder="Nama karyawan (misal: Budi)"
+              className="flex-1 min-w-[170px] px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] text-xs focus:outline-none focus:border-[#2563EB]"
+            />
+            <input
+              type="text"
+              inputMode="numeric"
+              maxLength={6}
+              value={newStaffPin}
+              onChange={(e) => setNewStaffPin(sanitizePinInput(e.target.value))}
+              placeholder="PIN (auto jika kosong)"
+              className="w-36 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] text-xs font-mono tabular-nums focus:outline-none focus:border-[#2563EB]"
             />
             <button
               type="button"
@@ -793,9 +859,19 @@ export function StoreSettingsClient({ store }: { store: Store }) {
                   );
                   return;
                 }
+                const used = new Set(Object.values(staffPins));
+                const cleanNewPin = sanitizePinInput(newStaffPin);
+                if (cleanNewPin && (!isValidStaffPin(cleanNewPin) || used.has(cleanNewPin))) {
+                  setError("PIN karyawan baru harus 4–6 digit angka dan belum dipakai staf lain.");
+                  return;
+                }
+                const assignedPin = cleanNewPin || generateUniquePin(used, 1234 + staffList.length);
+                setError(null);
                 setStaffList((prev) => [...prev, trimmed]);
+                setStaffPins((prev) => ({ ...prev, [trimmed]: assignedPin }));
                 if (!activeStaffName) setActiveStaffName(trimmed);
                 setNewStaffName("");
+                setNewStaffPin("");
               }}
               className="inline-flex items-center gap-1 px-4 py-2 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-bold hover:opacity-90 transition"
             >
@@ -805,30 +881,70 @@ export function StoreSettingsClient({ store }: { store: Store }) {
           </div>
 
           {staffList.length > 0 && (
-            <div className="flex flex-wrap gap-2 pt-1">
-              {staffList.map((st) => (
-                <span
-                  key={st}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${
-                    activeStaffName === st
-                      ? "bg-blue-50 dark:bg-blue-950/50 border-[#2563EB] text-[#2563EB]"
-                      : "bg-[#F8FAFC] dark:bg-[#090D16] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200"
-                  }`}
-                >
-                  <span>{st}</span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setStaffList((prev) => prev.filter((item) => item !== st));
-                      if (activeStaffName === st) setActiveStaffName("");
-                    }}
-                    className="text-slate-400 hover:text-rose-600"
-                    aria-label={`Hapus ${st}`}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+              {staffList.map((st) => {
+                const currentPin = staffPins[st] || "";
+                const isDuplicate =
+                  currentPin.length >= 4 &&
+                  staffList.filter((other) => (staffPins[other] || "") === currentPin)
+                    .length > 1;
+                return (
+                  <div
+                    key={st}
+                    className={`flex items-center justify-between gap-2 p-2.5 rounded-xl border ${
+                      isDuplicate
+                        ? "bg-rose-50/70 dark:bg-rose-950/30 border-rose-300 dark:border-rose-800"
+                        : activeStaffName === st
+                          ? "bg-blue-50/70 dark:bg-blue-950/40 border-[#2563EB]/60"
+                          : "bg-[#F8FAFC] dark:bg-[#090D16] border-slate-200 dark:border-slate-800"
+                    }`}
                   >
-                    <X className="w-3 h-3" />
-                  </button>
-                </span>
-              ))}
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">
+                        {st}
+                      </p>
+                      <p className="text-[10px] text-slate-500 dark:text-slate-400">
+                        {isDuplicate
+                          ? "PIN bentrok dengan staf lain"
+                          : activeStaffName === st
+                            ? "Sedang On-Duty"
+                            : "PIN Login Pribadi"}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={6}
+                        value={currentPin}
+                        onChange={(e) => {
+                          const val = sanitizePinInput(e.target.value);
+                          setStaffPins((prev) => ({ ...prev, [st]: val }));
+                        }}
+                        aria-label={`PIN ${st}`}
+                        placeholder="4-6 digit"
+                        className="w-20 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111827] text-xs font-mono font-bold text-center tabular-nums text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[#2563EB]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setStaffList((prev) => prev.filter((item) => item !== st));
+                          setStaffPins((prev) => {
+                            const next = { ...prev };
+                            delete next[st];
+                            return next;
+                          });
+                          if (activeStaffName === st) setActiveStaffName("");
+                        }}
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition"
+                        aria-label={`Hapus ${st}`}
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           )}
         </div>

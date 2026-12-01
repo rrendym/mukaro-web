@@ -472,7 +472,7 @@ export default function LoginPage() {
 
                 <div>
                   <label className="block text-xs font-semibold text-[#0F172A] dark:text-slate-100 mb-1.5">
-                    Nama Karyawan / Kasir
+                    Nama Karyawan / Kasir (Opsional)
                   </label>
                   <div className="relative">
                     <Users className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -480,7 +480,7 @@ export default function LoginPage() {
                       type="text"
                       value={staffName}
                       onChange={(e) => setStaffName(e.target.value)}
-                      placeholder="Contoh: Budi (Shift Pagi)"
+                      placeholder="Kosongkan untuk deteksi otomatis dari PIN"
                       className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E2E8F0] dark:border-slate-800 bg-transparent text-sm focus:outline-none focus:border-[#2563EB] transition"
                     />
                   </div>

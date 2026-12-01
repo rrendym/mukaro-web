@@ -60,6 +60,7 @@ export interface Store {
   stock_pin?: string | null;
   supervisor_pin?: string | null;
   staff_list?: string[] | null;
+  staff_pins?: Record<string, string> | null;
   active_staff_name?: string | null;
   midtrans_server_key: string | null;
   midtrans_client_key: string | null;
