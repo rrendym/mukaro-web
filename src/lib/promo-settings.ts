@@ -17,7 +17,7 @@ export const DEFAULT_LANDING_PROMO: LandingPromoConfig = {
     "Langsung aktifkan QR Self-Order Meja, Kasir POS & Ojol, Layar Dapur Live, serta Stok Resep tanpa kartu kredit.",
   ownerCta: "Mulai Gratis Sekarang",
   affiliateTitle:
-    "Komisi 30% Tanpa Modal — Ajak 1 Outlet Dapat Hingga Rp 90.000/bln",
+    "Komisi 30% Tanpa Modal — Bonus 28 Hari Trial untuk Outlet Baru",
   affiliateDesc:
     "Bagikan link referral Anda ke pemilik kedai kopi, resto, atau warmindo dan pantau komisi secara real-time.",
   affiliateCta: "Gabung Affiliate Gratis",

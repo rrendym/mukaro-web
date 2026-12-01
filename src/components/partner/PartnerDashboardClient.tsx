@@ -30,6 +30,7 @@ import { ScrollToTopButton } from "@/components/ScrollToTopButton";
 import { formatRupiah } from "@/lib/format";
 import { createClient } from "@/lib/supabase/client";
 import { isSelfReferralCommission } from "@/lib/affiliate";
+import { MIN_AFFILIATE_WITHDRAWAL } from "@/lib/affiliate-settings";
 
 interface PartnerDashboardClientProps {
   profile: AffiliateProfile;
@@ -39,13 +40,13 @@ interface PartnerDashboardClientProps {
 
 const SIM_PLANS: { key: PlanTier; label: string; price: number; comm: number }[] =
   [
-    { key: "starter", label: "Starter Rp 79rb", price: 79000, comm: 24000 },
-    { key: "pro", label: "Pro Rp 149rb", price: 149000, comm: 45000 },
+    { key: "starter", label: "Starter Rp 49rb", price: 49000, comm: 14700 },
+    { key: "pro", label: "Pro Rp 99rb", price: 99000, comm: 29700 },
     {
       key: "enterprise",
-      label: "Enterprise Rp 299rb",
-      price: 299000,
-      comm: 90000,
+      label: "Enterprise Rp 199rb",
+      price: 199000,
+      comm: 59700,
     },
   ];
 
@@ -115,19 +116,19 @@ export function PartnerDashboardClient({
         id: "wa_owner",
         title: "Pesan Penawaran WhatsApp ke Pemilik Kedai",
         badge: "Direct Outreach",
-        text: `Halo Kak, izin sharing solusi buat kedai/restonya nih 🙏\n\nSekarang pelanggan bisa langsung scan QR di meja untuk pesan & bayar QRIS otomatis (0% potongan komisi), order langsung bunyi di layar dapur, plus ada kasir POS & stok resep otomatis.\n\nCobain gratis dulu 21 hari (bonus +7 hari lewat link khusus partner) tanpa kartu kredit:\n${referralLink}`,
+        text: `Halo Kak, izin sharing solusi buat kedai/restonya nih 🙏\n\nSekarang pelanggan bisa langsung scan QR di meja untuk pesan & bayar QRIS otomatis (0% potongan komisi), order langsung bunyi di layar dapur, plus ada kasir POS & stok resep otomatis.\n\nCobain gratis dulu 28 hari (bonus +14 hari lewat link khusus partner) tanpa kartu kredit:\n${referralLink}`,
       },
       {
         id: "tiktok_reels",
         title: "Hook & Script Video Pendek TikTok / Reels",
         badge: "Short Video",
-        text: `[HOOK 0-3 DETIK]\n"Punya kedai kopi atau tempat makan tapi kasir masih sering keteteran pas jam ramai?"\n\n[ISI]\n"Pakai Mukaro aja! Pelanggan tinggal scan QR di meja, pilih varian sendiri, bayar QRIS langsung masuk rekening 100% tanpa potongan komisi. Orderan otomatis masuk ke kasir POS, layar dapur, dan langsung potong stok bahan baku."\n\n[CTA]\n"Coba gratis 21 hari lewat link referral di bio atau daftar di sini:"\n${referralLink}`,
+        text: `[HOOK 0-3 DETIK]\n"Punya kedai kopi atau tempat makan tapi kasir masih sering keteteran pas jam ramai?"\n\n[ISI]\n"Pakai Mukaro aja! Pelanggan tinggal scan QR di meja, pilih varian sendiri, bayar QRIS langsung masuk rekening 100% tanpa potongan komisi. Orderan otomatis masuk ke kasir POS, layar dapur, dan langsung potong stok bahan baku."\n\n[CTA]\n"Coba gratis 28 hari lewat link referral di bio atau daftar di sini:"\n${referralLink}`,
       },
       {
         id: "group_broadcast",
         title: "Broadcast Grup Komunitas Kuliner / UMKM",
         badge: "Komunitas",
-        text: `Info buat rekan-rekan pemilik Kedai Kopi, Resto, Warmindo, atau Booth Kuliner! ☕🍜\n\nYuk rapikan antrean & pembukuan outlet pakai sistem QR Self-Order + Kasir POS Mukaro:\n✅ 0% potongan komisi transaksi\n✅ Harga menu terpisah untuk Dine-in & Ojol\n✅ Cetak struk thermal 58mm & laporan Google Sheets\n\nDaftar lewat link ini untuk dapat total 21 hari uji coba gratis:\n${referralLink}`,
+        text: `Info buat rekan-rekan pemilik Kedai Kopi, Resto, Warmindo, atau Booth Kuliner! ☕🍜\n\nYuk rapikan antrean & pembukuan outlet pakai sistem QR Self-Order + Kasir POS Mukaro:\n✅ 0% potongan komisi transaksi\n✅ Harga menu terpisah untuk Dine-in & Ojol\n✅ Cetak struk thermal 58mm & laporan Google Sheets\n\nDaftar lewat link ini untuk dapat total 28 hari uji coba gratis:\n${referralLink}`,
       },
     ],
     [referralLink]
@@ -203,16 +204,17 @@ export function PartnerDashboardClient({
     router.refresh();
   };
 
-  const minOutletsRequired = 2;
+  const minOutletsRequired = 1;
   const remainingOutletsNeeded = Math.max(
     0,
     minOutletsRequired - stats.activePaidCount
   );
   const canWithdraw =
-    stats.activePaidCount >= minOutletsRequired && stats.available > 0;
+    stats.activePaidCount >= minOutletsRequired &&
+    stats.available >= MIN_AFFILIATE_WITHDRAWAL;
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#090D16] text-slate-900 dark:text-slate-100">
+    <div className="min-h-screen bg-[linear-gradient(180deg,#E0F2FE_0%,#F0F9FF_38%,#FFFFFF_100%)] dark:bg-none dark:bg-[#090D16] text-slate-900 dark:text-slate-100">
       <header className="animate-nav-enter bg-white dark:bg-[#111827] border-b border-slate-200 dark:border-slate-800 sticky top-0 z-20">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
@@ -608,10 +610,13 @@ export function PartnerDashboardClient({
                       {canWithdraw
                         ? "Ajukan Pencairan Komisi"
                         : remainingOutletsNeeded > 0
-                          ? `Butuh ${remainingOutletsNeeded} Outlet Aktif Lagi`
-                          : "Saldo Siap Cair Rp 0"}
+                          ? `Butuh ${remainingOutletsNeeded} Outlet Berbayar`
+                          : `Minimal Pencairan ${formatRupiah(MIN_AFFILIATE_WITHDRAWAL)}`}
                     </span>
                   </button>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 text-center">
+                    Komisi 30% dibayarkan 1x saat pembayaran pertama outlet terverifikasi lunas • Min. tarik {formatRupiah(MIN_AFFILIATE_WITHDRAWAL)}.
+                  </p>
                 </div>
               </form>
 

@@ -1,5 +1,14 @@
 import { PlanTier, Store } from "@/types/database";
 
+export const TRIAL_DAYS_STANDARD = 14;
+export const TRIAL_DAYS_REFERRAL = 28;
+
+export const TRIAL_LIMITS = {
+  maxMenus: 20,
+  maxActiveVouchers: 2,
+  maxStaff: 2,
+} as const;
+
 export function getStorePlanTier(
   store: Pick<Store, "plan_tier" | "subscription_status">
 ): PlanTier {
@@ -13,8 +22,23 @@ export function getStorePlanTier(
   return "pro";
 }
 
+export function getStoreTrialLimits(
+  store: Pick<Store, "slug" | "subscription_status">
+) {
+  const isTrial =
+    store.slug !== "kopi-senja" && store.subscription_status === "trial";
+  return {
+    isTrial,
+    maxMenus: isTrial ? TRIAL_LIMITS.maxMenus : Infinity,
+    maxActiveVouchers: isTrial ? TRIAL_LIMITS.maxActiveVouchers : Infinity,
+    maxStaff: isTrial ? TRIAL_LIMITS.maxStaff : Infinity,
+  };
+}
+
 export interface SubscriptionCheckResult {
   isExpired: boolean;
+  isTrial: boolean;
+  daysRemaining: number;
   expiredAtDate: Date | null;
   formattedExpiredAt: string;
 }
@@ -35,9 +59,18 @@ export function checkStoreSubscription(
       })
     : "-";
 
+  const diffMs =
+    expiredAtDate && !Number.isNaN(expiredAtDate.getTime())
+      ? expiredAtDate.getTime() - Date.now()
+      : 0;
+  const daysRemaining = Math.max(0, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
+  const isTrial = store.subscription_status === "trial";
+
   if (store.slug === "kopi-senja" && store.subscription_status !== "expired") {
     return {
       isExpired: false,
+      isTrial: false,
+      daysRemaining: 365,
       expiredAtDate,
       formattedExpiredAt,
     };
@@ -52,6 +85,8 @@ export function checkStoreSubscription(
 
   return {
     isExpired,
+    isTrial,
+    daysRemaining,
     expiredAtDate,
     formattedExpiredAt,
   };

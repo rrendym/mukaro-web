@@ -17,6 +17,7 @@ import {
 import { OrderMode, Store } from "@/types/database";
 import { createClient } from "@/lib/supabase/client";
 import { compressImageFile } from "@/lib/image-compression";
+import { getStoreTrialLimits } from "@/lib/subscription";
 
 const ACCENT_PRESETS = [
   { name: "Crimson Red", hex: "#C8102E" },
@@ -785,6 +786,13 @@ export function StoreSettingsClient({ store }: { store: Store }) {
               onClick={() => {
                 const trimmed = newStaffName.trim();
                 if (!trimmed || staffList.includes(trimmed)) return;
+                const { isTrial, maxStaff } = getStoreTrialLimits(store);
+                if (isTrial && staffList.length >= maxStaff) {
+                  setError(
+                    `Batas masa trial maksimal ${maxStaff} akun karyawan. Upgrade paket untuk menambah karyawan lebih banyak.`
+                  );
+                  return;
+                }
                 setStaffList((prev) => [...prev, trimmed]);
                 if (!activeStaffName) setActiveStaffName(trimmed);
                 setNewStaffName("");

@@ -21,6 +21,7 @@ import { formatRupiah } from "@/lib/format";
 import { createClient } from "@/lib/supabase/client";
 import { compressImageFile } from "@/lib/image-compression";
 import { normalizePromoPosters } from "@/lib/promo-settings";
+import { getStoreTrialLimits } from "@/lib/subscription";
 
 function toDatetimeLocal(iso: string | null | undefined): string {
   if (!iso) return "";
@@ -147,6 +148,15 @@ export function VouchersManagerClient({
     const cleanCode = code.trim().toUpperCase();
     const valNum = Number(discountValue || 0);
     const minNum = Number(minOrder || 0);
+
+    const { isTrial, maxActiveVouchers } = getStoreTrialLimits(store);
+    const activeCount = vouchers.filter((v) => v.is_active).length;
+    if (isTrial && activeCount >= maxActiveVouchers) {
+      setErrorMsg(
+        `Batas masa trial maksimal ${maxActiveVouchers} voucher aktif. Nonaktifkan voucher lama atau upgrade paket untuk voucher tanpa batas.`
+      );
+      return;
+    }
 
     if (!cleanCode) {
       setErrorMsg("Kode voucher wajib diisi.");

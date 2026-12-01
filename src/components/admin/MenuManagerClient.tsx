@@ -15,6 +15,7 @@ import { Category, Menu, Store } from "@/types/database";
 import { formatRupiah } from "@/lib/format";
 import { createClient } from "@/lib/supabase/client";
 import { compressImageFile } from "@/lib/image-compression";
+import { getStoreTrialLimits } from "@/lib/subscription";
 import { MenuFormModal } from "./MenuFormModal";
 import { MenuScanModal } from "./MenuScanModal";
 
@@ -36,6 +37,8 @@ export function MenuManagerClient({
   const [editingMenu, setEditingMenu] = useState<Menu | null>(null);
   const [isMenuModalOpen, setIsMenuModalOpen] = useState(false);
   const [isScanModalOpen, setIsScanModalOpen] = useState(false);
+  const [limitNotice, setLimitNotice] = useState<string | null>(null);
+  const { isTrial, maxMenus } = getStoreTrialLimits(store);
 
   // Category Form State
   const [catName, setCatName] = useState("");
@@ -213,6 +216,13 @@ export function MenuManagerClient({
             <button
               type="button"
               onClick={() => {
+                if (isTrial && menus.length >= maxMenus) {
+                  setLimitNotice(
+                    `Batas masa trial maksimal ${maxMenus} item menu. Upgrade ke Starter/Pro untuk menambah menu tanpa batas.`
+                  );
+                  return;
+                }
+                setLimitNotice(null);
                 setEditingMenu(null);
                 setIsMenuModalOpen(true);
               }}
@@ -224,6 +234,12 @@ export function MenuManagerClient({
           </div>
         )}
       </div>
+
+      {limitNotice && (
+        <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-xs font-semibold text-amber-800 dark:text-amber-200">
+          {limitNotice}
+        </div>
+      )}
 
       {/* Tabs */}
       <div className="inline-flex p-1 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl">

@@ -20,6 +20,7 @@ import { slugify } from "@/lib/format";
 import { MukaroLogo } from "@/components/MukaroLogo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { getStoredReferralCode } from "@/components/ReferralTracker";
+import { TRIAL_DAYS_REFERRAL, TRIAL_DAYS_STANDARD } from "@/lib/subscription";
 
 function subscribeNoop() {
   return () => {};
@@ -181,6 +182,8 @@ export default function LoginPage() {
           const cleanRef = referralCode.trim().toUpperCase();
           let validReferrerId: string | null = null;
           let validRefCode: string | null = null;
+          let isSelfReferral = false;
+          let selfRefProfileUserId: string | null = null;
 
           if (cleanRef) {
             const { data: refProfile } = await supabase
@@ -189,13 +192,21 @@ export default function LoginPage() {
               .eq("referral_code", cleanRef)
               .maybeSingle();
 
-            if (refProfile && refProfile.user_id !== authData.user.id) {
-              validReferrerId = refProfile.user_id;
-              validRefCode = refProfile.referral_code;
+            if (refProfile) {
+              if (refProfile.user_id === authData.user.id) {
+                isSelfReferral = true;
+                selfRefProfileUserId = refProfile.user_id;
+              } else {
+                validReferrerId = refProfile.user_id;
+                validRefCode = refProfile.referral_code;
+              }
             }
           }
 
-          const trialDays = validReferrerId ? 21 : 14;
+          const trialDays =
+            validReferrerId && !isSelfReferral
+              ? TRIAL_DAYS_REFERRAL
+              : TRIAL_DAYS_STANDARD;
           const expiredAt = new Date(
             Date.now() + trialDays * 24 * 60 * 60 * 1000
           ).toISOString();
@@ -207,6 +218,7 @@ export default function LoginPage() {
               name: storeName.trim(),
               slug: cleanSlug,
               tagline: "Selamat datang di toko kami",
+              subscription_status: "trial",
               referred_by_code: validRefCode,
               expired_at: expiredAt,
             })
@@ -220,8 +232,16 @@ export default function LoginPage() {
               referrer_user_id: validReferrerId,
               referred_store_id: insertedStore.id,
               plan_name: "pro",
-              commission_amount: 45000,
+              commission_amount: 29700,
               status: "pending_trial",
+            });
+          } else if (isSelfReferral && selfRefProfileUserId && insertedStore) {
+            await supabase.from("affiliate_commissions").insert({
+              referrer_user_id: selfRefProfileUserId,
+              referred_store_id: insertedStore.id,
+              plan_name: "pro",
+              commission_amount: 0,
+              status: "invalid_self_referral",
             });
           }
 
@@ -411,7 +431,7 @@ export default function LoginPage() {
 
                 <div>
                   <label className="block text-xs font-semibold text-[#0F172A] dark:text-slate-100 mb-1.5">
-                    Kode Referral Partner (Opsional • Bonus +7 Hari Trial)
+                    Kode Referral Partner (Opsional • Total 28 Hari Trial)
                   </label>
                   <div className="relative">
                     <Gift className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -482,6 +502,9 @@ export default function LoginPage() {
                       className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E2E8F0] dark:border-slate-800 bg-transparent text-sm font-mono focus:outline-none focus:border-[#2563EB] transition"
                     />
                   </div>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">
+                    Demo outlet: slug <code className="font-mono font-bold">kopi-senja</code> • PIN default <code className="font-mono font-bold">1234</code>
+                  </p>
                 </div>
               </>
             ) : (

@@ -15,12 +15,14 @@ export interface AffiliateSettingsConfig {
   partnerOverrides: Record<string, AffiliatePartnerOverride>;
 }
 
+export const MIN_AFFILIATE_WITHDRAWAL = 100000;
+
 export const DEFAULT_AFFILIATE_SETTINGS: AffiliateSettingsConfig = {
   programEnabled: true,
   defaultCommissionPercent: 30,
-  starterCommission: 24000,
-  proCommission: 45000,
-  enterpriseCommission: 90000,
+  starterCommission: 14700,
+  proCommission: 29700,
+  enterpriseCommission: 59700,
   partnerOverrides: {},
 };
 

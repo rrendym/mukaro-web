@@ -11,6 +11,10 @@ export const DEMO_STORE: Store = {
   accent_color: "#C8102E",
   banner_url:
     "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1200&q=80",
+  promo_posters: [
+    "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1200&q=80",
+  ],
   banner_title: "Promo Senja Hemat 20%",
   banner_subtitle:
     "Nikmati Es Kopi Susu Gula Aren + Butter Croissant hanya Rp 39.000 setiap hari pukul 15.00 - 18.00.",
@@ -24,6 +28,9 @@ export const DEMO_STORE: Store = {
   daily_sales_target: 0,
   cash_drawer_initial: 0,
   staff_pin: "1234",
+  staff_list: ["Budi", "Sari", "Dimas"],
+  active_staff_name: "Budi",
+  plan_tier: "pro",
   midtrans_server_key: null,
   midtrans_client_key: null,
   static_qris_url: null,
