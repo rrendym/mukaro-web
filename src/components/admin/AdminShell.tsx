@@ -34,6 +34,7 @@ import { AdminRole, isStaffAllowedPath } from "@/lib/auth-role";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { MukaroLogo } from "@/components/MukaroLogo";
 import { ScrollToTopButton } from "@/components/ScrollToTopButton";
+import { UpgradePlanModal } from "@/components/admin/UpgradePlanModal";
 
 interface AdminShellProps {
   store: Store;
@@ -312,6 +313,7 @@ export function AdminShell({
   const [togglingOpen, setTogglingOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [quickSearch, setQuickSearch] = useState("");
+  const [showUpgradeModal, setShowUpgradeModal] = useState(false);
 
   // Add Branch Modal State
   const [showAddBranch, setShowAddBranch] = useState(false);
@@ -693,12 +695,13 @@ export function AdminShell({
               </span>
             </div>
             {userRole === "owner" && (
-              <Link
-                href="/#harga"
-                className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-[11px] font-bold transition shrink-0"
+              <button
+                type="button"
+                onClick={() => setShowUpgradeModal(true)}
+                className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-[11px] font-bold transition shrink-0 cursor-pointer"
               >
                 <span>Upgrade Paket</span>
-              </Link>
+              </button>
             )}
           </div>
         )}
@@ -902,8 +905,21 @@ export function AdminShell({
         </div>
       )}
 
+      {/* Upgrade Paket Modal */}
+      {showUpgradeModal && (
+        <UpgradePlanModal
+          store={initialStore}
+          currentPlanTier={planTier}
+          isTrial={subStatus.isTrial}
+          daysRemaining={subStatus.daysRemaining}
+          onClose={() => setShowUpgradeModal(false)}
+        />
+      )}
+
       <ScrollToTopButton
-        hiddenWhenModalOpen={showAddBranch || showOpenRitual || mobileNavOpen}
+        hiddenWhenModalOpen={
+          showAddBranch || showOpenRitual || mobileNavOpen || showUpgradeModal
+        }
       />
     </div>
   );
