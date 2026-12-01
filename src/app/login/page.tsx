@@ -37,6 +37,7 @@ export default function LoginPage() {
   const [staffSlug, setStaffSlug] = useState("");
   const [staffName, setStaffName] = useState("");
   const [staffPin, setStaffPin] = useState("");
+  const [businessMode, setBusinessMode] = useState<"fnb" | "retail">("fnb");
   const [storeName, setStoreName] = useState("");
   const [storeSlug, setStoreSlug] = useState("");
   const storedRefCode = useSyncExternalStore(
@@ -212,19 +213,41 @@ export default function LoginPage() {
             Date.now() + trialDays * 24 * 60 * 60 * 1000
           ).toISOString();
 
-          const { data: insertedStore, error: insertError } = await supabase
+          let { data: insertedStore, error: insertError } = await supabase
             .from("stores")
             .insert({
               owner_id: authData.user.id,
               name: storeName.trim(),
               slug: cleanSlug,
               tagline: "Selamat datang di toko kami",
+              business_mode: businessMode,
               subscription_status: "trial",
               referred_by_code: validRefCode,
               expired_at: expiredAt,
             })
             .select("id")
             .single();
+
+          if (
+            insertError &&
+            insertError.message.toLowerCase().includes("business_mode")
+          ) {
+            const retry = await supabase
+              .from("stores")
+              .insert({
+                owner_id: authData.user.id,
+                name: storeName.trim(),
+                slug: cleanSlug,
+                tagline: "Selamat datang di toko kami",
+                subscription_status: "trial",
+                referred_by_code: validRefCode,
+                expired_at: expiredAt,
+              })
+              .select("id")
+              .single();
+            insertedStore = retry.data;
+            insertError = retry.error;
+          }
 
           if (insertError) throw insertError;
 
@@ -427,6 +450,36 @@ export default function LoginPage() {
                       placeholder="kopi-senja"
                       className="flex-1 px-3 py-2.5 text-sm font-mono focus:outline-none bg-transparent"
                     />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-[#0F172A] dark:text-slate-100 mb-1.5">
+                    Jenis Usaha
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setBusinessMode("fnb")}
+                      className={`py-2 px-3 rounded-xl border text-xs font-bold transition ${
+                        businessMode === "fnb"
+                          ? "border-[#2563EB] bg-blue-50 dark:bg-blue-950/40 text-[#2563EB] dark:text-blue-300"
+                          : "border-[#E2E8F0] dark:border-slate-800 text-[#475569] dark:text-slate-400"
+                      }`}
+                    >
+                      F&amp;B &amp; Kuliner
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setBusinessMode("retail")}
+                      className={`py-2 px-3 rounded-xl border text-xs font-bold transition ${
+                        businessMode === "retail"
+                          ? "border-[#2563EB] bg-blue-50 dark:bg-blue-950/40 text-[#2563EB] dark:text-blue-300"
+                          : "border-[#E2E8F0] dark:border-slate-800 text-[#475569] dark:text-slate-400"
+                      }`}
+                    >
+                      Retail &amp; Toko
+                    </button>
                   </div>
                 </div>
 

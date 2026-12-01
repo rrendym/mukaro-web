@@ -26,18 +26,18 @@ BEGIN
     active_staff_name = COALESCE(NULLIF(active_staff_name, ''), 'Budi')
   WHERE slug = 'kopi-senja';
 
-  -- 2. Upsert Akun Demo STARTER ('demo-starter')
+  -- 2. Upsert Akun Demo STARTER ('demo-starter') — Contoh Usaha Retail
   SELECT id INTO v_starter_id FROM public.stores WHERE slug = 'demo-starter' LIMIT 1;
 
   IF v_starter_id IS NULL THEN
     INSERT INTO public.stores (
-      name, slug, tagline, accent_color, order_mode, wa_number, show_wa,
+      name, slug, tagline, accent_color, order_mode, business_mode, wa_number, show_wa,
       tax_percent, service_percent, is_open, daily_sales_target, cash_drawer_initial,
       staff_pin, staff_list, active_staff_name, plan_tier, max_outlets,
       subscription_status, expired_at
     ) VALUES (
-      'Kedai Nusantara', 'demo-starter', 'Menu praktis harga bersahabat',
-      '#2563EB', 'hybrid', '6281234567891', true,
+      'Toko Nusantara Retail', 'demo-starter', 'Kebutuhan harian & aksesoris pilihan',
+      '#2563EB', 'hybrid', 'retail', '6281234567891', true,
       0, 0, true, 500000, 150000,
       '1234', '["Rina"]'::jsonb, 'Rina', 'starter', 1,
       'trial', NOW() + interval '14 days'
@@ -46,6 +46,8 @@ BEGIN
   ELSE
     UPDATE public.stores
     SET
+      name = 'Toko Nusantara Retail',
+      business_mode = 'retail',
       plan_tier = 'starter',
       subscription_status = 'trial',
       max_outlets = 1,
@@ -55,26 +57,26 @@ BEGIN
     WHERE id = v_starter_id;
   END IF;
 
-  -- Kategori & Menu Starter
-  SELECT id INTO v_starter_cat_drink FROM public.categories WHERE store_id = v_starter_id AND name = 'Minuman' LIMIT 1;
+  -- Kategori & Produk Retail Starter
+  SELECT id INTO v_starter_cat_drink FROM public.categories WHERE store_id = v_starter_id AND name = 'Aksesoris' LIMIT 1;
   IF v_starter_cat_drink IS NULL THEN
     INSERT INTO public.categories (store_id, name, sort_order)
-    VALUES (v_starter_id, 'Minuman', 1) RETURNING id INTO v_starter_cat_drink;
+    VALUES (v_starter_id, 'Aksesoris', 1) RETURNING id INTO v_starter_cat_drink;
   END IF;
 
-  SELECT id INTO v_starter_cat_food FROM public.categories WHERE store_id = v_starter_id AND name = 'Makanan' LIMIT 1;
+  SELECT id INTO v_starter_cat_food FROM public.categories WHERE store_id = v_starter_id AND name = 'Harian' LIMIT 1;
   IF v_starter_cat_food IS NULL THEN
     INSERT INTO public.categories (store_id, name, sort_order)
-    VALUES (v_starter_id, 'Makanan', 2) RETURNING id INTO v_starter_cat_food;
+    VALUES (v_starter_id, 'Harian', 2) RETURNING id INTO v_starter_cat_food;
   END IF;
 
-  IF NOT EXISTS (SELECT 1 FROM public.menus WHERE store_id = v_starter_id AND name = 'Kopi Tubruk Nusantara') THEN
-    INSERT INTO public.menus (store_id, category_id, name, description, price, badge, is_available, stock_mode)
+  IF NOT EXISTS (SELECT 1 FROM public.menus WHERE store_id = v_starter_id AND name = 'Tumbler Stainless 500ml') THEN
+    INSERT INTO public.menus (store_id, category_id, name, description, price, badge, is_available, stock_mode, stock_qty, min_stock)
     VALUES
-      (v_starter_id, v_starter_cat_drink, 'Kopi Tubruk Nusantara', 'Kopi hitam klasik seduhan hangat dengan gula terpisah.', 12000, 'BESTSELLER', true, 'none'),
-      (v_starter_id, v_starter_cat_drink, 'Es Teh Manis Jumbo', 'Teh melati segar dengan es batu kristal.', 8000, NULL, true, 'none'),
-      (v_starter_id, v_starter_cat_food, 'Nasi Goreng Kampung', 'Nasi goreng bumbu rempah dengan telur mata sapi.', 22000, 'BESTSELLER', true, 'none'),
-      (v_starter_id, v_starter_cat_food, 'Mie Goreng Spesial', 'Mie goreng pedas manis dengan sayuran segar.', 18000, 'BARU', true, 'none');
+      (v_starter_id, v_starter_cat_drink, 'Tumbler Stainless 500ml', 'Botol minum tahan panas/dingin hingga 12 jam, bebas BPA.', 75000, 'BESTSELLER', true, 'direct', 24, 5),
+      (v_starter_id, v_starter_cat_drink, 'Kabel Type-C Fast Charge', 'Kabel braided 1.5m mendukung pengisian cepat hingga 65W.', 45000, NULL, true, 'direct', 40, 10),
+      (v_starter_id, v_starter_cat_food, 'Tote Bag Kanvas Tebal', 'Tas belanja kanvas premium muat laptop 14 inci.', 55000, 'BESTSELLER', true, 'direct', 18, 5),
+      (v_starter_id, v_starter_cat_food, 'Notebook A5 Hardcover', 'Buku catatan 160 halaman kertas 100gsm halus untuk kerja/kuliah.', 38000, 'BARU', true, 'direct', 30, 5);
   END IF;
 
   -- 3. Upsert Akun Demo ENTERPRISE ('demo-enterprise')

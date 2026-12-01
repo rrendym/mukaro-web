@@ -14,7 +14,8 @@ import {
   Users,
   Wallet,
 } from "lucide-react";
-import { OrderMode, Store } from "@/types/database";
+import { BusinessMode, OrderMode, Store } from "@/types/database";
+import { getStoreBusinessMode } from "@/lib/business-mode";
 import { createClient } from "@/lib/supabase/client";
 import { compressImageFile } from "@/lib/image-compression";
 import { getStoreTrialLimits } from "@/lib/subscription";
@@ -43,6 +44,9 @@ export function StoreSettingsClient({ store }: { store: Store }) {
   );
   const [showBanner, setShowBanner] = useState(store.show_banner);
   const [orderMode, setOrderMode] = useState<OrderMode>(store.order_mode);
+  const [businessMode, setBusinessMode] = useState<BusinessMode>(
+    getStoreBusinessMode(store)
+  );
   const [waNumber, setWaNumber] = useState(store.wa_number || "");
   const [showWa, setShowWa] = useState(store.show_wa);
   const [taxPercent, setTaxPercent] = useState(String(store.tax_percent ?? 0));
@@ -239,6 +243,7 @@ export function StoreSettingsClient({ store }: { store: Store }) {
         .from("stores")
         .update({
           ...basePayload,
+          business_mode: businessMode,
           company_name: companyName.trim() || null,
           npwp: npwp.trim() || null,
           stock_pin: stockPin.trim() || "1234",
@@ -251,6 +256,7 @@ export function StoreSettingsClient({ store }: { store: Store }) {
       if (updateErr) {
         const msg = updateErr.message.toLowerCase();
         if (
+          msg.includes("business_mode") ||
           msg.includes("stock_pin") ||
           msg.includes("supervisor_pin") ||
           msg.includes("company_name") ||
@@ -512,6 +518,50 @@ export function StoreSettingsClient({ store }: { store: Store }) {
               className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:border-[#2563EB] transition"
             />
           </div>
+        </div>
+      </div>
+
+      {/* Jenis Usaha Fleksibel (F&B vs Retail) */}
+      <div className="bg-white dark:bg-[#111827] rounded-2xl p-6 border border-slate-200 dark:border-slate-800 space-y-4">
+        <div>
+          <h2 className="text-base font-extrabold tracking-tight text-slate-900 dark:text-slate-100">
+            Jenis Usaha (F&amp;B / Retail)
+          </h2>
+          <p className="text-xs text-neutral-500 dark:text-slate-400 mt-0.5">
+            Menyesuaikan label &amp; channel operasional secara dinamis tanpa menghapus data lama Anda.
+          </p>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {[
+            {
+              value: "fnb" as BusinessMode,
+              title: "F&B & Kuliner",
+              desc: "Menu & Kategori, No. Meja, Dine-in / Take Away, serta channel GoFood / GrabFood / ShopeeFood.",
+            },
+            {
+              value: "retail" as BusinessMode,
+              title: "Retail & Toko",
+              desc: "Produk & Kategori, Catatan / Kode SKU, Beli di Toko / Ambil di Toko, serta Stok & Opname.",
+            },
+          ].map((opt) => (
+            <button
+              key={opt.value}
+              type="button"
+              onClick={() => setBusinessMode(opt.value)}
+              className={`p-4 rounded-2xl border text-left transition ${
+                businessMode === opt.value
+                  ? "border-[#2563EB] bg-blue-50/60 dark:bg-blue-950/30 ring-2 ring-[#2563EB]/20"
+                  : "border-slate-200 dark:border-slate-800 hover:border-[#2563EB]/40"
+              }`}
+            >
+              <p className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                {opt.title}
+              </p>
+              <p className="text-xs text-neutral-500 dark:text-slate-400 mt-1 leading-relaxed">
+                {opt.desc}
+              </p>
+            </button>
+          ))}
         </div>
       </div>
 

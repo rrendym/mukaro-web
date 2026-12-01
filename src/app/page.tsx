@@ -463,20 +463,19 @@ export default function LandingPage() {
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#F8FAFC] dark:bg-[#111827] border border-slate-200 dark:border-slate-800 text-xs font-semibold text-[#2563EB]">
               <span className="w-1.5 h-1.5 rounded-full bg-[#2563EB]" />
               <span>
-                QR Self-Order &amp; POS untuk Kedai Kopi, Resto, Warmindo, Food
-                Court &amp; Cloud Kitchen
+                Sistem Order Digital &amp; Kasir POS untuk UMKM F&amp;B dan Retail
               </span>
             </div>
 
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-[-0.03em] text-slate-900 dark:text-slate-100 leading-[1.08] max-w-4xl mx-auto">
-              Ubah Antrean Usaha Kuliner Jadi Transaksi Otomatis
+              Ubah Antrean F&amp;B &amp; Toko Retail Jadi Transaksi Otomatis
             </h1>
 
             <p className="text-base sm:text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto leading-relaxed">
-              Dari kedai kopi, resto keluarga, warmindo, food court, hingga
-              cloud kitchen — pelanggan scan QR di meja, pilih varian, dan bayar
-              QRIS langsung dari HP. Order otomatis masuk kasir POS, layar
-              dapur, dan memotong stok bahan baku.
+              Dari kedai kopi, resto, food court, hingga toko retail — pelanggan
+              scan QR, pilih produk atau varian, dan bayar QRIS langsung dari HP.
+              Order otomatis masuk kasir POS, layar operasional, dan memotong
+              stok secara real-time.
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
