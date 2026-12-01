@@ -87,6 +87,7 @@ function SidebarContent({
         <div className="px-2 pt-1 flex items-center justify-between">
           <Link
             href={`/${store.slug}/admin`}
+            prefetch={true}
             className="inline-flex items-center"
           >
             <MukaroLogo size="sm" subtitle="Merchant POS" />
@@ -145,8 +146,9 @@ function SidebarContent({
             <Link
               key={item.href}
               href={item.href}
+              prefetch={true}
               onClick={onCloseMobile}
-              className={`relative flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-all duration-200 active:scale-[0.98] ${
+              className={`relative flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-colors duration-150 active:scale-[0.98] ${
                 active
                   ? "bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-blue-400 font-semibold"
                   : "text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white hover:translate-x-0.5 font-medium"
@@ -175,6 +177,7 @@ function SidebarContent({
         {isSuperadmin && (
           <Link
             href="/superadmin"
+            prefetch={true}
             onClick={onCloseMobile}
             className="w-full flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-[#2563EB] bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100/70 transition"
           >
@@ -185,6 +188,7 @@ function SidebarContent({
 
         <Link
           href="/partner"
+          prefetch={true}
           onClick={onCloseMobile}
           className="w-full flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 hover:border-[#2563EB] transition"
         >
@@ -581,6 +585,7 @@ export function AdminShell({
 
             <Link
               href={`/${initialStore.slug}/admin/orders`}
+              prefetch={true}
               aria-label="Pesanan Live"
               className="relative w-10 h-10 rounded-full bg-[#F8FAFC] dark:bg-[#090D16] border border-slate-200 dark:border-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-300 hover:bg-white dark:bg-[#111827] transition"
             >
