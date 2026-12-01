@@ -150,7 +150,6 @@ async function resetSingleDemoStore(
     banner_subtitle: baseline.banner_subtitle,
     show_banner: baseline.show_banner,
     order_mode: baseline.order_mode,
-    business_mode: baseline.business_mode || "fnb",
     wa_number: baseline.wa_number,
     show_wa: baseline.show_wa,
     tax_percent: baseline.tax_percent,
@@ -182,7 +181,6 @@ async function resetSingleDemoStore(
       // Retry without optional columns if not yet migrated
       const safePayload = { ...storePayload };
       delete safePayload.demo_last_reset_date;
-      delete safePayload.business_mode;
       delete safePayload.promo_posters;
       await supabase
         .from("stores")
@@ -200,7 +198,6 @@ async function resetSingleDemoStore(
     if (insErr || !inserted?.id) {
       const safePayload = { ...storePayload };
       delete safePayload.demo_last_reset_date;
-      delete safePayload.business_mode;
       delete safePayload.promo_posters;
       const { data: fallbackIns } = await supabase
         .from("stores")

@@ -22,7 +22,6 @@ import { CartItem, PaymentMethod, Store, Voucher } from "@/types/database";
 import { formatRupiah, generateOrderNumber } from "@/lib/format";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { checkStoreSubscription } from "@/lib/subscription";
-import { getBusinessLabels, getStoreBusinessMode } from "@/lib/business-mode";
 
 interface CartDrawerProps {
   store: Store;
@@ -53,7 +52,6 @@ export function CartDrawer({
   onOrderConfirmed,
 }: CartDrawerProps) {
   const router = useRouter();
-  const businessLabels = getBusinessLabels(getStoreBusinessMode(store));
   const [customerName, setCustomerName] = useState("");
   const [tableNumber, setTableNumber] = useState(mejaParam || "");
   const [orderNotes, setOrderNotes] = useState("");
@@ -500,7 +498,7 @@ export function CartDrawer({
                     }`}
                   >
                     <Utensils className="w-3.5 h-3.5" />
-                    {businessLabels.dineInLabel}
+                    Dine-in
                   </button>
                   <button
                     type="button"
@@ -515,7 +513,7 @@ export function CartDrawer({
                     }`}
                   >
                     <ShoppingBag className="w-3.5 h-3.5" />
-                    {businessLabels.takeAwayLabel}
+                    Take Away
                   </button>
                 </div>
               </div>
@@ -600,21 +598,14 @@ export function CartDrawer({
                 {orderChoice === "dine_in" && store.order_mode !== "counter" && (
                   <div>
                     <label className="block text-xs font-bold text-slate-900 dark:text-slate-100 mb-1">
-                      {businessLabels.mode === "retail"
-                        ? businessLabels.tableOrSkuLabel
-                        : `${businessLabels.tableOrSkuLabel} ${
-                            store.order_mode === "table" ? "*" : "(Opsional)"
-                          }`}
+                      Nomor Meja {store.order_mode === "table" ? "*" : "(Opsional)"}
                     </label>
                     <input
                       type="text"
-                      required={
-                        businessLabels.mode === "fnb" &&
-                        store.order_mode === "table"
-                      }
+                      required={store.order_mode === "table"}
                       value={tableNumber}
                       onChange={(e) => setTableNumber(e.target.value)}
-                      placeholder={businessLabels.tableOrSkuPlaceholder}
+                      placeholder="Contoh: 04"
                       className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#090D16] text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] transition"
                     />
                   </div>

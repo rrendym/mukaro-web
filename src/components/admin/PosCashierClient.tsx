@@ -31,7 +31,6 @@ import { createClient } from "@/lib/supabase/client";
 import { deductOrderStock } from "@/lib/stock";
 import { MenuDetailModal } from "@/components/customer/MenuDetailModal";
 import { SplitBillModal } from "@/components/admin/SplitBillModal";
-import { getBusinessLabels, getStoreBusinessMode } from "@/lib/business-mode";
 
 const ORDER_SOURCES: { key: OrderSource; label: string }[] = [
   { key: "walk_in", label: "Walk-in" },
@@ -50,10 +49,6 @@ export function PosCashierClient({
   menus: Menu[];
 }) {
   const router = useRouter();
-  const businessLabels = getBusinessLabels(getStoreBusinessMode(store));
-  const availableSources = businessLabels.showOjolChannels
-    ? ORDER_SOURCES
-    : ORDER_SOURCES.filter((s) => s.key === "walk_in");
   const [mobilePane, setMobilePane] = useState<"menu" | "cart">("menu");
   const [search, setSearch] = useState("");
   const [catFilter, setCatFilter] = useState("all");
@@ -325,14 +320,10 @@ export function PosCashierClient({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold tracking-[-0.03em] text-slate-900 dark:text-slate-100">
-            {businessLabels.showOjolChannels
-              ? "Kasir POS & Channel Ojol"
-              : "Kasir POS Toko"}
+            Kasir POS &amp; Channel Ojol
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            {businessLabels.showOjolChannels
-              ? "Input pesanan walk-in atau GoFood/GrabFood/ShopeeFood dengan harga otomatis."
-              : "Input pesanan retail, cek stok produk, dan cetak struk kasir dengan cepat."}
+            Input pesanan walk-in atau GoFood/GrabFood/ShopeeFood dengan harga otomatis.
           </p>
         </div>
 
@@ -520,11 +511,7 @@ export function PosCashierClient({
                 type="text"
                 value={tableNumber}
                 onChange={(e) => setTableNumber(e.target.value)}
-                placeholder={
-                  businessLabels.mode === "retail"
-                    ? "Catatan / Kode SKU (opsional)"
-                    : "No. Meja (opsional)"
-                }
+                placeholder="No. Meja (opsional)"
                 className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 text-xs focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/15 transition"
               />
             </div>
@@ -664,14 +651,8 @@ export function PosCashierClient({
           }`}
         >
           {/* Order Source Selector */}
-          <div
-            className={`grid gap-2 ${
-              availableSources.length > 1
-                ? "grid-cols-2 sm:grid-cols-4"
-                : "grid-cols-1 sm:grid-cols-2"
-            }`}
-          >
-            {availableSources.map((src) => (
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            {ORDER_SOURCES.map((src) => (
               <button
                 key={src.key}
                 type="button"

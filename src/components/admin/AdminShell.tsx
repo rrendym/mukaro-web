@@ -31,7 +31,6 @@ import { createClient } from "@/lib/supabase/client";
 import { formatRupiah, slugify } from "@/lib/format";
 import { getStorePlanTier, checkStoreSubscription } from "@/lib/subscription";
 import { AdminRole, isStaffAllowedPath } from "@/lib/auth-role";
-import { getBusinessLabels, getStoreBusinessMode } from "@/lib/business-mode";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { MukaroLogo } from "@/components/MukaroLogo";
 import { ScrollToTopButton } from "@/components/ScrollToTopButton";
@@ -351,7 +350,6 @@ export function AdminShell({
 
   const planTier = getStorePlanTier(initialStore);
   const subStatus = checkStoreSubscription(initialStore);
-  const businessLabels = getBusinessLabels(getStoreBusinessMode(initialStore));
   const maxOutlets = Math.max(
     initialStore.max_outlets || (planTier === "enterprise" ? 3 : 1),
     1
@@ -423,7 +421,7 @@ export function AdminShell({
       icon: Calculator,
     },
     {
-      label: businessLabels.catalogNav,
+      label: "Menu & Kategori",
       href: `/${initialStore.slug}/admin/menu`,
       icon: UtensilsCrossed,
     },
@@ -650,7 +648,7 @@ export function AdminShell({
                   type="text"
                   value={quickSearch}
                   onChange={(e) => setQuickSearch(e.target.value)}
-                  placeholder={businessLabels.searchPlaceholder}
+                  placeholder="Cari menu cepat..."
                   className="bg-[#F8FAFC] dark:bg-[#090D16] rounded-full pl-9 pr-4 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 border border-slate-200 dark:border-slate-800 focus:border-[#2563EB] focus:bg-white dark:focus:bg-[#111827] focus:outline-none w-48 xl:w-60 transition"
                 />
               </form>
@@ -674,7 +672,7 @@ export function AdminShell({
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold transition"
             >
-              <span className="hidden sm:inline">{businessLabels.customerLinkLabel}</span>
+              <span className="hidden sm:inline">Menu Customer</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </Link>
           </div>

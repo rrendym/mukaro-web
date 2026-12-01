@@ -30,7 +30,6 @@ import {
 } from "@/types/database";
 import { buildWhatsAppUrl, formatRupiah } from "@/lib/format";
 import { normalizePromoPosters } from "@/lib/promo-settings";
-import { getBusinessLabels, getStoreBusinessMode } from "@/lib/business-mode";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { MenuDetailModal } from "./MenuDetailModal";
@@ -314,7 +313,6 @@ export function CustomerMenuClient({
   };
 
   const accentColor = store.accent_color || "#C8102E";
-  const businessLabels = getBusinessLabels(getStoreBusinessMode(store));
 
   const tableBadgeText = useMemo(() => {
     if (store.order_mode === "table") {
@@ -512,7 +510,7 @@ export function CustomerMenuClient({
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={`Cari ${businessLabels.itemNoun.toLowerCase()} di ${store.name}...`}
+            placeholder={`Cari menu favorit di ${store.name}...`}
             className="w-full pl-11 pr-10 py-2.5 sm:py-3 rounded-full bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 text-sm text-slate-900 dark:text-slate-100 placeholder:text-neutral-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#2563EB] shadow-xs transition"
           />
           {searchQuery && (
@@ -716,7 +714,7 @@ export function CustomerMenuClient({
           {filteredMenus.length === 0 ? (
             <div className="bg-white dark:bg-[#111827] rounded-2xl p-10 text-center border border-slate-200 dark:border-slate-800">
               <p className="text-sm font-semibold text-neutral-500 dark:text-slate-400">
-                {businessLabels.itemNoun} tidak ditemukan.
+                Menu tidak ditemukan.
               </p>
             </div>
           ) : (

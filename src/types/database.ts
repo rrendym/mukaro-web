@@ -1,5 +1,4 @@
 export type OrderMode = "table" | "counter" | "hybrid";
-export type BusinessMode = "fnb" | "retail";
 export type SubscriptionStatus = "trial" | "active" | "expired";
 export type PlanTier = "starter" | "pro" | "enterprise";
 export type CommissionStatus =
@@ -48,7 +47,6 @@ export interface Store {
   banner_subtitle: string | null;
   show_banner: boolean;
   order_mode: OrderMode;
-  business_mode?: BusinessMode | null;
   wa_number: string | null;
   show_wa: boolean;
   tax_percent: number;
