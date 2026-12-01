@@ -3,6 +3,10 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { getDemoStoreBundle } from "@/lib/demo-data";
+import {
+  ensureDemoAccountsResetForToday,
+  isWhitelistedDemoSlug,
+} from "@/lib/demo-reset";
 import { Category, Menu, Store, Voucher } from "@/types/database";
 import { CustomerMenuClient } from "@/components/customer/CustomerMenuClient";
 import { MukaroLogo } from "@/components/MukaroLogo";
@@ -28,6 +32,9 @@ export default async function StoreMenuPage({
   let vouchers: Voucher[] = [];
 
   if (isSupabaseConfigured()) {
+    if (isWhitelistedDemoSlug(slug)) {
+      await ensureDemoAccountsResetForToday();
+    }
     const supabase = await createClient();
     const { data: storeData } = await supabase
       .from("stores")

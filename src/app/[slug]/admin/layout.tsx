@@ -12,6 +12,10 @@ import {
   STAFF_COOKIE_NAME,
   verifyStaffSessionToken,
 } from "@/lib/auth-role";
+import {
+  ensureDemoAccountsResetForToday,
+  isWhitelistedDemoSlug,
+} from "@/lib/demo-reset";
 
 export const dynamic = "force-dynamic";
 
@@ -28,6 +32,10 @@ export default async function AdminLayout({
 
   if (!isSupabaseConfigured()) {
     redirect("/login");
+  }
+
+  if (isWhitelistedDemoSlug(slug)) {
+    await ensureDemoAccountsResetForToday();
   }
 
   const supabase = await createClient();
