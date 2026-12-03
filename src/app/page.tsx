@@ -194,52 +194,56 @@ export default function LandingPage() {
     );
   };
 
-  const pricing = {
+  const activeAmounts = {
     starter:
       billingCycle === "monthly"
-        ? "Rp 49.000"
+        ? 49000
         : billingCycle === "semiannual"
-          ? "Rp 41.500"
-          : "Rp 39.000",
+          ? 41500
+          : 39000,
     pro:
       billingCycle === "monthly"
-        ? "Rp 99.000"
+        ? 99000
         : billingCycle === "semiannual"
-          ? "Rp 84.000"
-          : "Rp 79.000",
+          ? 84000
+          : 79000,
     enterprise:
       billingCycle === "monthly"
-        ? "Rp 199.000"
+        ? 199000
         : billingCycle === "semiannual"
-          ? "Rp 169.000"
-          : "Rp 159.000",
+          ? 169000
+          : 159000,
+  };
+
+  const originalAmounts = {
+    starter: billingCycle === "monthly" ? 79000 : 49000,
+    pro: billingCycle === "monthly" ? 149000 : 99000,
+    enterprise: billingCycle === "monthly" ? 299000 : 199000,
+  };
+
+  const formatIdr = (val: number) => `Rp ${val.toLocaleString("id-ID")}`;
+  const formatSavings = (strike: number, active: number) =>
+    `Hemat ${Math.round(((strike - active) / strike) * 100)}%`;
+
+  const pricing = {
+    starter: formatIdr(activeAmounts.starter),
+    pro: formatIdr(activeAmounts.pro),
+    enterprise: formatIdr(activeAmounts.enterprise),
   };
 
   const originalPricing = {
-    starter: "Rp 79.000",
-    pro: "Rp 149.000",
-    enterprise: "Rp 299.000",
+    starter: formatIdr(originalAmounts.starter),
+    pro: formatIdr(originalAmounts.pro),
+    enterprise: formatIdr(originalAmounts.enterprise),
   };
 
   const savingsBadge = {
-    starter:
-      billingCycle === "monthly"
-        ? "Hemat 38%"
-        : billingCycle === "semiannual"
-          ? "Hemat 47%"
-          : "Hemat 51%",
-    pro:
-      billingCycle === "monthly"
-        ? "Hemat 34%"
-        : billingCycle === "semiannual"
-          ? "Hemat 44%"
-          : "Hemat 47%",
-    enterprise:
-      billingCycle === "monthly"
-        ? "Hemat 33%"
-        : billingCycle === "semiannual"
-          ? "Hemat 43%"
-          : "Hemat 47%",
+    starter: formatSavings(originalAmounts.starter, activeAmounts.starter),
+    pro: formatSavings(originalAmounts.pro, activeAmounts.pro),
+    enterprise: formatSavings(
+      originalAmounts.enterprise,
+      activeAmounts.enterprise
+    ),
   };
 
   const billedNote = {

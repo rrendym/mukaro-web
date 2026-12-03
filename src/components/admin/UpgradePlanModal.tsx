@@ -44,8 +44,8 @@ const PLANS: {
   id: PlanTier;
   name: string;
   desc: string;
-  originalMonthly: string;
-  savingsBadge: Record<BillingCycle, string>;
+  monthlyAmounts: Record<BillingCycle, number>;
+  originalAmounts: Record<BillingCycle, number>;
   monthlyLabel: Record<BillingCycle, string>;
   baseMonthly: number;
   highlighted?: boolean;
@@ -56,11 +56,15 @@ const PLANS: {
     id: "starter",
     name: "Starter / Basic",
     desc: "Pintu masuk ringan untuk katalog digital, order Dine-in/Take Away, dan operasional inti.",
-    originalMonthly: "Rp 79.000",
-    savingsBadge: {
-      monthly: "Hemat 38%",
-      semiannual: "Hemat 47%",
-      yearly: "Hemat 51%",
+    monthlyAmounts: {
+      monthly: 49000,
+      semiannual: 41500,
+      yearly: 39000,
+    },
+    originalAmounts: {
+      monthly: 79000,
+      semiannual: 49000,
+      yearly: 49000,
     },
     monthlyLabel: {
       monthly: "Rp 49.000",
@@ -80,11 +84,15 @@ const PLANS: {
     id: "pro",
     name: "Pro / Growth",
     desc: "Fitur penjualan & tim lengkap untuk kedai kopi, resto, dan UMKM bertumbuh.",
-    originalMonthly: "Rp 149.000",
-    savingsBadge: {
-      monthly: "Hemat 34%",
-      semiannual: "Hemat 44%",
-      yearly: "Hemat 47%",
+    monthlyAmounts: {
+      monthly: 99000,
+      semiannual: 84000,
+      yearly: 79000,
+    },
+    originalAmounts: {
+      monthly: 149000,
+      semiannual: 99000,
+      yearly: 99000,
     },
     monthlyLabel: {
       monthly: "Rp 99.000",
@@ -106,11 +114,15 @@ const PLANS: {
     id: "enterprise",
     name: "Enterprise",
     desc: "Solusi multi-cabang & pengelola food court dengan seluruh fitur Pro.",
-    originalMonthly: "Rp 299.000",
-    savingsBadge: {
-      monthly: "Hemat 33%",
-      semiannual: "Hemat 43%",
-      yearly: "Hemat 47%",
+    monthlyAmounts: {
+      monthly: 199000,
+      semiannual: 169000,
+      yearly: 159000,
+    },
+    originalAmounts: {
+      monthly: 299000,
+      semiannual: 199000,
+      yearly: 199000,
     },
     monthlyLabel: {
       monthly: "Rp 199.000",
@@ -310,7 +322,7 @@ export function UpgradePlanModal({
                               : "text-slate-400"
                           }`}
                         >
-                          {plan.originalMonthly}
+                          {formatRupiah(plan.originalAmounts[billingCycle])}
                         </span>
                         <span
                           className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
@@ -319,7 +331,12 @@ export function UpgradePlanModal({
                               : "bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300"
                           }`}
                         >
-                          {plan.savingsBadge[billingCycle]}
+                          {`Hemat ${Math.round(
+                            ((plan.originalAmounts[billingCycle] -
+                              plan.monthlyAmounts[billingCycle]) /
+                              plan.originalAmounts[billingCycle]) *
+                              100
+                          )}%`}
                         </span>
                       </div>
                       <div className="flex items-baseline gap-1.5">
