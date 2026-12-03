@@ -44,6 +44,8 @@ const PLANS: {
   id: PlanTier;
   name: string;
   desc: string;
+  originalMonthly: string;
+  savingsBadge: Record<BillingCycle, string>;
   monthlyLabel: Record<BillingCycle, string>;
   baseMonthly: number;
   highlighted?: boolean;
@@ -54,6 +56,12 @@ const PLANS: {
     id: "starter",
     name: "Starter / Basic",
     desc: "Pintu masuk ringan untuk katalog digital, order Dine-in/Take Away, dan operasional inti.",
+    originalMonthly: "Rp 79.000",
+    savingsBadge: {
+      monthly: "Hemat 38%",
+      semiannual: "Hemat 47%",
+      yearly: "Hemat 51%",
+    },
     monthlyLabel: {
       monthly: "Rp 49.000",
       semiannual: "Rp 41.500",
@@ -72,6 +80,12 @@ const PLANS: {
     id: "pro",
     name: "Pro / Growth",
     desc: "Fitur penjualan & tim lengkap untuk kedai kopi, resto, dan UMKM bertumbuh.",
+    originalMonthly: "Rp 149.000",
+    savingsBadge: {
+      monthly: "Hemat 34%",
+      semiannual: "Hemat 44%",
+      yearly: "Hemat 47%",
+    },
     monthlyLabel: {
       monthly: "Rp 99.000",
       semiannual: "Rp 84.000",
@@ -92,6 +106,12 @@ const PLANS: {
     id: "enterprise",
     name: "Enterprise",
     desc: "Solusi multi-cabang & pengelola food court dengan seluruh fitur Pro.",
+    originalMonthly: "Rp 299.000",
+    savingsBadge: {
+      monthly: "Hemat 33%",
+      semiannual: "Hemat 43%",
+      yearly: "Hemat 47%",
+    },
     monthlyLabel: {
       monthly: "Rp 199.000",
       semiannual: "Rp 169.000",
@@ -281,19 +301,41 @@ export function UpgradePlanModal({
                       )}
                     </div>
 
-                    <div className="flex items-baseline gap-1.5">
-                      <span className="text-3xl font-extrabold font-mono tabular-nums tracking-tight">
-                        {plan.monthlyLabel[billingCycle]}
-                      </span>
-                      <span
-                        className={`text-xs ${
-                          isHighlighted
-                            ? "text-blue-200"
-                            : "text-slate-500 dark:text-slate-400"
-                        }`}
-                      >
-                        /bln
-                      </span>
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={`text-xs font-mono tabular-nums line-through ${
+                            isHighlighted
+                              ? "text-blue-200/75"
+                              : "text-slate-400"
+                          }`}
+                        >
+                          {plan.originalMonthly}
+                        </span>
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                            isHighlighted
+                              ? "bg-emerald-400/20 border border-emerald-300/40 text-emerald-200"
+                              : "bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300"
+                          }`}
+                        >
+                          {plan.savingsBadge[billingCycle]}
+                        </span>
+                      </div>
+                      <div className="flex items-baseline gap-1.5">
+                        <span className="text-3xl font-extrabold font-mono tabular-nums tracking-tight">
+                          {plan.monthlyLabel[billingCycle]}
+                        </span>
+                        <span
+                          className={`text-xs ${
+                            isHighlighted
+                              ? "text-blue-200"
+                              : "text-slate-500 dark:text-slate-400"
+                          }`}
+                        >
+                          /bln
+                        </span>
+                      </div>
                     </div>
 
                     {plan.extraNote && (
