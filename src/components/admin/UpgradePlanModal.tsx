@@ -313,21 +313,46 @@ export function UpgradePlanModal({
                       )}
                     </div>
 
-                    <div className="space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
+                    <div className="space-y-1.5">
+                      <div className="inline-flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+                        <span className="text-2xl sm:text-3xl font-extrabold font-mono tabular-nums tracking-tight whitespace-nowrap">
+                          {plan.monthlyLabel[billingCycle]}
+                        </span>
                         <span
-                          className={`text-xs font-mono tabular-nums line-through whitespace-nowrap ${
+                          className={`text-xs whitespace-nowrap shrink-0 ${
+                            isHighlighted
+                              ? "text-blue-200"
+                              : "text-slate-500 dark:text-slate-400"
+                          }`}
+                        >
+                          /bln
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs min-h-[22px]">
+                        <span
+                          className={`font-medium whitespace-nowrap ${
+                            isHighlighted
+                              ? "text-blue-100"
+                              : "text-slate-600 dark:text-slate-300"
+                          }`}
+                        >
+                          {billingCycle !== "monthly"
+                            ? `Total paket ${formatRupiah(plan.monthlyAmounts[billingCycle])}${billingCycle === "semiannual" ? "/6bln" : "/tahun"}`
+                            : "Paket bulanan fleksibel"}
+                        </span>
+                        <span
+                          className={`font-mono tabular-nums line-through whitespace-nowrap ${
                             isHighlighted
                               ? "text-blue-200/75"
                               : "text-slate-400"
                           }`}
                         >
                           {formatRupiah(plan.originalAmounts[billingCycle])}
-                          {billingCycle === "semiannual"
-                            ? "/6bln"
-                            : billingCycle === "yearly"
-                              ? "/tahun"
-                              : ""}
+                          {billingCycle === "monthly"
+                            ? "/bln"
+                            : billingCycle === "semiannual"
+                              ? "/6bln"
+                              : "/tahun"}
                         </span>
                         <span
                           className={`px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${
@@ -344,31 +369,6 @@ export function UpgradePlanModal({
                           )}%`}
                         </span>
                       </div>
-                      <div className="inline-flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
-                        <span className="text-2xl sm:text-3xl font-extrabold font-mono tabular-nums tracking-tight whitespace-nowrap">
-                          {plan.monthlyLabel[billingCycle]}
-                        </span>
-                        <span
-                          className={`text-xs whitespace-nowrap shrink-0 ${
-                            isHighlighted
-                              ? "text-blue-200"
-                              : "text-slate-500 dark:text-slate-400"
-                          }`}
-                        >
-                          /bln
-                        </span>
-                      </div>
-                      <p
-                        className={`text-[11px] font-medium min-h-[16px] ${
-                          isHighlighted
-                            ? "text-blue-200/90"
-                            : "text-slate-500 dark:text-slate-400"
-                        }`}
-                      >
-                        {billingCycle !== "monthly"
-                          ? `Total paket ${formatRupiah(plan.monthlyAmounts[billingCycle])}${billingCycle === "semiannual" ? "/6bln" : "/tahun"}`
-                          : "Tagihan bulanan fleksibel"}
-                      </p>
                     </div>
 
                     {plan.extraNote && (

@@ -259,7 +259,7 @@ export default function LandingPage() {
 
   const strikeSuffix =
     billingCycle === "monthly"
-      ? ""
+      ? "/bln"
       : billingCycle === "semiannual"
         ? "/6bln"
         : "/tahun";
@@ -941,24 +941,30 @@ export default function LandingPage() {
                       Pintu masuk ringan untuk katalog digital, order Dine-in/Take Away, dan operasional inti.
                     </p>
                   </div>
-                  <div className="space-y-1.5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs sm:text-sm font-mono tabular-nums text-slate-400 line-through whitespace-nowrap">
-                        {originalPricing.starter}
-                      </span>
-                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[10px] font-bold whitespace-nowrap">
-                        {savingsBadge.starter}
-                      </span>
-                    </div>
+                  <div className="space-y-2">
                     <div className="inline-flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
                       <span className="text-3xl xl:text-4xl font-extrabold font-mono tabular-nums tracking-[-0.03em] text-white whitespace-nowrap">
                         {pricing.starter}
                       </span>
                       <span className="text-xs text-slate-400 whitespace-nowrap shrink-0">/bln</span>
                     </div>
-                    <p className="text-[11px] text-slate-400 font-medium min-h-[16px]">
-                      {billingCycle !== "monthly" ? billedNote.starter : "Tagihan bulanan fleksibel"}
-                    </p>
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs min-h-[24px]">
+                      {billingCycle !== "monthly" ? (
+                        <span className="text-slate-300 font-medium whitespace-nowrap">
+                          {billedNote.starter}
+                        </span>
+                      ) : (
+                        <span className="text-slate-400 font-medium whitespace-nowrap">
+                          Paket bulanan fleksibel
+                        </span>
+                      )}
+                      <span className="font-mono tabular-nums text-slate-400 line-through whitespace-nowrap">
+                        {originalPricing.starter}
+                      </span>
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[10px] font-bold whitespace-nowrap">
+                        {savingsBadge.starter}
+                      </span>
+                    </div>
                   </div>
                   <ul className="space-y-2.5 pt-2 text-sm text-slate-300">
                     {[
@@ -995,24 +1001,30 @@ export default function LandingPage() {
                       Fitur penjualan &amp; tim lengkap untuk kedai kopi, resto, dan UMKM bertumbuh.
                     </p>
                   </div>
-                  <div className="space-y-1.5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs sm:text-sm font-mono tabular-nums text-blue-200/75 line-through whitespace-nowrap">
-                        {originalPricing.pro}
-                      </span>
-                      <span className="px-2 py-0.5 rounded-full bg-emerald-400/20 border border-emerald-300/40 text-emerald-200 text-[10px] font-bold whitespace-nowrap">
-                        {savingsBadge.pro}
-                      </span>
-                    </div>
+                  <div className="space-y-2">
                     <div className="inline-flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
                       <span className="text-3xl xl:text-4xl font-extrabold font-mono tabular-nums tracking-[-0.03em] text-white whitespace-nowrap">
                         {pricing.pro}
                       </span>
                       <span className="text-xs text-blue-200 whitespace-nowrap shrink-0">/bln</span>
                     </div>
-                    <p className="text-[11px] text-blue-200/90 font-medium min-h-[16px]">
-                      {billingCycle !== "monthly" ? billedNote.pro : "Tagihan bulanan fleksibel"}
-                    </p>
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs min-h-[24px]">
+                      {billingCycle !== "monthly" ? (
+                        <span className="text-blue-100 font-medium whitespace-nowrap">
+                          {billedNote.pro}
+                        </span>
+                      ) : (
+                        <span className="text-blue-200 font-medium whitespace-nowrap">
+                          Paket bulanan fleksibel
+                        </span>
+                      )}
+                      <span className="font-mono tabular-nums text-blue-200/75 line-through whitespace-nowrap">
+                        {originalPricing.pro}
+                      </span>
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-400/20 border border-emerald-300/40 text-emerald-200 text-[10px] font-bold whitespace-nowrap">
+                        {savingsBadge.pro}
+                      </span>
+                    </div>
                   </div>
                   <ul className="space-y-2.5 pt-2 text-sm text-slate-100">
                     {[
@@ -1047,24 +1059,30 @@ export default function LandingPage() {
                       Solusi multi-cabang &amp; pengelola food court dengan seluruh fitur Pro.
                     </p>
                   </div>
-                  <div className="space-y-1.5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs sm:text-sm font-mono tabular-nums text-slate-400 line-through whitespace-nowrap">
-                        {originalPricing.enterprise}
-                      </span>
-                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[10px] font-bold whitespace-nowrap">
-                        {savingsBadge.enterprise}
-                      </span>
-                    </div>
+                  <div className="space-y-2">
                     <div className="inline-flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
                       <span className="text-3xl xl:text-4xl font-extrabold font-mono tabular-nums tracking-[-0.03em] text-white whitespace-nowrap">
                         {pricing.enterprise}
                       </span>
                       <span className="text-xs text-slate-400 whitespace-nowrap shrink-0">/bln</span>
                     </div>
-                    <p className="text-[11px] text-slate-400 font-medium min-h-[16px]">
-                      {billingCycle !== "monthly" ? billedNote.enterprise : "Tagihan bulanan fleksibel"}
-                    </p>
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs min-h-[24px]">
+                      {billingCycle !== "monthly" ? (
+                        <span className="text-slate-300 font-medium whitespace-nowrap">
+                          {billedNote.enterprise}
+                        </span>
+                      ) : (
+                        <span className="text-slate-400 font-medium whitespace-nowrap">
+                          Paket bulanan fleksibel
+                        </span>
+                      )}
+                      <span className="font-mono tabular-nums text-slate-400 line-through whitespace-nowrap">
+                        {originalPricing.enterprise}
+                      </span>
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[10px] font-bold whitespace-nowrap">
+                        {savingsBadge.enterprise}
+                      </span>
+                    </div>
                   </div>
                   <div className="rounded-xl bg-blue-950/60 border border-blue-800/80 px-3.5 py-2.5 text-xs leading-relaxed text-blue-200">
                     Cabang tambahan di atas 3 outlet hanya{" "}
