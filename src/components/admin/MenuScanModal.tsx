@@ -147,37 +147,47 @@ async function readAndCompressItemPhoto(file: File): Promise<string> {
   });
 }
 
-async function uploadDataUrlToMenusBucket(
+async function uploadDataUrlToStoreAssets(
   supabase: ReturnType<typeof createClient>,
   storeId: string,
-  dataUrl: string
-): Promise<string | null> {
-  try {
-    const res = await fetch(dataUrl);
-    const blob = await res.blob();
-    const filePath = `${storeId}/menus/${Date.now()}-${Math.random()
-      .toString(36)
-      .slice(2, 8)}.jpg`;
-
-    const { error: uploadError } = await supabase.storage
-      .from("menus")
-      .upload(filePath, blob, {
-        contentType: "image/jpeg",
-        upsert: true,
-      });
-
-    if (uploadError) {
-      return null;
-    }
-
-    const { data: publicUrlData } = supabase.storage
-      .from("menus")
-      .getPublicUrl(filePath);
-
-    return publicUrlData.publicUrl;
-  } catch {
-    return null;
+  dataUrl: string,
+  itemName: string
+): Promise<string> {
+  const res = await fetch(dataUrl);
+  if (!res.ok) {
+    throw new Error(
+      `Gagal memproses foto untuk menu "${itemName || "tanpa nama"}".`
+    );
   }
+  const blob = await res.blob();
+  const filePath = `${storeId}/menus/${Date.now()}-${Math.random()
+    .toString(36)
+    .slice(2, 8)}.jpg`;
+
+  const { error: uploadError } = await supabase.storage
+    .from("store-assets")
+    .upload(filePath, blob, {
+      contentType: "image/jpeg",
+      upsert: true,
+    });
+
+  if (uploadError) {
+    throw new Error(
+      `Gagal mengunggah foto menu "${itemName || "tanpa nama"}" ke store-assets: ${uploadError.message}`
+    );
+  }
+
+  const { data: publicUrlData } = supabase.storage
+    .from("store-assets")
+    .getPublicUrl(filePath);
+
+  if (!publicUrlData?.publicUrl) {
+    throw new Error(
+      `URL publik foto untuk menu "${itemName || "tanpa nama"}" tidak tersedia.`
+    );
+  }
+
+  return publicUrlData.publicUrl;
 }
 
 export function MenuScanModal({
@@ -426,12 +436,17 @@ export function MenuScanModal({
         }
       }
 
-      // Upload any cropped/manual data URLs to Supabase Storage bucket 'menus'
+      // Upload any cropped/manual data URLs to Supabase Storage bucket 'store-assets'
       const resolvedImageUrls = await Promise.all(
         selectedRows.map(async (row) => {
           if (!row.imageUrl) return null;
           if (row.imageUrl.startsWith("data:image/")) {
-            return uploadDataUrlToMenusBucket(supabase, storeId, row.imageUrl);
+            return uploadDataUrlToStoreAssets(
+              supabase,
+              storeId,
+              row.imageUrl,
+              row.name.trim()
+            );
           }
           return row.imageUrl;
         })

@@ -121,7 +121,7 @@ export function MenuFormModal({
         .slice(2, 8)}.jpg`;
 
       const { error: uploadError } = await supabase.storage
-        .from("menus")
+        .from("store-assets")
         .upload(filePath, compressed, {
           contentType: "image/jpeg",
           upsert: true,
@@ -130,7 +130,7 @@ export function MenuFormModal({
       if (uploadError) throw uploadError;
 
       const { data: publicUrlData } = supabase.storage
-        .from("menus")
+        .from("store-assets")
         .getPublicUrl(filePath);
 
       setImageUrl(publicUrlData.publicUrl);
