@@ -47,6 +47,8 @@ const DEMO_STORE_SLUGS = new Set([
   "kopi-senja",
   "demo-starter",
   "demo-enterprise",
+  "demo-enterprise-2",
+  "demo-enterprise-3",
 ]);
 
 /**

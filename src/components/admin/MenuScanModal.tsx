@@ -9,16 +9,22 @@ import {
   Trash2,
   Loader2,
   AlertCircle,
+  AlertTriangle,
   CheckCircle2,
   Upload,
+  Image as ImageIcon,
+  RefreshCw,
 } from "lucide-react";
 import { Category, Menu } from "@/types/database";
 import { createClient } from "@/lib/supabase/client";
+import { compressImageFile } from "@/lib/image-compression";
 import type { ScannedMenuItem } from "@/app/api/admin/ai-menu-scan/route";
 
 interface DraftMenuRow extends ScannedMenuItem {
   id: string;
   selected: boolean;
+  imageUrl: string | null;
+  isAutoCropped: boolean;
 }
 
 interface MenuScanModalProps {
@@ -84,6 +90,94 @@ async function prepareImageForScan(
     };
     reader.readAsDataURL(file);
   });
+}
+
+async function cropImageFromBox(
+  sourceDataUrl: string,
+  box: [number, number, number, number]
+): Promise<string | null> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onerror = () => resolve(null);
+    img.onload = () => {
+      const [ymin, xmin, ymax, xmax] = box;
+      const sx = Math.max(0, Math.floor((xmin / 1000) * img.width));
+      const sy = Math.max(0, Math.floor((ymin / 1000) * img.height));
+      const sw = Math.max(1, Math.min(img.width - sx, Math.ceil(((xmax - xmin) / 1000) * img.width)));
+      const sh = Math.max(1, Math.min(img.height - sy, Math.ceil(((ymax - ymin) / 1000) * img.height)));
+
+      if (sw < 16 || sh < 16) {
+        resolve(null);
+        return;
+      }
+
+      const maxOut = 600;
+      const scale = Math.min(1, maxOut / Math.max(sw, sh));
+      const dw = Math.max(1, Math.round(sw * scale));
+      const dh = Math.max(1, Math.round(sh * scale));
+
+      const canvas = document.createElement("canvas");
+      canvas.width = dw;
+      canvas.height = dh;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        resolve(null);
+        return;
+      }
+
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, dw, dh);
+      resolve(canvas.toDataURL("image/jpeg", 0.85));
+    };
+    img.src = sourceDataUrl;
+  });
+}
+
+async function readAndCompressItemPhoto(file: File): Promise<string> {
+  const compressed = await compressImageFile(file, {
+    maxWidth: 800,
+    maxHeight: 800,
+    targetMaxBytes: 180 * 1024,
+  });
+
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Gagal membaca file foto."));
+    reader.onload = () => resolve(reader.result as string);
+    reader.readAsDataURL(compressed);
+  });
+}
+
+async function uploadDataUrlToMenusBucket(
+  supabase: ReturnType<typeof createClient>,
+  storeId: string,
+  dataUrl: string
+): Promise<string | null> {
+  try {
+    const res = await fetch(dataUrl);
+    const blob = await res.blob();
+    const filePath = `${storeId}/menus/${Date.now()}-${Math.random()
+      .toString(36)
+      .slice(2, 8)}.jpg`;
+
+    const { error: uploadError } = await supabase.storage
+      .from("menus")
+      .upload(filePath, blob, {
+        contentType: "image/jpeg",
+        upsert: true,
+      });
+
+    if (uploadError) {
+      return null;
+    }
+
+    const { data: publicUrlData } = supabase.storage
+      .from("menus")
+      .getPublicUrl(filePath);
+
+    return publicUrlData.publicUrl;
+  } catch {
+    return null;
+  }
 }
 
 export function MenuScanModal({
@@ -163,15 +257,25 @@ export function MenuScanModal({
         return;
       }
 
-      setDrafts(
-        items.map((item, idx) => ({
-          ...item,
-          id: `${Date.now()}-${idx}`,
-          selected: true,
-        }))
+      const croppedRows = await Promise.all(
+        items.map(async (item, idx) => {
+          let croppedUrl: string | null = null;
+          if (previewUrl && item.image_box) {
+            croppedUrl = await cropImageFromBox(previewUrl, item.image_box);
+          }
+          return {
+            ...item,
+            id: `${Date.now()}-${idx}`,
+            selected: true,
+            imageUrl: croppedUrl,
+            isAutoCropped: Boolean(croppedUrl),
+          };
+        })
       );
+
+      setDrafts(croppedRows);
       setInfoMessage(
-        `${items.length} menu berhasil diekstrak. Silakan periksa & sesuaikan sebelum disimpan.`
+        `${items.length} menu berhasil diekstrak. Silakan periksa detail & hasil crop foto sebelum disimpan.`
       );
     } catch (err) {
       setError(
@@ -194,6 +298,9 @@ export function MenuScanModal({
         price: 0,
         category: categories[0]?.name || "Umum",
         description: "",
+        image_box: null,
+        imageUrl: null,
+        isAutoCropped: false,
       },
     ]);
   };
@@ -205,6 +312,46 @@ export function MenuScanModal({
   ) => {
     setDrafts((prev) =>
       prev.map((row) => (row.id === id ? { ...row, [field]: value } : row))
+    );
+  };
+
+  const handleRowPhotoReplace = async (
+    id: string,
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!ALLOWED_MIME_TYPES.includes(file.type)) {
+      setError("Format foto item tidak valid. Gunakan JPG, PNG, atau WEBP.");
+      e.target.value = "";
+      return;
+    }
+
+    setError(null);
+    try {
+      const compressedDataUrl = await readAndCompressItemPhoto(file);
+      setDrafts((prev) =>
+        prev.map((row) =>
+          row.id === id
+            ? { ...row, imageUrl: compressedDataUrl, isAutoCropped: false }
+            : row
+        )
+      );
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Gagal mengganti foto item."
+      );
+    } finally {
+      e.target.value = "";
+    }
+  };
+
+  const handleRowPhotoRemove = (id: string) => {
+    setDrafts((prev) =>
+      prev.map((row) =>
+        row.id === id ? { ...row, imageUrl: null, isAutoCropped: false } : row
+      )
     );
   };
 
@@ -279,7 +426,18 @@ export function MenuScanModal({
         }
       }
 
-      const menuPayloads = selectedRows.map((row) => {
+      // Upload any cropped/manual data URLs to Supabase Storage bucket 'menus'
+      const resolvedImageUrls = await Promise.all(
+        selectedRows.map(async (row) => {
+          if (!row.imageUrl) return null;
+          if (row.imageUrl.startsWith("data:image/")) {
+            return uploadDataUrlToMenusBucket(supabase, storeId, row.imageUrl);
+          }
+          return row.imageUrl;
+        })
+      );
+
+      const menuPayloads = selectedRows.map((row, index) => {
         const catKey = row.category.trim().toLowerCase();
         const matchedCat = catKey ? categoryMap.get(catKey) : undefined;
         return {
@@ -289,7 +447,7 @@ export function MenuScanModal({
           description: row.description.trim() || null,
           price: Math.max(0, Math.round(Number(row.price) || 0)),
           ojol_price: null,
-          image_url: null,
+          image_url: resolvedImageUrls[index] || null,
           badge: null,
           stock_mode: "none" as const,
           stock_qty: 0,
@@ -354,13 +512,13 @@ export function MenuScanModal({
         {/* Modal Body */}
         <div className="flex-1 overflow-y-auto p-6 space-y-5">
           {/* Upload + Preview + Extract */}
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-            <label className="md:col-span-5 flex flex-col items-center justify-center gap-2 p-4 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-[#F8FAFC] dark:bg-[#090D16] hover:border-[#2563EB] cursor-pointer transition min-h-[160px] text-center">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+            <label className="md:col-span-5 flex flex-col items-center justify-center gap-2 p-4 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-[#F8FAFC] dark:bg-[#090D16] hover:border-[#2563EB] cursor-pointer transition min-h-[180px] text-center">
               {previewUrl ? (
                 <img
                   src={previewUrl}
                   alt="Preview foto menu"
-                  className="max-h-40 rounded-xl object-contain"
+                  className="max-h-44 rounded-xl object-contain"
                 />
               ) : (
                 <>
@@ -382,14 +540,25 @@ export function MenuScanModal({
             </label>
 
             <div className="md:col-span-7 space-y-3">
-              <div className="p-4 rounded-xl bg-[#F8FAFC] dark:bg-[#090D16] border border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300 space-y-1.5">
-                <p className="font-bold text-slate-900 dark:text-slate-100">
-                  Tips agar hasil scan akurat:
-                </p>
-                <ul className="list-disc list-inside space-y-1">
-                  <li>Pastikan tulisan nama menu dan harga cukup jelas terlihat.</li>
-                  <li>Harga yang buram akan diisi 0 agar mudah Anda lengkapi.</li>
-                  <li>Anda bebas mengedit, menambah, atau menghapus baris sebelum menyimpan.</li>
+              {/* Syarat & Ketentuan / Warning Penggunaan */}
+              <div className="p-4 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/60 text-xs text-amber-900 dark:text-amber-200 space-y-1.5">
+                <div className="flex items-center gap-2 font-bold text-amber-950 dark:text-amber-100">
+                  <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                  <span>Syarat &amp; Ketentuan Hasil Scan &amp; Auto-Crop</span>
+                </div>
+                <ul className="list-disc list-inside space-y-1 text-[11px] leading-relaxed">
+                  <li>
+                    Kualitas &amp; ketajaman foto hasil crop bergantung pada resolusi gambar yang di-upload serta ukuran foto item pada katalog/daftar menu.
+                  </li>
+                  <li>
+                    Item menu yang tidak memiliki foto/ilustrasi pada gambar sumber tidak akan mendapatkan foto hasil crop otomatis (tetap bisa disimpan dan fotonya diatur manual).
+                  </li>
+                  <li>
+                    Area potong (crop) otomatis dari AI bersifat estimasi — periksa kembali hasil crop di preview dan sesuaikan atau hapus jika ada bagian yang kurang pas.
+                  </li>
+                  <li>
+                    Gunakan gambar yang terang, fokus, dan tidak terpotong agar ekstraksi nama, harga, kategori, serta crop foto lebih akurat.
+                  </li>
                 </ul>
               </div>
 
@@ -440,6 +609,14 @@ export function MenuScanModal({
           {/* Editable Draft List */}
           {drafts.length > 0 && (
             <div className="space-y-3">
+              {/* Preview Reminder Banner */}
+              <div className="flex items-start gap-2.5 p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200/80 dark:border-amber-900/50 text-[11px] text-amber-900 dark:text-amber-200">
+                <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                <span>
+                  <strong>Periksa Preview Sebelum Simpan:</strong> Area crop otomatis bersifat estimasi dan bergantung pada resolusi gambar sumber. Item tanpa foto pada gambar asli tidak memiliki crop otomatis — gunakan tombol <strong>Ganti Foto</strong> atau <strong>Hapus Foto</strong> pada tiap baris sesuai kebutuhan.
+                </span>
+              </div>
+
               <div className="flex items-center justify-between">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   Daftar Draft Menu ({selectedCount}/{drafts.length} terpilih)
@@ -470,12 +647,13 @@ export function MenuScanModal({
                 {drafts.map((row) => (
                   <div
                     key={row.id}
-                    className={`p-3.5 rounded-xl border transition grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center ${
+                    className={`p-3.5 rounded-xl border transition grid grid-cols-1 md:grid-cols-12 gap-3 items-center ${
                       row.selected
                         ? "bg-[#F8FAFC] dark:bg-[#090D16] border-slate-200 dark:border-slate-800"
                         : "bg-slate-50/50 dark:bg-[#090D16]/40 border-slate-200/60 dark:border-slate-800/50 opacity-60"
                     }`}
                   >
+                    {/* Checkbox + Mobile Delete */}
                     <div className="md:col-span-1 flex items-center justify-between md:justify-center">
                       <input
                         type="checkbox"
@@ -496,6 +674,55 @@ export function MenuScanModal({
                       </button>
                     </div>
 
+                    {/* Thumbnail + Photo Controls */}
+                    <div className="md:col-span-2 flex items-center gap-2.5">
+                      <div className="relative w-14 h-14 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111827] overflow-hidden flex items-center justify-center shrink-0">
+                        {row.imageUrl ? (
+                          <>
+                            <img
+                              src={row.imageUrl}
+                              alt={row.name || "Preview item"}
+                              className="w-full h-full object-cover"
+                            />
+                            {row.isAutoCropped && (
+                              <span className="absolute bottom-0 inset-x-0 bg-black/65 text-[9px] font-bold text-white text-center py-0.5 leading-none">
+                                Auto
+                              </span>
+                            )}
+                          </>
+                        ) : (
+                          <div className="flex flex-col items-center justify-center text-slate-400">
+                            <ImageIcon className="w-4 h-4" />
+                            <span className="text-[8px] mt-0.5">Kosong</span>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="flex flex-col gap-1 min-w-0">
+                        <label className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-700 hover:border-[#2563EB] text-[10px] font-bold text-slate-700 dark:text-slate-200 cursor-pointer transition">
+                          <RefreshCw className="w-2.5 h-2.5" />
+                          <span>{row.imageUrl ? "Ganti Foto" : "Tambah Foto"}</span>
+                          <input
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            onChange={(e) => handleRowPhotoReplace(row.id, e)}
+                            className="hidden"
+                          />
+                        </label>
+                        {row.imageUrl && (
+                          <button
+                            type="button"
+                            onClick={() => handleRowPhotoRemove(row.id)}
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition text-left"
+                          >
+                            <Trash2 className="w-2.5 h-2.5" />
+                            <span>Hapus Foto</span>
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Nama Menu */}
                     <div className="md:col-span-3">
                       <label className="block text-[10px] font-semibold text-slate-400 mb-1">
                         Nama Menu
@@ -509,6 +736,7 @@ export function MenuScanModal({
                       />
                     </div>
 
+                    {/* Harga */}
                     <div className="md:col-span-2">
                       <label className="block text-[10px] font-semibold text-slate-400 mb-1">
                         Harga (Rp)
@@ -528,6 +756,7 @@ export function MenuScanModal({
                       />
                     </div>
 
+                    {/* Kategori */}
                     <div className="md:col-span-2">
                       <label className="block text-[10px] font-semibold text-slate-400 mb-1">
                         Kategori
@@ -544,7 +773,8 @@ export function MenuScanModal({
                       />
                     </div>
 
-                    <div className="md:col-span-3">
+                    {/* Deskripsi */}
+                    <div className="md:col-span-1">
                       <label className="block text-[10px] font-semibold text-slate-400 mb-1">
                         Deskripsi
                       </label>
@@ -555,10 +785,11 @@ export function MenuScanModal({
                           updateRow(row.id, "description", e.target.value)
                         }
                         placeholder="Opsional"
-                        className="w-full px-3 py-2 rounded-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[#2563EB]"
+                        className="w-full px-2.5 py-2 rounded-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[#2563EB]"
                       />
                     </div>
 
+                    {/* Desktop Delete */}
                     <div className="hidden md:flex md:col-span-1 justify-center">
                       <button
                         type="button"

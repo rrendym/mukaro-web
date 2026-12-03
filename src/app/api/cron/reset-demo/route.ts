@@ -13,7 +13,8 @@ export async function GET(req: NextRequest) {
     }
   }
 
-  const result = await ensureDemoAccountsResetForToday();
+  const force = req.nextUrl.searchParams.get("force") === "true";
+  const result = await ensureDemoAccountsResetForToday({ force });
 
   if (result.error) {
     return NextResponse.json({ ok: false, ...result }, { status: 500 });

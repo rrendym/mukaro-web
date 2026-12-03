@@ -6,6 +6,7 @@ export interface ScannedMenuItem {
   price: number;
   category: string;
   description: string;
+  image_box?: [number, number, number, number] | null;
 }
 
 interface MenuScanRequestPayload {
@@ -20,6 +21,7 @@ interface RawAiMenuScanResponse {
     price?: unknown;
     category?: unknown;
     description?: unknown;
+    image_box?: unknown;
   }>;
 }
 
@@ -61,6 +63,20 @@ function sanitizePrice(rawPrice: unknown): number {
   return 0;
 }
 
+function sanitizeImageBox(
+  rawBox: unknown
+): [number, number, number, number] | null {
+  if (!Array.isArray(rawBox) || rawBox.length !== 4) return null;
+  const nums = rawBox.map((v) => Number(v));
+  if (nums.some((n) => !Number.isFinite(n))) return null;
+
+  const [ymin, xmin, ymax, xmax] = nums.map((n) =>
+    Math.max(0, Math.min(1000, Math.round(n)))
+  );
+  if (ymax - ymin < 20 || xmax - xmin < 20) return null;
+  return [ymin, xmin, ymax, xmax];
+}
+
 function sanitizeItems(
   rawItems: RawAiMenuScanResponse["items"],
   existingCategories: string[]
@@ -91,6 +107,7 @@ function sanitizeItems(
       price: sanitizePrice(item?.price),
       category: matchedCategory,
       description,
+      image_box: sanitizeImageBox(item?.image_box),
     });
   }
 
@@ -159,13 +176,15 @@ Aturan ekstraksi:
       "name": "Nama Menu",
       "price": 18000,
       "category": "Nama Kategori",
-      "description": "Deskripsi singkat jika ada di foto, atau string kosong"
+      "description": "Deskripsi singkat jika ada di foto, atau string kosong",
+      "image_box": [ymin, xmin, ymax, xmax]
     }
   ]
 }
 2. "price" HARUS berupa angka integer bersih dalam Rupiah tanpa "Rp", tanpa titik/koma (contoh: 18000). Jika tertulis "18k" atau "18rb" atau "18.0", konversi ke 18000. Jika harga buram/tidak terbaca/tidak tercantum, isi 0.
-3. Jangan menggabungkan beberapa menu berbeda menjadi satu baris.
-4. Jika foto bukan daftar menu atau tidak ada teks menu yang terbaca, kembalikan {"items": []}.`;
+3. "image_box" berisi koordinat bounding box [ymin, xmin, ymax, xmax] skala 0-1000 khusus untuk foto/ilustrasi makanan atau minuman milik item tersebut jika terlihat di gambar sumber. Jika item hanya berupa teks tanpa foto/ilustrasi, isi null.
+4. Jangan menggabungkan beberapa menu berbeda menjadi satu baris.
+5. Jika foto bukan daftar menu atau tidak ada teks menu yang terbaca, kembalikan {"items": []}.`;
 
     const rawText = await callGemini(apiKey, {
       contents: [
