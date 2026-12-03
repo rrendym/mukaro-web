@@ -314,9 +314,9 @@ export function UpgradePlanModal({
                     </div>
 
                     <div className="space-y-1">
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <span
-                          className={`text-xs font-mono tabular-nums line-through ${
+                          className={`text-xs font-mono tabular-nums line-through whitespace-nowrap ${
                             isHighlighted
                               ? "text-blue-200/75"
                               : "text-slate-400"
@@ -330,7 +330,7 @@ export function UpgradePlanModal({
                               : ""}
                         </span>
                         <span
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${
                             isHighlighted
                               ? "bg-emerald-400/20 border border-emerald-300/40 text-emerald-200"
                               : "bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300"
@@ -344,12 +344,12 @@ export function UpgradePlanModal({
                           )}%`}
                         </span>
                       </div>
-                      <div className="flex items-baseline gap-1.5">
-                        <span className="text-3xl font-extrabold font-mono tabular-nums tracking-tight">
+                      <div className="inline-flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+                        <span className="text-2xl sm:text-3xl font-extrabold font-mono tabular-nums tracking-tight whitespace-nowrap">
                           {plan.monthlyLabel[billingCycle]}
                         </span>
                         <span
-                          className={`text-xs ${
+                          className={`text-xs whitespace-nowrap shrink-0 ${
                             isHighlighted
                               ? "text-blue-200"
                               : "text-slate-500 dark:text-slate-400"
@@ -358,18 +358,17 @@ export function UpgradePlanModal({
                           /bln
                         </span>
                       </div>
-                      {billingCycle !== "monthly" && (
-                        <p
-                          className={`text-[11px] font-medium ${
-                            isHighlighted
-                              ? "text-blue-200/90"
-                              : "text-slate-500 dark:text-slate-400"
-                          }`}
-                        >
-                          Ditagih {formatRupiah(plan.monthlyAmounts[billingCycle])}
-                          {billingCycle === "semiannual" ? "/6bln" : "/tahun"}
-                        </p>
-                      )}
+                      <p
+                        className={`text-[11px] font-medium min-h-[16px] ${
+                          isHighlighted
+                            ? "text-blue-200/90"
+                            : "text-slate-500 dark:text-slate-400"
+                        }`}
+                      >
+                        {billingCycle !== "monthly"
+                          ? `Ditagih ${formatRupiah(plan.monthlyAmounts[billingCycle])}${billingCycle === "semiannual" ? "/6bln" : "/tahun"}`
+                          : "Tagihan bulanan fleksibel"}
+                      </p>
                     </div>
 
                     {plan.extraNote && (
