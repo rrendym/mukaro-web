@@ -292,16 +292,16 @@ export default function LandingPage() {
   const billedNote = {
     starter:
       billingCycle === "semiannual"
-        ? "Ditagih Rp 249.000/6bln"
-        : "Ditagih Rp 468.000/tahun",
+        ? "Total paket Rp 249.000/6bln"
+        : "Total paket Rp 468.000/tahun",
     pro:
       billingCycle === "semiannual"
-        ? "Ditagih Rp 504.000/6bln"
-        : "Ditagih Rp 948.000/tahun",
+        ? "Total paket Rp 504.000/6bln"
+        : "Total paket Rp 948.000/tahun",
     enterprise:
       billingCycle === "semiannual"
-        ? "Ditagih Rp 1.014.000/6bln"
-        : "Ditagih Rp 1.908.000/tahun",
+        ? "Total paket Rp 1.014.000/6bln"
+        : "Total paket Rp 1.908.000/tahun",
   };
 
   const billingNote =

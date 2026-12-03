@@ -366,7 +366,7 @@ export function UpgradePlanModal({
                         }`}
                       >
                         {billingCycle !== "monthly"
-                          ? `Ditagih ${formatRupiah(plan.monthlyAmounts[billingCycle])}${billingCycle === "semiannual" ? "/6bln" : "/tahun"}`
+                          ? `Total paket ${formatRupiah(plan.monthlyAmounts[billingCycle])}${billingCycle === "semiannual" ? "/6bln" : "/tahun"}`
                           : "Tagihan bulanan fleksibel"}
                       </p>
                     </div>
