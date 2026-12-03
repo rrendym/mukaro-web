@@ -58,18 +58,18 @@ const PLANS: {
     desc: "Pintu masuk ringan untuk katalog digital, order Dine-in/Take Away, dan operasional inti.",
     monthlyAmounts: {
       monthly: 49000,
-      semiannual: 41500,
-      yearly: 39000,
+      semiannual: 249000,
+      yearly: 468000,
     },
     originalAmounts: {
       monthly: 79000,
-      semiannual: 49000,
-      yearly: 49000,
+      semiannual: 49000 * 6,
+      yearly: 49000 * 12,
     },
     monthlyLabel: {
       monthly: "Rp 49.000",
-      semiannual: "Rp 41.500",
-      yearly: "Rp 39.000",
+      semiannual: "Rp 249.000",
+      yearly: "Rp 468.000",
     },
     baseMonthly: 49000,
     features: [
@@ -86,18 +86,18 @@ const PLANS: {
     desc: "Fitur penjualan & tim lengkap untuk kedai kopi, resto, dan UMKM bertumbuh.",
     monthlyAmounts: {
       monthly: 99000,
-      semiannual: 84000,
-      yearly: 79000,
+      semiannual: 504000,
+      yearly: 948000,
     },
     originalAmounts: {
       monthly: 149000,
-      semiannual: 99000,
-      yearly: 99000,
+      semiannual: 99000 * 6,
+      yearly: 99000 * 12,
     },
     monthlyLabel: {
       monthly: "Rp 99.000",
-      semiannual: "Rp 84.000",
-      yearly: "Rp 79.000",
+      semiannual: "Rp 504.000",
+      yearly: "Rp 948.000",
     },
     baseMonthly: 99000,
     highlighted: true,
@@ -116,18 +116,18 @@ const PLANS: {
     desc: "Solusi multi-cabang & pengelola food court dengan seluruh fitur Pro.",
     monthlyAmounts: {
       monthly: 199000,
-      semiannual: 169000,
-      yearly: 159000,
+      semiannual: 1014000,
+      yearly: 1908000,
     },
     originalAmounts: {
       monthly: 299000,
-      semiannual: 199000,
-      yearly: 199000,
+      semiannual: 199000 * 6,
+      yearly: 199000 * 12,
     },
     monthlyLabel: {
       monthly: "Rp 199.000",
-      semiannual: "Rp 169.000",
-      yearly: "Rp 159.000",
+      semiannual: "Rp 1.014.000",
+      yearly: "Rp 1.908.000",
     },
     baseMonthly: 199000,
     extraNote: "Cabang tambahan di atas 3 outlet hanya +Rp 75.000 / outlet / bulan.",
@@ -350,9 +350,31 @@ export function UpgradePlanModal({
                               : "text-slate-500 dark:text-slate-400"
                           }`}
                         >
-                          /bln
+                          {billingCycle === "monthly"
+                            ? "/bln"
+                            : billingCycle === "semiannual"
+                              ? "/6bln"
+                              : "/tahun"}
                         </span>
                       </div>
+                      {billingCycle !== "monthly" && (
+                        <p
+                          className={`text-[11px] font-medium ${
+                            isHighlighted
+                              ? "text-blue-200/90"
+                              : "text-slate-500 dark:text-slate-400"
+                          }`}
+                        >
+                          Setara{" "}
+                          {formatRupiah(
+                            Math.round(
+                              plan.monthlyAmounts[billingCycle] /
+                                activeCycle.months
+                            )
+                          )}
+                          /bln
+                        </p>
+                      )}
                     </div>
 
                     {plan.extraNote && (

@@ -199,27 +199,49 @@ export default function LandingPage() {
       billingCycle === "monthly"
         ? 49000
         : billingCycle === "semiannual"
-          ? 41500
-          : 39000,
+          ? 249000
+          : 468000,
     pro:
       billingCycle === "monthly"
         ? 99000
         : billingCycle === "semiannual"
-          ? 84000
-          : 79000,
+          ? 504000
+          : 948000,
     enterprise:
       billingCycle === "monthly"
         ? 199000
         : billingCycle === "semiannual"
-          ? 169000
-          : 159000,
+          ? 1014000
+          : 1908000,
   };
 
   const originalAmounts = {
-    starter: billingCycle === "monthly" ? 79000 : 49000,
-    pro: billingCycle === "monthly" ? 149000 : 99000,
-    enterprise: billingCycle === "monthly" ? 299000 : 199000,
+    starter:
+      billingCycle === "monthly"
+        ? 79000
+        : billingCycle === "semiannual"
+          ? 49000 * 6
+          : 49000 * 12,
+    pro:
+      billingCycle === "monthly"
+        ? 149000
+        : billingCycle === "semiannual"
+          ? 99000 * 6
+          : 99000 * 12,
+    enterprise:
+      billingCycle === "monthly"
+        ? 299000
+        : billingCycle === "semiannual"
+          ? 199000 * 6
+          : 199000 * 12,
   };
+
+  const periodSuffix =
+    billingCycle === "monthly"
+      ? "/bln"
+      : billingCycle === "semiannual"
+        ? "/6bln"
+        : "/tahun";
 
   const formatIdr = (val: number) => `Rp ${val.toLocaleString("id-ID")}`;
   const formatSavings = (strike: number, active: number) =>
@@ -249,16 +271,16 @@ export default function LandingPage() {
   const billedNote = {
     starter:
       billingCycle === "semiannual"
-        ? "Ditagih Rp 249.000 / 6 bln"
-        : "Ditagih Rp 468.000 / tahun",
+        ? "Setara Rp 41.500/bln (Normal Rp 49.000/bln)"
+        : "Setara Rp 39.000/bln (Normal Rp 49.000/bln)",
     pro:
       billingCycle === "semiannual"
-        ? "Ditagih Rp 504.000 / 6 bln"
-        : "Ditagih Rp 948.000 / tahun",
+        ? "Setara Rp 84.000/bln (Normal Rp 99.000/bln)"
+        : "Setara Rp 79.000/bln (Normal Rp 99.000/bln)",
     enterprise:
       billingCycle === "semiannual"
-        ? "Ditagih Rp 1.014.000 / 6 bln"
-        : "Ditagih Rp 1.908.000 / tahun",
+        ? "Setara Rp 169.000/bln (Normal Rp 199.000/bln)"
+        : "Setara Rp 159.000/bln (Normal Rp 199.000/bln)",
   };
 
   const billingNote =
@@ -911,7 +933,7 @@ export default function LandingPage() {
                       <span className="text-4xl md:text-5xl font-extrabold font-mono tabular-nums tracking-[-0.03em] text-white">
                         {pricing.starter}
                       </span>
-                      <span className="text-xs text-slate-400">/bln</span>
+                      <span className="text-xs text-slate-400">{periodSuffix}</span>
                     </div>
                     {billingCycle !== "monthly" && (
                       <p className="text-[11px] text-slate-400 font-medium">
@@ -967,7 +989,7 @@ export default function LandingPage() {
                       <span className="text-4xl md:text-5xl font-extrabold font-mono tabular-nums tracking-[-0.03em] text-white">
                         {pricing.pro}
                       </span>
-                      <span className="text-xs text-blue-200">/bln</span>
+                      <span className="text-xs text-blue-200">{periodSuffix}</span>
                     </div>
                     {billingCycle !== "monthly" && (
                       <p className="text-[11px] text-blue-200/90 font-medium">
@@ -1021,7 +1043,7 @@ export default function LandingPage() {
                       <span className="text-4xl md:text-5xl font-extrabold font-mono tabular-nums tracking-[-0.03em] text-white">
                         {pricing.enterprise}
                       </span>
-                      <span className="text-xs text-slate-400">/bln</span>
+                      <span className="text-xs text-slate-400">{periodSuffix}</span>
                     </div>
                     {billingCycle !== "monthly" && (
                       <p className="text-[11px] text-slate-400 font-medium">
