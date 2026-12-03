@@ -47,6 +47,7 @@ export default function LoginPage() {
   const referralCode =
     referralInput !== null ? referralInput : storedRefCode;
   const [loading, setLoading] = useState(false);
+  const [redirecting, setRedirecting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
 
@@ -55,8 +56,14 @@ export default function LoginPage() {
     setStoreSlug(slugify(val));
   };
 
+  const navigateToDashboard = (targetPath: string) => {
+    setRedirecting(true);
+    router.replace(targetPath);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading || redirecting) return;
     setError(null);
     setInfo(null);
 
@@ -103,15 +110,14 @@ export default function LoginPage() {
         if (!res.ok || !data.ok || !data.slug) {
           throw new Error(data.error || "Gagal masuk sebagai karyawan.");
         }
-        router.push(`/${data.slug}/admin/orders`);
-        router.refresh();
+        navigateToDashboard(`/${data.slug}/admin/orders`);
         return;
       }
 
       if (mode === "login") {
         const { data: authData, error: authError } =
           await supabase.auth.signInWithPassword({
-            email,
+            email: email.trim(),
             password,
           });
 
@@ -120,24 +126,26 @@ export default function LoginPage() {
 
         const { data: storeData, error: storeError } = await supabase
           .from("stores")
-          .select("slug")
+          .select("id, slug, name, owner_id")
           .eq("owner_id", authData.user.id)
+          .order("created_at", { ascending: true })
           .limit(1)
-          .single();
+          .maybeSingle();
 
-        const superadminEmail = (
-          process.env.NEXT_PUBLIC_SUPERADMIN_EMAIL || ""
-        )
-          .toLowerCase()
-          .trim();
-        const isSuperadmin =
-          Boolean(superadminEmail) &&
-          (authData.user.email || "").toLowerCase().trim() === superadminEmail;
+        if (storeError) throw storeError;
 
-        if (storeError || !storeData) {
+        if (!storeData) {
+          const superadminEmail = (
+            process.env.NEXT_PUBLIC_SUPERADMIN_EMAIL || ""
+          )
+            .toLowerCase()
+            .trim();
+          const isSuperadmin =
+            Boolean(superadminEmail) &&
+            (authData.user.email || "").toLowerCase().trim() === superadminEmail;
+
           if (isSuperadmin) {
-            router.push("/superadmin");
-            router.refresh();
+            navigateToDashboard("/superadmin");
             return;
           }
 
@@ -148,8 +156,7 @@ export default function LoginPage() {
             .maybeSingle();
 
           if (partnerProfile) {
-            router.push("/partner");
-            router.refresh();
+            navigateToDashboard("/partner");
             return;
           }
 
@@ -158,8 +165,7 @@ export default function LoginPage() {
           );
         }
 
-        router.push(`/${storeData.slug}/admin/menu`);
-        router.refresh();
+        navigateToDashboard(`/${storeData.slug}/admin/menu`);
       } else {
         const cleanSlug = slugify(storeSlug);
         if (!storeName.trim() || !cleanSlug) {
@@ -245,8 +251,7 @@ export default function LoginPage() {
             });
           }
 
-          router.push(`/${cleanSlug}/admin/menu`);
-          router.refresh();
+          navigateToDashboard(`/${cleanSlug}/admin/menu`);
         } else {
           setInfo(
             "Pendaftaran berhasil! Silakan cek email Anda untuk verifikasi sebelum login."
@@ -574,16 +579,20 @@ export default function LoginPage() {
 
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || redirecting}
               className="w-full py-3 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-semibold text-sm transition flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
             >
-              {loading && <Loader2 className="w-4 h-4 animate-spin" />}
+              {(loading || redirecting) && <Loader2 className="w-4 h-4 animate-spin" />}
               <span>
-                {mode === "login"
-                  ? "Masuk Dashboard"
-                  : mode === "register"
-                    ? "Buat Toko Sekarang"
-                    : "Kirim Tautan Reset Password"}
+                {redirecting
+                  ? "Membuka Dashboard..."
+                  : loading
+                    ? "Memverifikasi..."
+                    : mode === "login"
+                      ? "Masuk Dashboard"
+                      : mode === "register"
+                        ? "Buat Toko Sekarang"
+                        : "Kirim Tautan Reset Password"}
               </span>
             </button>
 

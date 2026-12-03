@@ -34,26 +34,35 @@ export default async function AdminLayout({
     redirect("/login");
   }
 
-  if (isWhitelistedDemoSlug(slug)) {
-    await ensureDemoAccountsResetForToday();
-  }
-
   const supabase = await createClient();
-  const { data: storeData } = await supabase
-    .from("stores")
-    .select("*")
-    .eq("slug", slug)
-    .single();
+
+  const [storeResult, authResult, cookieStore, resetResult] = await Promise.all([
+    supabase.from("stores").select("*").eq("slug", slug).single(),
+    supabase.auth.getUser(),
+    cookies(),
+    isWhitelistedDemoSlug(slug)
+      ? ensureDemoAccountsResetForToday()
+      : Promise.resolve(null),
+  ]);
+
+  let storeData = storeResult.data;
+  if (resetResult?.reset) {
+    const { data: refreshedStore } = await supabase
+      .from("stores")
+      .select("*")
+      .eq("slug", slug)
+      .single();
+    if (refreshedStore) {
+      storeData = refreshedStore;
+    }
+  }
 
   if (!storeData) {
     notFound();
   }
 
   const store = storeData as Store;
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = authResult.data.user;
 
   let userRole: AdminRole | null = null;
   let staffName: string | undefined;
@@ -61,7 +70,6 @@ export default async function AdminLayout({
   if (user && store.owner_id === user.id) {
     userRole = "owner";
   } else {
-    const cookieStore = await cookies();
     const staffToken = cookieStore.get(STAFF_COOKIE_NAME)?.value;
     const staffSession = verifyStaffSessionToken(staffToken);
     if (staffSession && staffSession.storeId === store.id) {
