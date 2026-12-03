@@ -19,11 +19,15 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { ScrollToTopButton } from "@/components/ScrollToTopButton";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { formatRupiah } from "@/lib/format";
+import {
+  AffiliateBillingCycle,
+  calculateAffiliateCommission,
+} from "@/lib/affiliate";
 
 const AFFILIATE_FAQS = [
   {
     q: "Bagaimana cara kerja komisi 30% Mukaro?",
-    a: "Komisi 30% diberikan 1 kali dari transaksi berbayar pertama setiap merchant yang mendaftar lewat link referral Anda setelah pembayaran terverifikasi lunas (Starter Rp 14.700, Pro Rp 29.700, Enterprise Rp 59.700).",
+    a: "Komisi 30% hanya diberikan 1 kali pada transaksi pembayaran pertama (tidak berlaku untuk perpanjangan berikutnya) setelah pembayaran merchant terverifikasi lunas. Paket Bulanan: Starter Rp 14.700, Pro Rp 29.700, Enterprise Rp 59.700. Paket 6 Bulan dibatasi maksimal Rp 100.000 per transaksi, dan paket Tahunan dibatasi maksimal Rp 200.000 per transaksi.",
   },
   {
     q: "Apakah pendaftaran affiliate gratis dan butuh modal?",
@@ -60,6 +64,7 @@ function generateReferralCode(name: string): string {
 export default function AffiliatePage() {
   const router = useRouter();
   const [simOutlets, setSimOutlets] = useState(10);
+  const [simCycle, setSimCycle] = useState<AffiliateBillingCycle>("monthly");
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const [loggedInUserId, setLoggedInUserId] = useState<string | null>(null);
   const [alreadyPartner, setAlreadyPartner] = useState(false);
@@ -203,32 +208,69 @@ export default function AffiliatePage() {
               <strong className="text-slate-900 dark:text-slate-100">
                 total 28 hari trial gratis
               </strong>
-              , dan Anda mendapat komisi 30% sekali bayar pada transaksi berbayar
-              pertama mereka (minimal penarikan Rp 100.000).
+              , dan Anda mendapat komisi 30% hanya pada transaksi pembayaran
+              pertama (bukan perpanjangan) — maks.{" "}
+              <strong className="text-slate-900 dark:text-slate-100">
+                Rp 100.000
+              </strong>{" "}
+              (6 Bulan) &amp;{" "}
+              <strong className="text-slate-900 dark:text-slate-100">
+                Rp 200.000
+              </strong>{" "}
+              (Tahunan).
             </p>
+
+            {/* Billing Cycle Switcher for Commission Breakdown & Simulator */}
+            <div className="inline-flex flex-wrap gap-1.5 p-1 rounded-xl bg-[#F8FAFC] dark:bg-[#111827] border border-slate-200 dark:border-slate-800">
+              {(
+                [
+                  { id: "monthly", label: "Bulanan" },
+                  { id: "semiannual", label: "6 Bulan (Maks. 100rb)" },
+                  { id: "yearly", label: "Tahunan (Maks. 200rb)" },
+                ] as const
+              ).map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => setSimCycle(c.id)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+                    simCycle === c.id
+                      ? "bg-[#2563EB] text-white"
+                      : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+                  }`}
+                >
+                  {c.label}
+                </button>
+              ))}
+            </div>
 
             {/* Tier Commission Breakdown */}
             <div className="grid grid-cols-3 gap-3">
-              {[
-                { plan: "Starter", comm: 14700 },
-                { plan: "Pro", comm: 29700 },
-                { plan: "Enterprise", comm: 59700 },
-              ].map((t) => (
-                <div
-                  key={t.plan}
-                  className="p-4 rounded-2xl bg-[#F8FAFC] dark:bg-[#111827] border border-slate-200 dark:border-slate-800 space-y-1"
-                >
-                  <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                    Paket {t.plan}
-                  </p>
-                  <p className="text-lg font-extrabold font-mono tabular-nums text-[#2563EB]">
-                    {formatRupiah(t.comm)}
-                  </p>
-                  <p className="text-[10px] text-slate-500 dark:text-slate-400">
-                    1x saat bayar pertama
-                  </p>
-                </div>
-              ))}
+              {(
+                [
+                  { plan: "Starter", key: "starter" },
+                  { plan: "Pro", key: "pro" },
+                  { plan: "Enterprise", key: "enterprise" },
+                ] as const
+              ).map((t) => {
+                const comm = calculateAffiliateCommission(t.key, simCycle);
+                return (
+                  <div
+                    key={t.plan}
+                    className="p-4 rounded-2xl bg-[#F8FAFC] dark:bg-[#111827] border border-slate-200 dark:border-slate-800 space-y-1"
+                  >
+                    <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                      Paket {t.plan}
+                    </p>
+                    <p className="text-lg font-extrabold font-mono tabular-nums text-[#2563EB]">
+                      {formatRupiah(comm)}
+                    </p>
+                    <p className="text-[10px] text-slate-500 dark:text-slate-400">
+                      1x transaksi pertama
+                    </p>
+                  </div>
+                );
+              })}
             </div>
 
             {/* Interactive Earning Simulator */}
@@ -256,10 +298,12 @@ export default function AffiliatePage() {
 
               <div className="flex items-center justify-between pt-2 border-t border-slate-200 dark:border-slate-800">
                 <span className="text-xs text-slate-600 dark:text-slate-400">
-                  Estimasi Komisi (30% &times; 1x bayar)
+                  Estimasi Komisi (1x transaksi pertama)
                 </span>
                 <span className="text-2xl font-extrabold font-mono tabular-nums text-emerald-600">
-                  {formatRupiah(simOutlets * 29700)}
+                  {formatRupiah(
+                    simOutlets * calculateAffiliateCommission("pro", simCycle)
+                  )}
                 </span>
               </div>
             </div>

@@ -29,7 +29,11 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { ScrollToTopButton } from "@/components/ScrollToTopButton";
 import { formatRupiah } from "@/lib/format";
 import { createClient } from "@/lib/supabase/client";
-import { isSelfReferralCommission } from "@/lib/affiliate";
+import {
+  AffiliateBillingCycle,
+  calculateAffiliateCommission,
+  isSelfReferralCommission,
+} from "@/lib/affiliate";
 import { MIN_AFFILIATE_WITHDRAWAL } from "@/lib/affiliate-settings";
 
 interface PartnerDashboardClientProps {
@@ -38,17 +42,17 @@ interface PartnerDashboardClientProps {
   userEmail: string;
 }
 
-const SIM_PLANS: { key: PlanTier; label: string; price: number; comm: number }[] =
-  [
-    { key: "starter", label: "Starter Rp 49rb", price: 49000, comm: 14700 },
-    { key: "pro", label: "Pro Rp 99rb", price: 99000, comm: 29700 },
-    {
-      key: "enterprise",
-      label: "Enterprise Rp 199rb",
-      price: 199000,
-      comm: 59700,
-    },
-  ];
+const SIM_PLANS: { key: PlanTier; label: string }[] = [
+  { key: "starter", label: "Starter" },
+  { key: "pro", label: "Pro" },
+  { key: "enterprise", label: "Enterprise" },
+];
+
+const SIM_CYCLES: { key: AffiliateBillingCycle; label: string }[] = [
+  { key: "monthly", label: "Bulanan" },
+  { key: "semiannual", label: "6 Bulan (Maks. 100rb)" },
+  { key: "yearly", label: "Tahunan (Maks. 200rb)" },
+];
 
 export function PartnerDashboardClient({
   profile: initialProfile,
@@ -64,6 +68,7 @@ export function PartnerDashboardClient({
   // Commission Simulator State
   const [simOutlets, setSimOutlets] = useState(5);
   const [simPlan, setSimPlan] = useState<PlanTier>("pro");
+  const [simCycle, setSimCycle] = useState<AffiliateBillingCycle>("monthly");
 
   // Bank form
   const [bankName, setBankName] = useState(profile.bank_name || "");
@@ -106,9 +111,8 @@ export function PartnerDashboardClient({
     };
   }, [commissions, profile]);
 
-  const activeSimPlan =
-    SIM_PLANS.find((p) => p.key === simPlan) || SIM_PLANS[1];
-  const simMonthlyIncome = simOutlets * activeSimPlan.comm;
+  const activeSimComm = calculateAffiliateCommission(simPlan, simCycle);
+  const simMonthlyIncome = simOutlets * activeSimComm;
 
   const promoTemplates = useMemo(
     () => [
@@ -253,8 +257,7 @@ export function PartnerDashboardClient({
               Halo, {profile.full_name}
             </h1>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Bagikan link referral Anda untuk mendapatkan komisi 30% dari setiap
-              outlet yang aktif berlangganan.
+              Bagikan link referral Anda untuk mendapatkan komisi 30% pada transaksi pembayaran pertama setiap outlet (maks. Rp 100.000 untuk 6 Bulan &amp; Rp 200.000 untuk Tahunan).
             </p>
           </div>
 
@@ -444,7 +447,7 @@ export function PartnerDashboardClient({
                 <div className="flex items-center gap-2">
                   <Calculator className="w-4 h-4 text-[#2563EB]" />
                   <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                    Kalkulator Simulasi Komisi Pasif (30% / Bulan)
+                    Simulasi Komisi Transaksi Pertama (30%)
                   </h2>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
@@ -465,10 +468,27 @@ export function PartnerDashboardClient({
                 </div>
               </div>
 
+              <div className="flex flex-wrap gap-1.5">
+                {SIM_CYCLES.map((c) => (
+                  <button
+                    key={c.key}
+                    type="button"
+                    onClick={() => setSimCycle(c.key)}
+                    className={`px-3 py-1.5 rounded-lg text-[11px] font-semibold border transition cursor-pointer ${
+                      simCycle === c.key
+                        ? "bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 border-slate-900 dark:border-slate-100"
+                        : "bg-[#F8FAFC] dark:bg-[#090D16] border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-[#2563EB]"
+                    }`}
+                  >
+                    {c.label}
+                  </button>
+                ))}
+              </div>
+
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-slate-600 dark:text-slate-400">
-                    Jumlah Outlet Aktif Dirujuk
+                    Jumlah Outlet Baru Dirujuk
                   </span>
                   <span className="px-2.5 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] font-mono font-bold tabular-nums">
                     {simOutlets} Outlet
@@ -484,8 +504,8 @@ export function PartnerDashboardClient({
                 />
                 <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
                   <span className="text-xs text-slate-600 dark:text-slate-400">
-                    Estimasi Komisi Sekali Bayar ({simOutlets} ×{" "}
-                    {formatRupiah(activeSimPlan.comm)})
+                    Estimasi Komisi Transaksi Pertama ({simOutlets} ×{" "}
+                    {formatRupiah(activeSimComm)})
                   </span>
                   <span className="text-xl font-extrabold font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
                     {formatRupiah(simMonthlyIncome)}
@@ -615,7 +635,7 @@ export function PartnerDashboardClient({
                     </span>
                   </button>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400 text-center">
-                    Komisi 30% dibayarkan 1x saat pembayaran pertama outlet terverifikasi lunas • Min. tarik {formatRupiah(MIN_AFFILIATE_WITHDRAWAL)}.
+                    Komisi 30% hanya berlaku 1x pada pembayaran pertama (bukan perpanjangan), maks. Rp 100.000 (6 Bulan) &amp; Rp 200.000 (Tahunan) • Min. tarik {formatRupiah(MIN_AFFILIATE_WITHDRAWAL)}.
                   </p>
                 </div>
               </form>

@@ -45,20 +45,15 @@ import {
 } from "@/lib/affiliate-settings";
 import { AffiliateManagementPanel } from "./AffiliateManagementPanel";
 import {
+  calculateAffiliateCommission,
   isSelfReferralCommission,
   normalizeAffiliatePhone,
 } from "@/lib/affiliate";
 
-const PLAN_COMMISSION: Record<PlanTier, number> = {
-  starter: 24000,
-  pro: 45000,
-  enterprise: 90000,
-};
-
 const PLAN_MRR: Record<PlanTier, number> = {
-  starter: 79000,
-  pro: 149000,
-  enterprise: 299000,
+  starter: 49000,
+  pro: 99000,
+  enterprise: 199000,
 };
 
 function formatWaPhone(raw: string | null | undefined): string {
@@ -275,7 +270,7 @@ export function SuperadminClient({
               normalizeAffiliatePhone(refProfile.whatsapp) ===
                 normalizeAffiliatePhone(st.wa_number));
           const plan = (st.plan_tier || "pro") as PlanTier;
-          const amt = selfRef ? 0 : PLAN_COMMISSION[plan] || 45000;
+          const amt = selfRef ? 0 : calculateAffiliateCommission(plan, "monthly");
           const { data: insertedComm } = await supabase
             .from("affiliate_commissions")
             .insert({
