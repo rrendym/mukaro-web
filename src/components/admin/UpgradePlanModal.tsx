@@ -68,8 +68,8 @@ const PLANS: {
     },
     monthlyLabel: {
       monthly: "Rp 49.000",
-      semiannual: "Rp 249.000",
-      yearly: "Rp 468.000",
+      semiannual: "Rp 41.500",
+      yearly: "Rp 39.000",
     },
     baseMonthly: 49000,
     features: [
@@ -96,8 +96,8 @@ const PLANS: {
     },
     monthlyLabel: {
       monthly: "Rp 99.000",
-      semiannual: "Rp 504.000",
-      yearly: "Rp 948.000",
+      semiannual: "Rp 84.000",
+      yearly: "Rp 79.000",
     },
     baseMonthly: 99000,
     highlighted: true,
@@ -126,8 +126,8 @@ const PLANS: {
     },
     monthlyLabel: {
       monthly: "Rp 199.000",
-      semiannual: "Rp 1.014.000",
-      yearly: "Rp 1.908.000",
+      semiannual: "Rp 169.000",
+      yearly: "Rp 159.000",
     },
     baseMonthly: 199000,
     extraNote: "Cabang tambahan di atas 3 outlet hanya +Rp 75.000 / outlet / bulan.",
@@ -323,6 +323,11 @@ export function UpgradePlanModal({
                           }`}
                         >
                           {formatRupiah(plan.originalAmounts[billingCycle])}
+                          {billingCycle === "semiannual"
+                            ? "/6bln"
+                            : billingCycle === "yearly"
+                              ? "/tahun"
+                              : ""}
                         </span>
                         <span
                           className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
@@ -350,11 +355,7 @@ export function UpgradePlanModal({
                               : "text-slate-500 dark:text-slate-400"
                           }`}
                         >
-                          {billingCycle === "monthly"
-                            ? "/bln"
-                            : billingCycle === "semiannual"
-                              ? "/6bln"
-                              : "/tahun"}
+                          /bln
                         </span>
                       </div>
                       {billingCycle !== "monthly" && (
@@ -365,14 +366,8 @@ export function UpgradePlanModal({
                               : "text-slate-500 dark:text-slate-400"
                           }`}
                         >
-                          Setara{" "}
-                          {formatRupiah(
-                            Math.round(
-                              plan.monthlyAmounts[billingCycle] /
-                                activeCycle.months
-                            )
-                          )}
-                          /bln
+                          Ditagih {formatRupiah(plan.monthlyAmounts[billingCycle])}
+                          {billingCycle === "semiannual" ? "/6bln" : "/tahun"}
                         </p>
                       )}
                     </div>

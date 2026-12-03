@@ -194,7 +194,28 @@ export default function LandingPage() {
     );
   };
 
-  const activeAmounts = {
+  const activeMonthlyAmounts = {
+    starter:
+      billingCycle === "monthly"
+        ? 49000
+        : billingCycle === "semiannual"
+          ? 41500
+          : 39000,
+    pro:
+      billingCycle === "monthly"
+        ? 99000
+        : billingCycle === "semiannual"
+          ? 84000
+          : 79000,
+    enterprise:
+      billingCycle === "monthly"
+        ? 199000
+        : billingCycle === "semiannual"
+          ? 169000
+          : 159000,
+  };
+
+  const billedTotalAmounts = {
     starter:
       billingCycle === "monthly"
         ? 49000
@@ -236,51 +257,51 @@ export default function LandingPage() {
           : 199000 * 12,
   };
 
-  const periodSuffix =
+  const strikeSuffix =
     billingCycle === "monthly"
-      ? "/bln"
+      ? ""
       : billingCycle === "semiannual"
         ? "/6bln"
         : "/tahun";
 
   const formatIdr = (val: number) => `Rp ${val.toLocaleString("id-ID")}`;
-  const formatSavings = (strike: number, active: number) =>
-    `Hemat ${Math.round(((strike - active) / strike) * 100)}%`;
+  const formatSavings = (strike: number, billed: number) =>
+    `Hemat ${Math.round(((strike - billed) / strike) * 100)}%`;
 
   const pricing = {
-    starter: formatIdr(activeAmounts.starter),
-    pro: formatIdr(activeAmounts.pro),
-    enterprise: formatIdr(activeAmounts.enterprise),
+    starter: formatIdr(activeMonthlyAmounts.starter),
+    pro: formatIdr(activeMonthlyAmounts.pro),
+    enterprise: formatIdr(activeMonthlyAmounts.enterprise),
   };
 
   const originalPricing = {
-    starter: formatIdr(originalAmounts.starter),
-    pro: formatIdr(originalAmounts.pro),
-    enterprise: formatIdr(originalAmounts.enterprise),
+    starter: `${formatIdr(originalAmounts.starter)}${strikeSuffix}`,
+    pro: `${formatIdr(originalAmounts.pro)}${strikeSuffix}`,
+    enterprise: `${formatIdr(originalAmounts.enterprise)}${strikeSuffix}`,
   };
 
   const savingsBadge = {
-    starter: formatSavings(originalAmounts.starter, activeAmounts.starter),
-    pro: formatSavings(originalAmounts.pro, activeAmounts.pro),
+    starter: formatSavings(originalAmounts.starter, billedTotalAmounts.starter),
+    pro: formatSavings(originalAmounts.pro, billedTotalAmounts.pro),
     enterprise: formatSavings(
       originalAmounts.enterprise,
-      activeAmounts.enterprise
+      billedTotalAmounts.enterprise
     ),
   };
 
   const billedNote = {
     starter:
       billingCycle === "semiannual"
-        ? "Setara Rp 41.500/bln (Normal Rp 49.000/bln)"
-        : "Setara Rp 39.000/bln (Normal Rp 49.000/bln)",
+        ? "Ditagih Rp 249.000/6bln"
+        : "Ditagih Rp 468.000/tahun",
     pro:
       billingCycle === "semiannual"
-        ? "Setara Rp 84.000/bln (Normal Rp 99.000/bln)"
-        : "Setara Rp 79.000/bln (Normal Rp 99.000/bln)",
+        ? "Ditagih Rp 504.000/6bln"
+        : "Ditagih Rp 948.000/tahun",
     enterprise:
       billingCycle === "semiannual"
-        ? "Setara Rp 169.000/bln (Normal Rp 199.000/bln)"
-        : "Setara Rp 159.000/bln (Normal Rp 199.000/bln)",
+        ? "Ditagih Rp 1.014.000/6bln"
+        : "Ditagih Rp 1.908.000/tahun",
   };
 
   const billingNote =
@@ -933,7 +954,7 @@ export default function LandingPage() {
                       <span className="text-4xl md:text-5xl font-extrabold font-mono tabular-nums tracking-[-0.03em] text-white">
                         {pricing.starter}
                       </span>
-                      <span className="text-xs text-slate-400">{periodSuffix}</span>
+                      <span className="text-xs text-slate-400">/bln</span>
                     </div>
                     {billingCycle !== "monthly" && (
                       <p className="text-[11px] text-slate-400 font-medium">
@@ -989,7 +1010,7 @@ export default function LandingPage() {
                       <span className="text-4xl md:text-5xl font-extrabold font-mono tabular-nums tracking-[-0.03em] text-white">
                         {pricing.pro}
                       </span>
-                      <span className="text-xs text-blue-200">{periodSuffix}</span>
+                      <span className="text-xs text-blue-200">/bln</span>
                     </div>
                     {billingCycle !== "monthly" && (
                       <p className="text-[11px] text-blue-200/90 font-medium">
@@ -1043,7 +1064,7 @@ export default function LandingPage() {
                       <span className="text-4xl md:text-5xl font-extrabold font-mono tabular-nums tracking-[-0.03em] text-white">
                         {pricing.enterprise}
                       </span>
-                      <span className="text-xs text-slate-400">{periodSuffix}</span>
+                      <span className="text-xs text-slate-400">/bln</span>
                     </div>
                     {billingCycle !== "monthly" && (
                       <p className="text-[11px] text-slate-400 font-medium">
