@@ -200,19 +200,19 @@ export default function LandingPage() {
         ? 49000
         : billingCycle === "semiannual"
           ? 41500
-          : 39000,
+          : 34000,
     pro:
       billingCycle === "monthly"
         ? 99000
         : billingCycle === "semiannual"
           ? 84000
-          : 79000,
+          : 69000,
     enterprise:
       billingCycle === "monthly"
         ? 199000
         : billingCycle === "semiannual"
           ? 169000
-          : 159000,
+          : 139000,
   };
 
   const billedTotalAmounts = {
@@ -221,19 +221,19 @@ export default function LandingPage() {
         ? 49000
         : billingCycle === "semiannual"
           ? 249000
-          : 468000,
+          : 408000,
     pro:
       billingCycle === "monthly"
         ? 99000
         : billingCycle === "semiannual"
           ? 504000
-          : 948000,
+          : 828000,
     enterprise:
       billingCycle === "monthly"
         ? 199000
         : billingCycle === "semiannual"
           ? 1014000
-          : 1908000,
+          : 1668000,
   };
 
   const originalAmounts = {
@@ -266,7 +266,11 @@ export default function LandingPage() {
 
   const formatIdr = (val: number) => `Rp ${val.toLocaleString("id-ID")}`;
   const formatSavings = (strike: number, billed: number) =>
-    `Hemat ${Math.round(((strike - billed) / strike) * 100)}%`;
+    billingCycle === "yearly"
+      ? "Hemat 30%"
+      : billingCycle === "semiannual"
+        ? "Hemat 15%"
+        : `Hemat ${Math.round(((strike - billed) / strike) * 100)}%`;
 
   const pricing = {
     starter: formatIdr(activeMonthlyAmounts.starter),
@@ -293,23 +297,23 @@ export default function LandingPage() {
     starter:
       billingCycle === "semiannual"
         ? "Total paket Rp 249.000/6bln"
-        : "Total paket Rp 468.000/tahun",
+        : "Total paket Rp 408.000/tahun",
     pro:
       billingCycle === "semiannual"
         ? "Total paket Rp 504.000/6bln"
-        : "Total paket Rp 948.000/tahun",
+        : "Total paket Rp 828.000/tahun",
     enterprise:
       billingCycle === "semiannual"
         ? "Total paket Rp 1.014.000/6bln"
-        : "Total paket Rp 1.908.000/tahun",
+        : "Total paket Rp 1.668.000/tahun",
   };
 
   const billingNote =
     billingCycle === "monthly"
-      ? "Tagihan bulanan fleksibel • 0% komisi transaksi"
+      ? "Paket bulanan fleksibel • 0% komisi transaksi"
       : billingCycle === "semiannual"
         ? "Bayar per 6 bulan • Hemat 15% dibanding bulanan"
-        : "Bayar per tahun • Hemat 20% dibanding bulanan";
+        : "Bayar per tahun • Hemat 30% dibanding bulanan";
 
   const leftFaqs = FAQS.slice(0, 4);
   const rightFaqs = FAQS.slice(4, 8);
@@ -924,7 +928,7 @@ export default function LandingPage() {
                 >
                   <span>Tahunan</span>
                   <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-mono font-bold">
-                    Hemat 20%
+                    Hemat 30%
                   </span>
                 </button>
               </div>
@@ -948,22 +952,20 @@ export default function LandingPage() {
                       </span>
                       <span className="text-xs text-slate-400 whitespace-nowrap shrink-0">/bln</span>
                     </div>
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs min-h-[24px]">
-                      {billingCycle !== "monthly" ? (
-                        <span className="text-slate-300 font-medium whitespace-nowrap">
-                          {billedNote.starter}
-                        </span>
-                      ) : (
-                        <span className="text-slate-400 font-medium whitespace-nowrap">
-                          Paket bulanan fleksibel
-                        </span>
-                      )}
-                      <span className="font-mono tabular-nums text-slate-400 line-through whitespace-nowrap">
-                        {originalPricing.starter}
+                    <div className="flex flex-col gap-1 text-xs">
+                      <span className="text-slate-300 font-medium min-h-[16px]">
+                        {billingCycle !== "monthly"
+                          ? billedNote.starter
+                          : "Paket bulanan fleksibel"}
                       </span>
-                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[10px] font-bold whitespace-nowrap">
-                        {savingsBadge.starter}
-                      </span>
+                      <div className="flex items-center gap-2 whitespace-nowrap">
+                        <span className="font-mono tabular-nums text-slate-400 line-through">
+                          {originalPricing.starter}
+                        </span>
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[10px] font-bold">
+                          {savingsBadge.starter}
+                        </span>
+                      </div>
                     </div>
                   </div>
                   <ul className="space-y-2.5 pt-2 text-sm text-slate-300">
@@ -1008,22 +1010,20 @@ export default function LandingPage() {
                       </span>
                       <span className="text-xs text-blue-200 whitespace-nowrap shrink-0">/bln</span>
                     </div>
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs min-h-[24px]">
-                      {billingCycle !== "monthly" ? (
-                        <span className="text-blue-100 font-medium whitespace-nowrap">
-                          {billedNote.pro}
-                        </span>
-                      ) : (
-                        <span className="text-blue-200 font-medium whitespace-nowrap">
-                          Paket bulanan fleksibel
-                        </span>
-                      )}
-                      <span className="font-mono tabular-nums text-blue-200/75 line-through whitespace-nowrap">
-                        {originalPricing.pro}
+                    <div className="flex flex-col gap-1 text-xs">
+                      <span className="text-blue-100 font-medium min-h-[16px]">
+                        {billingCycle !== "monthly"
+                          ? billedNote.pro
+                          : "Paket bulanan fleksibel"}
                       </span>
-                      <span className="px-2 py-0.5 rounded-full bg-emerald-400/20 border border-emerald-300/40 text-emerald-200 text-[10px] font-bold whitespace-nowrap">
-                        {savingsBadge.pro}
-                      </span>
+                      <div className="flex items-center gap-2 whitespace-nowrap">
+                        <span className="font-mono tabular-nums text-blue-200/75 line-through">
+                          {originalPricing.pro}
+                        </span>
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-400/20 border border-emerald-300/40 text-emerald-200 text-[10px] font-bold">
+                          {savingsBadge.pro}
+                        </span>
+                      </div>
                     </div>
                   </div>
                   <ul className="space-y-2.5 pt-2 text-sm text-slate-100">
@@ -1066,22 +1066,20 @@ export default function LandingPage() {
                       </span>
                       <span className="text-xs text-slate-400 whitespace-nowrap shrink-0">/bln</span>
                     </div>
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs min-h-[24px]">
-                      {billingCycle !== "monthly" ? (
-                        <span className="text-slate-300 font-medium whitespace-nowrap">
-                          {billedNote.enterprise}
-                        </span>
-                      ) : (
-                        <span className="text-slate-400 font-medium whitespace-nowrap">
-                          Paket bulanan fleksibel
-                        </span>
-                      )}
-                      <span className="font-mono tabular-nums text-slate-400 line-through whitespace-nowrap">
-                        {originalPricing.enterprise}
+                    <div className="flex flex-col gap-1 text-xs">
+                      <span className="text-slate-300 font-medium min-h-[16px]">
+                        {billingCycle !== "monthly"
+                          ? billedNote.enterprise
+                          : "Paket bulanan fleksibel"}
                       </span>
-                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[10px] font-bold whitespace-nowrap">
-                        {savingsBadge.enterprise}
-                      </span>
+                      <div className="flex items-center gap-2 whitespace-nowrap">
+                        <span className="font-mono tabular-nums text-slate-400 line-through">
+                          {originalPricing.enterprise}
+                        </span>
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[10px] font-bold">
+                          {savingsBadge.enterprise}
+                        </span>
+                      </div>
                     </div>
                   </div>
                   <div className="rounded-xl bg-blue-950/60 border border-blue-800/80 px-3.5 py-2.5 text-xs leading-relaxed text-blue-200">

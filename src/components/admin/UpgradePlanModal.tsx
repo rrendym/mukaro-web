@@ -35,8 +35,8 @@ const BILLING_CYCLES: {
     id: "yearly",
     label: "Tahunan",
     months: 12,
-    badge: "Hemat 20%",
-    discountPercent: 20,
+    badge: "Hemat 30%",
+    discountPercent: 30,
   },
 ];
 
@@ -59,7 +59,7 @@ const PLANS: {
     monthlyAmounts: {
       monthly: 49000,
       semiannual: 249000,
-      yearly: 468000,
+      yearly: 408000,
     },
     originalAmounts: {
       monthly: 79000,
@@ -69,7 +69,7 @@ const PLANS: {
     monthlyLabel: {
       monthly: "Rp 49.000",
       semiannual: "Rp 41.500",
-      yearly: "Rp 39.000",
+      yearly: "Rp 34.000",
     },
     baseMonthly: 49000,
     features: [
@@ -87,7 +87,7 @@ const PLANS: {
     monthlyAmounts: {
       monthly: 99000,
       semiannual: 504000,
-      yearly: 948000,
+      yearly: 828000,
     },
     originalAmounts: {
       monthly: 149000,
@@ -97,7 +97,7 @@ const PLANS: {
     monthlyLabel: {
       monthly: "Rp 99.000",
       semiannual: "Rp 84.000",
-      yearly: "Rp 79.000",
+      yearly: "Rp 69.000",
     },
     baseMonthly: 99000,
     highlighted: true,
@@ -117,7 +117,7 @@ const PLANS: {
     monthlyAmounts: {
       monthly: 199000,
       semiannual: 1014000,
-      yearly: 1908000,
+      yearly: 1668000,
     },
     originalAmounts: {
       monthly: 299000,
@@ -127,7 +127,7 @@ const PLANS: {
     monthlyLabel: {
       monthly: "Rp 199.000",
       semiannual: "Rp 169.000",
-      yearly: "Rp 159.000",
+      yearly: "Rp 139.000",
     },
     baseMonthly: 199000,
     extraNote: "Cabang tambahan di atas 3 outlet hanya +Rp 75.000 / outlet / bulan.",
@@ -328,9 +328,9 @@ export function UpgradePlanModal({
                           /bln
                         </span>
                       </div>
-                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs min-h-[22px]">
+                      <div className="flex flex-col gap-1 text-xs">
                         <span
-                          className={`font-medium whitespace-nowrap ${
+                          className={`font-medium min-h-[16px] ${
                             isHighlighted
                               ? "text-blue-100"
                               : "text-slate-600 dark:text-slate-300"
@@ -340,34 +340,40 @@ export function UpgradePlanModal({
                             ? `Total paket ${formatRupiah(plan.monthlyAmounts[billingCycle])}${billingCycle === "semiannual" ? "/6bln" : "/tahun"}`
                             : "Paket bulanan fleksibel"}
                         </span>
-                        <span
-                          className={`font-mono tabular-nums line-through whitespace-nowrap ${
-                            isHighlighted
-                              ? "text-blue-200/75"
-                              : "text-slate-400"
-                          }`}
-                        >
-                          {formatRupiah(plan.originalAmounts[billingCycle])}
-                          {billingCycle === "monthly"
-                            ? "/bln"
-                            : billingCycle === "semiannual"
-                              ? "/6bln"
-                              : "/tahun"}
-                        </span>
-                        <span
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${
-                            isHighlighted
-                              ? "bg-emerald-400/20 border border-emerald-300/40 text-emerald-200"
-                              : "bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300"
-                          }`}
-                        >
-                          {`Hemat ${Math.round(
-                            ((plan.originalAmounts[billingCycle] -
-                              plan.monthlyAmounts[billingCycle]) /
-                              plan.originalAmounts[billingCycle]) *
-                              100
-                          )}%`}
-                        </span>
+                        <div className="flex items-center gap-2 whitespace-nowrap">
+                          <span
+                            className={`font-mono tabular-nums line-through ${
+                              isHighlighted
+                                ? "text-blue-200/75"
+                                : "text-slate-400"
+                            }`}
+                          >
+                            {formatRupiah(plan.originalAmounts[billingCycle])}
+                            {billingCycle === "monthly"
+                              ? "/bln"
+                              : billingCycle === "semiannual"
+                                ? "/6bln"
+                                : "/tahun"}
+                          </span>
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                              isHighlighted
+                                ? "bg-emerald-400/20 border border-emerald-300/40 text-emerald-200"
+                                : "bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300"
+                            }`}
+                          >
+                            {billingCycle === "yearly"
+                              ? "Hemat 30%"
+                              : billingCycle === "semiannual"
+                                ? "Hemat 15%"
+                                : `Hemat ${Math.round(
+                                    ((plan.originalAmounts[billingCycle] -
+                                      plan.monthlyAmounts[billingCycle]) /
+                                      plan.originalAmounts[billingCycle]) *
+                                      100
+                                  )}%`}
+                          </span>
+                        </div>
                       </div>
                     </div>
 

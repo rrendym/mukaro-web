@@ -24,17 +24,17 @@ export const PLAN_TOTAL_PRICES: Record<
   starter: {
     monthly: 49_000,
     semiannual: 249_000,
-    yearly: 468_000,
+    yearly: 408_000,
   },
   pro: {
     monthly: 99_000,
     semiannual: 504_000,
-    yearly: 948_000,
+    yearly: 828_000,
   },
   enterprise: {
     monthly: 199_000,
     semiannual: 1_014_000,
-    yearly: 1_908_000,
+    yearly: 1_668_000,
   },
 };
 
