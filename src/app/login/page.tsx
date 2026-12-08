@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useSyncExternalStore } from "react";
+import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -43,6 +43,14 @@ function subscribeNoop() {
   return () => {};
 }
 
+function getAuthRequiredFlag(): boolean {
+  if (typeof window === "undefined") return false;
+  return (
+    new URLSearchParams(window.location.search).get("reason") ===
+    "auth_required"
+  );
+}
+
 function getInitialRememberedEmail(): string {
   if (typeof window === "undefined") return "";
   try {
@@ -78,8 +86,37 @@ export default function LoginPage() {
   const [activeSlide, setActiveSlide] = useState(0);
   const [loading, setLoading] = useState(false);
   const [redirecting, setRedirecting] = useState(false);
+  const authRequiredFromUrl = useSyncExternalStore(
+    subscribeNoop,
+    getAuthRequiredFlag,
+    () => false
+  );
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
+  const displayedError =
+    error ||
+    (authRequiredFromUrl && !loading && !redirecting
+      ? "Sesi login belum terbaca atau telah berakhir. Silakan masuk kembali."
+      : null);
+  const redirectFallbackTimerRef = useRef<number | null>(null);
+  const redirectTimeoutTimerRef = useRef<number | null>(null);
+
+  const clearRedirectTimers = () => {
+    if (redirectFallbackTimerRef.current !== null) {
+      window.clearTimeout(redirectFallbackTimerRef.current);
+      redirectFallbackTimerRef.current = null;
+    }
+    if (redirectTimeoutTimerRef.current !== null) {
+      window.clearTimeout(redirectTimeoutTimerRef.current);
+      redirectTimeoutTimerRef.current = null;
+    }
+  };
+
+  useEffect(() => {
+    return () => {
+      clearRedirectTimers();
+    };
+  }, []);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -101,8 +138,47 @@ export default function LoginPage() {
   };
 
   const navigateToDashboard = (targetPath: string) => {
+    clearRedirectTimers();
     setRedirecting(true);
     router.replace(targetPath);
+
+    // Fallback hard navigation if soft-navigation stalls or cookies need a full request
+    redirectFallbackTimerRef.current = window.setTimeout(() => {
+      if (window.location.pathname === "/login") {
+        window.location.assign(targetPath);
+      }
+    }, 1500);
+
+    // Safety timeout so the UI never stays stuck on "Membuka Dashboard..."
+    redirectTimeoutTimerRef.current = window.setTimeout(() => {
+      setRedirecting(false);
+      setLoading(false);
+      setError(
+        "Proses membuka dashboard memakan waktu terlalu lama. Silakan coba masuk kembali."
+      );
+    }, 9000);
+  };
+
+  const withTimeout = async <T,>(
+    promise: PromiseLike<T>,
+    timeoutMs = 9500,
+    timeoutMessage = "Koneksi ke server terlalu lama. Silakan coba lagi."
+  ): Promise<T> => {
+    let timerId: number | undefined;
+    try {
+      return await Promise.race([
+        Promise.resolve(promise),
+        new Promise<never>((_, reject) => {
+          timerId = window.setTimeout(() => {
+            reject(new Error(timeoutMessage));
+          }, timeoutMs);
+        }),
+      ]);
+    } finally {
+      if (timerId !== undefined) {
+        window.clearTimeout(timerId);
+      }
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -147,22 +223,28 @@ export default function LoginPage() {
           // Ignore storage errors
         }
 
-        const { data: authData, error: authError } =
-          await supabase.auth.signInWithPassword({
+        const { data: authData, error: authError } = await withTimeout(
+          supabase.auth.signInWithPassword({
             email: email.trim(),
             password,
-          });
+          })
+        );
 
         if (authError) throw authError;
         if (!authData.user) throw new Error("Gagal mendapatkan data pengguna.");
 
-        const { data: storeData, error: storeError } = await supabase
-          .from("stores")
-          .select("id, slug, name, owner_id")
-          .eq("owner_id", authData.user.id)
-          .order("created_at", { ascending: true })
-          .limit(1)
-          .maybeSingle();
+        // Ensure session cookie is persisted before querying stores & redirecting
+        await withTimeout(supabase.auth.getSession());
+
+        const { data: storeData, error: storeError } = await withTimeout(
+          supabase
+            .from("stores")
+            .select("id, slug, name, owner_id")
+            .eq("owner_id", authData.user.id)
+            .order("created_at", { ascending: true })
+            .limit(1)
+            .maybeSingle()
+        );
 
         if (storeError) throw storeError;
 
@@ -292,6 +374,8 @@ export default function LoginPage() {
         }
       }
     } catch (err) {
+      clearRedirectTimers();
+      setRedirecting(false);
       const msg =
         err instanceof Error ? err.message : "Terjadi kesalahan autentikasi.";
       setError(msg);
@@ -394,9 +478,9 @@ export default function LoginPage() {
             </p>
           </div>
 
-          {error && (
+          {displayedError && (
             <div className="px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-[11px] sm:text-xs text-rose-700 font-medium leading-snug">
-              {error}
+              {displayedError}
             </div>
           )}
 
