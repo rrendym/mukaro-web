@@ -21,6 +21,8 @@ import {
   Megaphone,
   Save,
   AlertTriangle,
+  Search,
+  X,
 } from "lucide-react";
 import {
   AffiliateCommission,
@@ -45,16 +47,39 @@ import {
 } from "@/lib/affiliate-settings";
 import { AffiliateManagementPanel } from "./AffiliateManagementPanel";
 import {
+  AffiliateBillingCycle,
   calculateAffiliateCommission,
   isSelfReferralCommission,
   normalizeAffiliatePhone,
 } from "@/lib/affiliate";
+import { isDemoStoreSlug } from "@/lib/subscription";
 
-const PLAN_MRR: Record<PlanTier, number> = {
-  starter: 49000,
-  pro: 99000,
-  enterprise: 199000,
+const PLAN_MRR_BY_CYCLE: Record<
+  PlanTier,
+  Record<AffiliateBillingCycle, number>
+> = {
+  starter: {
+    monthly: 49000,
+    semiannual: 41500,
+    yearly: 34000,
+  },
+  pro: {
+    monthly: 99000,
+    semiannual: 84000,
+    yearly: 69000,
+  },
+  enterprise: {
+    monthly: 199000,
+    semiannual: 169000,
+    yearly: 139000,
+  },
 };
+
+function inferBillingCycleFromDays(daysRemaining: number): AffiliateBillingCycle {
+  if (daysRemaining > 185) return "yearly";
+  if (daysRemaining > 95) return "semiannual";
+  return "monthly";
+}
 
 function formatWaPhone(raw: string | null | undefined): string {
   if (!raw) return "";
@@ -71,6 +96,7 @@ export function SuperadminClient({
   initialCommissions = [],
   menuCounts = {},
   orderCounts = {},
+  ownerEmails = {},
   initialPromoConfig = DEFAULT_LANDING_PROMO,
   initialAffiliateSettings = DEFAULT_AFFILIATE_SETTINGS,
   adminEmail,
@@ -80,6 +106,7 @@ export function SuperadminClient({
   initialCommissions?: AffiliateCommission[];
   menuCounts?: Record<string, number>;
   orderCounts?: Record<string, number>;
+  ownerEmails?: Record<string, string>;
   initialPromoConfig?: LandingPromoConfig;
   initialAffiliateSettings?: AffiliateSettingsConfig;
   adminEmail: string;
@@ -90,6 +117,11 @@ export function SuperadminClient({
   const [tenantFilter, setTenantFilter] = useState<
     "all" | "expiring" | "expired" | "no_menu"
   >("all");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [planFilter, setPlanFilter] = useState<"all" | PlanTier>("all");
+  const [statusFilter, setStatusFilter] = useState<"all" | SubscriptionStatus>(
+    "all"
+  );
   const [stores, setStores] = useState<Store[]>(initialStores);
   const [profiles, setProfiles] =
     useState<AffiliateProfile[]>(initialProfiles);
@@ -109,6 +141,7 @@ export function SuperadminClient({
   const [creating, setCreating] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
   // Group stores by owner_id (unowned stores stay separate by store.id)
   const ownerGroups = useMemo(() => {
@@ -135,10 +168,15 @@ export function SuperadminClient({
         primaryStore.subscription_status === "expired" || daysRemaining < 0;
       const isExpiringSoon =
         !isExpired && daysRemaining >= 0 && daysRemaining <= 3;
+      const isDemoGroup = groupStores.some((st) => isDemoStoreSlug(st.slug));
+      const ownerEmail = primaryStore.owner_id
+        ? ownerEmails[primaryStore.owner_id] || ""
+        : "";
 
       return {
         groupKey,
         ownerId: primaryStore?.owner_id || null,
+        ownerEmail,
         primaryStore,
         stores: groupStores,
         totalMenus,
@@ -146,9 +184,10 @@ export function SuperadminClient({
         daysRemaining,
         isExpired,
         isExpiringSoon,
+        isDemoGroup,
       };
     });
-  }, [stores, menuCounts, orderCounts, nowMs]);
+  }, [stores, menuCounts, orderCounts, ownerEmails, nowMs]);
 
   const profileMap = useMemo(() => {
     const m = new Map<string, AffiliateProfile>();
@@ -158,18 +197,19 @@ export function SuperadminClient({
     return m;
   }, [profiles]);
 
-  // SaaS Financial KPIs
+  // SaaS Financial KPIs (exclude trial, expired, and demo/seed accounts from paid/MRR)
   const saasKpis = useMemo(() => {
     let mrr = 0;
     let activePaidCount = 0;
     let trialCount = 0;
 
     for (const g of ownerGroups) {
-      if (g.isExpired) continue;
+      if (g.isDemoGroup || g.isExpired) continue;
       if (g.primaryStore.subscription_status === "active") {
         activePaidCount += 1;
         const plan = (g.primaryStore.plan_tier || "pro") as PlanTier;
-        mrr += PLAN_MRR[plan] || 149000;
+        const cycle = inferBillingCycleFromDays(g.daysRemaining);
+        mrr += PLAN_MRR_BY_CYCLE[plan]?.[cycle] ?? 99000;
       } else if (g.primaryStore.subscription_status === "trial") {
         trialCount += 1;
       }
@@ -210,24 +250,52 @@ export function SuperadminClient({
   }, [ownerGroups]);
 
   const filteredGroups = useMemo(() => {
-    if (tenantFilter === "expiring") {
-      return ownerGroups.filter((g) => g.isExpiringSoon);
-    }
-    if (tenantFilter === "expired") {
-      return ownerGroups.filter((g) => g.isExpired);
-    }
-    if (tenantFilter === "no_menu") {
-      return ownerGroups.filter((g) => g.totalMenus === 0);
-    }
-    return ownerGroups;
-  }, [ownerGroups, tenantFilter]);
+    const q = searchQuery.trim().toLowerCase();
+
+    return ownerGroups.filter((g) => {
+      if (tenantFilter === "expiring" && !g.isExpiringSoon) return false;
+      if (tenantFilter === "expired" && !g.isExpired) return false;
+      if (tenantFilter === "no_menu" && g.totalMenus !== 0) return false;
+
+      if (planFilter !== "all") {
+        const tier = (g.primaryStore.plan_tier || "pro") as PlanTier;
+        if (tier !== planFilter) return false;
+      }
+
+      if (statusFilter !== "all") {
+        if (statusFilter === "expired") {
+          if (!g.isExpired) return false;
+        } else {
+          if (g.isExpired || g.primaryStore.subscription_status !== statusFilter) {
+            return false;
+          }
+        }
+      }
+
+      if (q) {
+        const emailMatch = g.ownerEmail.toLowerCase().includes(q);
+        const branchMatch = g.stores.some(
+          (st) =>
+            st.name.toLowerCase().includes(q) ||
+            st.slug.toLowerCase().includes(q) ||
+            (st.wa_number || "").toLowerCase().includes(q)
+        );
+        if (!emailMatch && !branchMatch) return false;
+      }
+
+      return true;
+    });
+  }, [ownerGroups, tenantFilter, searchQuery, planFilter, statusFilter]);
 
   const activateReferralCommissionIfNeeded = async (
     supabase: ReturnType<typeof createClient>,
-    targetStores: Store[]
+    targetStores: Store[],
+    cycle: AffiliateBillingCycle = "monthly"
   ) => {
     for (const st of targetStores) {
       const existing = commissions.find((c) => c.referred_store_id === st.id);
+      const plan = (st.plan_tier || "pro") as PlanTier;
+
       if (existing && existing.status === "pending_trial") {
         const refProfile = profileMap.get(existing.referrer_user_id);
         const selfRef =
@@ -238,12 +306,20 @@ export function SuperadminClient({
                 normalizeAffiliatePhone(refProfile.whatsapp) ===
                   normalizeAffiliatePhone(st.wa_number))));
 
+        const calculatedAmount = selfRef
+          ? 0
+          : calculateAffiliateCommission(plan, cycle);
+
         const { data: updatedComm } = await supabase
           .from("affiliate_commissions")
           .update(
             selfRef
               ? { status: "invalid_self_referral", commission_amount: 0 }
-              : { status: "available" }
+              : {
+                  status: "available",
+                  plan_name: plan,
+                  commission_amount: calculatedAmount,
+                }
           )
           .eq("id", existing.id)
           .select(
@@ -269,8 +345,7 @@ export function SuperadminClient({
             (normalizeAffiliatePhone(refProfile.whatsapp) !== "" &&
               normalizeAffiliatePhone(refProfile.whatsapp) ===
                 normalizeAffiliatePhone(st.wa_number));
-          const plan = (st.plan_tier || "pro") as PlanTier;
-          const amt = selfRef ? 0 : calculateAffiliateCommission(plan, "monthly");
+          const amt = selfRef ? 0 : calculateAffiliateCommission(plan, cycle);
           const { data: insertedComm } = await supabase
             .from("affiliate_commissions")
             .insert({
@@ -298,11 +373,13 @@ export function SuperadminClient({
   const handleExtendGroup = async (
     groupStores: Store[],
     ownerId: string | null,
-    days: number
+    days: number,
+    cycle: AffiliateBillingCycle
   ) => {
     const lead = groupStores[0];
     setBusyId(lead.id);
     setError(null);
+    setSuccessMsg(null);
 
     const base =
       new Date(lead.expired_at) > new Date()
@@ -329,7 +406,54 @@ export function SuperadminClient({
     } else if (data) {
       const updatedMap = new Map((data as Store[]).map((s) => [s.id, s]));
       setStores((prev) => prev.map((s) => updatedMap.get(s.id) || s));
-      await activateReferralCommissionIfNeeded(supabase, data as Store[]);
+      await activateReferralCommissionIfNeeded(
+        supabase,
+        data as Store[],
+        cycle
+      );
+      const cycleLabel =
+        cycle === "yearly"
+          ? "+1 Tahun"
+          : cycle === "semiannual"
+            ? "+6 Bulan"
+            : "+30 Hari";
+      setSuccessMsg(
+        `Masa aktif ${lead.name} berhasil diperpanjang (${cycleLabel}).`
+      );
+    }
+    setBusyId(null);
+  };
+
+  const handleChangePlanGroup = async (
+    lead: Store,
+    ownerId: string | null,
+    nextPlan: PlanTier
+  ) => {
+    setBusyId(lead.id);
+    setError(null);
+    setSuccessMsg(null);
+
+    const supabase = createClient();
+    const currentMax = lead.max_outlets || 1;
+    const nextMax =
+      nextPlan === "enterprise" ? Math.max(3, currentMax) : currentMax;
+
+    const query = supabase
+      .from("stores")
+      .update({ plan_tier: nextPlan, max_outlets: nextMax });
+
+    const { data, error: err } = ownerId
+      ? await query.eq("owner_id", ownerId).select("*")
+      : await query.eq("id", lead.id).select("*");
+
+    if (err) {
+      setError(err.message);
+    } else if (data) {
+      const updatedMap = new Map((data as Store[]).map((s) => [s.id, s]));
+      setStores((prev) => prev.map((s) => updatedMap.get(s.id) || s));
+      setSuccessMsg(
+        `Paket ${lead.name} berhasil diubah ke ${nextPlan.toUpperCase()}.`
+      );
     }
     setBusyId(null);
   };
@@ -590,6 +714,23 @@ export function SuperadminClient({
           </div>
         )}
 
+        {successMsg && (
+          <div className="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 text-xs text-emerald-700 dark:text-emerald-300 font-semibold flex items-center justify-between gap-3">
+            <span className="inline-flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+              {successMsg}
+            </span>
+            <button
+              type="button"
+              onClick={() => setSuccessMsg(null)}
+              className="text-emerald-700/70 hover:text-emerald-900 dark:hover:text-emerald-100"
+              aria-label="Tutup"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
+
         {activeTab === "tenants" && (
           <div className="space-y-6">
             {/* Create Store Form */}
@@ -656,37 +797,96 @@ export function SuperadminClient({
               </button>
             </form>
 
-            {/* Quick Filter Tabs */}
-            <div className="flex flex-wrap items-center gap-2">
-              {[
-                { key: "all", label: `Semua (${filterCounts.all})` },
-                {
-                  key: "expiring",
-                  label: `Akan Habis ≤ 3 Hari (${filterCounts.expiring})`,
-                },
-                { key: "expired", label: `Expired (${filterCounts.expired})` },
-                {
-                  key: "no_menu",
-                  label: `Belum Input Menu (${filterCounts.no_menu})`,
-                },
-              ].map((tab) => (
-                <button
-                  key={tab.key}
-                  type="button"
-                  onClick={() =>
-                    setTenantFilter(
-                      tab.key as "all" | "expiring" | "expired" | "no_menu"
-                    )
-                  }
-                  className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${
-                    tenantFilter === tab.key
-                      ? "bg-[#2563EB] text-white border-[#2563EB]"
-                      : "bg-white dark:bg-[#111827] border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-[#2563EB]"
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
+            {/* Quick Filter Tabs + Search & Dropdown Filters */}
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center gap-2">
+                {[
+                  { key: "all", label: `Semua (${filterCounts.all})` },
+                  {
+                    key: "expiring",
+                    label: `Akan Habis ≤ 3 Hari (${filterCounts.expiring})`,
+                  },
+                  { key: "expired", label: `Expired (${filterCounts.expired})` },
+                  {
+                    key: "no_menu",
+                    label: `Belum Input Menu (${filterCounts.no_menu})`,
+                  },
+                ].map((tab) => (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    onClick={() =>
+                      setTenantFilter(
+                        tab.key as "all" | "expiring" | "expired" | "no_menu"
+                      )
+                    }
+                    className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+                      tenantFilter === tab.key
+                        ? "bg-[#2563EB] text-white border-[#2563EB]"
+                        : "bg-white dark:bg-[#111827] border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-[#2563EB]"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="bg-white dark:bg-[#111827] rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
+                <div className="sm:col-span-6 relative">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Cari nama toko, slug URL, WA, atau email owner..."
+                    className="w-full pl-9 pr-8 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#F8FAFC] dark:bg-[#090D16] text-xs focus:outline-none focus:border-[#2563EB]"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery("")}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                      aria-label="Hapus pencarian"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+
+                <div className="sm:col-span-3">
+                  <select
+                    value={planFilter}
+                    onChange={(e) =>
+                      setPlanFilter(e.target.value as "all" | PlanTier)
+                    }
+                    aria-label="Filter paket"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#F8FAFC] dark:bg-[#090D16] text-xs font-semibold focus:outline-none focus:border-[#2563EB]"
+                  >
+                    <option value="all">Semua Paket</option>
+                    <option value="starter">Starter</option>
+                    <option value="pro">Pro</option>
+                    <option value="enterprise">Enterprise</option>
+                  </select>
+                </div>
+
+                <div className="sm:col-span-3">
+                  <select
+                    value={statusFilter}
+                    onChange={(e) =>
+                      setStatusFilter(
+                        e.target.value as "all" | SubscriptionStatus
+                      )
+                    }
+                    aria-label="Filter status"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#F8FAFC] dark:bg-[#090D16] text-xs font-semibold focus:outline-none focus:border-[#2563EB]"
+                  >
+                    <option value="all">Semua Status</option>
+                    <option value="active">Active</option>
+                    <option value="trial">Trial</option>
+                    <option value="expired">Expired</option>
+                  </select>
+                </div>
+              </div>
             </div>
 
             {/* Grouped Owner / Store List */}
@@ -700,6 +900,7 @@ export function SuperadminClient({
                   ({
                     groupKey,
                     ownerId,
+                    ownerEmail,
                     primaryStore,
                     stores: groupStores,
                     totalMenus,
@@ -707,6 +908,7 @@ export function SuperadminClient({
                     daysRemaining,
                     isExpired,
                     isExpiringSoon,
+                    isDemoGroup,
                   }) => {
                     const currentMax = primaryStore.max_outlets || 1;
                     const expiredDateStr = new Date(
@@ -762,6 +964,11 @@ export function SuperadminClient({
                               <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-[10px] font-mono font-bold uppercase text-slate-700 dark:text-slate-300">
                                 {(primaryStore.plan_tier || "pro").toUpperCase()}
                               </span>
+                              {isDemoGroup && (
+                                <span className="px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 text-[10px] font-bold uppercase">
+                                  Demo
+                                </span>
+                              )}
                               <span
                                 className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
                                   isExpired
@@ -817,6 +1024,11 @@ export function SuperadminClient({
                                   • WA: {primaryStore.wa_number}
                                 </span>
                               )}
+                              {ownerEmail && (
+                                <span className="ml-2 font-mono text-slate-500 dark:text-slate-400">
+                                  • {ownerEmail}
+                                </span>
+                              )}
                             </p>
                           </div>
 
@@ -831,6 +1043,25 @@ export function SuperadminClient({
                               <MessageCircle className="w-3.5 h-3.5" />
                               <span>Follow Up WA</span>
                             </a>
+
+                            {/* Plan Tier Switcher */}
+                            <select
+                              value={(primaryStore.plan_tier || "pro") as PlanTier}
+                              disabled={busyId === primaryStore.id}
+                              onChange={(e) =>
+                                handleChangePlanGroup(
+                                  primaryStore,
+                                  ownerId,
+                                  e.target.value as PlanTier
+                                )
+                              }
+                              aria-label="Ganti paket tenant"
+                              className="px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#090D16] text-xs font-semibold"
+                            >
+                              <option value="starter">Paket Starter</option>
+                              <option value="pro">Paket Pro</option>
+                              <option value="enterprise">Paket Enterprise</option>
+                            </select>
 
                             {/* Max Outlets Selector */}
                             <select
@@ -857,9 +1088,14 @@ export function SuperadminClient({
                               type="button"
                               disabled={busyId === primaryStore.id}
                               onClick={() =>
-                                handleExtendGroup(groupStores, ownerId, 30)
+                                handleExtendGroup(
+                                  groupStores,
+                                  ownerId,
+                                  30,
+                                  "monthly"
+                                )
                               }
-                              className="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5 transition"
+                              className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5 transition"
                             >
                               <CalendarPlus className="w-3.5 h-3.5" />
                               <span>+30 Hari</span>
@@ -868,9 +1104,30 @@ export function SuperadminClient({
                               type="button"
                               disabled={busyId === primaryStore.id}
                               onClick={() =>
-                                handleExtendGroup(groupStores, ownerId, 365)
+                                handleExtendGroup(
+                                  groupStores,
+                                  ownerId,
+                                  180,
+                                  "semiannual"
+                                )
                               }
-                              className="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5 transition"
+                              className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5 transition"
+                            >
+                              <CalendarPlus className="w-3.5 h-3.5" />
+                              <span>+6 Bulan</span>
+                            </button>
+                            <button
+                              type="button"
+                              disabled={busyId === primaryStore.id}
+                              onClick={() =>
+                                handleExtendGroup(
+                                  groupStores,
+                                  ownerId,
+                                  365,
+                                  "yearly"
+                                )
+                              }
+                              className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5 transition"
                             >
                               <CalendarPlus className="w-3.5 h-3.5" />
                               <span>+1 Tahun</span>

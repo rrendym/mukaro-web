@@ -51,6 +51,10 @@ const DEMO_STORE_SLUGS = new Set([
   "demo-enterprise-3",
 ]);
 
+export function isDemoStoreSlug(slug: string): boolean {
+  return DEMO_STORE_SLUGS.has(slug);
+}
+
 /**
  * Checks whether a store's SaaS subscription is active or expired.
  * Demo stores ('kopi-senja', 'demo-starter', 'demo-enterprise') remain accessible unless explicitly set to 'expired'.

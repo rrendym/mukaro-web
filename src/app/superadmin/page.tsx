@@ -1,6 +1,7 @@
 import React from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
 import {
   AffiliateCommission,
@@ -103,6 +104,23 @@ export default async function SuperadminPage() {
     ? mergeAffiliateSettings(affiliateSettingsRow.value)
     : DEFAULT_AFFILIATE_SETTINGS;
 
+  const ownerEmails: Record<string, string> = {};
+  const adminClient = createAdminClient();
+  if (adminClient) {
+    try {
+      const { data: usersPage } = await adminClient.auth.admin.listUsers({
+        perPage: 1000,
+      });
+      for (const u of usersPage?.users || []) {
+        if (u.id && u.email) {
+          ownerEmails[u.id] = u.email;
+        }
+      }
+    } catch {
+      // Ignore if admin API is unavailable
+    }
+  }
+
   return (
     <SuperadminClient
       initialStores={(storesData as Store[]) || []}
@@ -110,6 +128,7 @@ export default async function SuperadminPage() {
       initialCommissions={(commissionsData as AffiliateCommission[]) || []}
       menuCounts={menuCounts}
       orderCounts={orderCounts}
+      ownerEmails={ownerEmails}
       initialPromoConfig={initialPromoConfig}
       initialAffiliateSettings={initialAffiliateSettings}
       adminEmail={user.email || ""}
