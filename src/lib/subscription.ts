@@ -52,7 +52,35 @@ const DEMO_STORE_SLUGS = new Set([
 ]);
 
 export function isDemoStoreSlug(slug: string): boolean {
-  return DEMO_STORE_SLUGS.has(slug);
+  const normalized = slug.trim().toLowerCase();
+  return (
+    DEMO_STORE_SLUGS.has(normalized) ||
+    normalized.startsWith("demo-") ||
+    normalized.endsWith("-demo") ||
+    normalized.includes("-demo-")
+  );
+}
+
+export function isDemoStoreRecord(
+  store: Pick<Store, "slug" | "name"> & {
+    demo_last_reset_date?: string | null;
+  },
+  ownerEmail?: string | null
+): boolean {
+  if (isDemoStoreSlug(store.slug)) return true;
+  if (store.demo_last_reset_date) return true;
+
+  const lowerName = (store.name || "").toLowerCase();
+  if (lowerName.includes("demo") || lowerName.includes("uji coba")) {
+    return true;
+  }
+
+  const lowerEmail = (ownerEmail || "").trim().toLowerCase();
+  if (lowerEmail === "mafiastore99@gmail.com") {
+    return true;
+  }
+
+  return false;
 }
 
 /**
