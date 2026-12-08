@@ -6,6 +6,8 @@ interface MukaroLogoProps {
   subtitle?: string;
   className?: string;
   iconClassName?: string;
+  textClassName?: string;
+  subtitleClassName?: string;
 }
 
 export function MukaroLogo({
@@ -14,6 +16,8 @@ export function MukaroLogo({
   subtitle,
   className = "",
   iconClassName = "",
+  textClassName = "text-[#0F172A] dark:text-slate-100",
+  subtitleClassName = "text-[#475569] dark:text-slate-400",
 }: MukaroLogoProps) {
   const iconSizes = {
     sm: "w-8 h-8",
@@ -42,12 +46,12 @@ export function MukaroLogo({
       </div>
       <div className="flex flex-col leading-none">
         <span
-          className={`${textSizes[size]} font-extrabold tracking-[-0.03em] text-[#0F172A] dark:text-slate-100`}
+          className={`${textSizes[size]} font-extrabold tracking-[-0.03em] ${textClassName}`}
         >
           Mukaro
         </span>
         {resolvedSubtitle && (
-          <span className="text-[11px] font-medium text-[#475569] dark:text-slate-400 mt-0.5">
+          <span className={`text-[11px] font-medium mt-0.5 ${subtitleClassName}`}>
             {resolvedSubtitle}
           </span>
         )}

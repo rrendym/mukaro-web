@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useSyncExternalStore } from "react";
+import React, { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -12,30 +12,59 @@ import {
   Eye,
   EyeOff,
   Gift,
-  Users,
-  KeyRound,
 } from "lucide-react";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { slugify } from "@/lib/format";
 import { MukaroLogo } from "@/components/MukaroLogo";
-import { ThemeToggle } from "@/components/ThemeToggle";
 import { getStoredReferralCode } from "@/components/ReferralTracker";
 import { TRIAL_DAYS_REFERRAL, TRIAL_DAYS_STANDARD } from "@/lib/subscription";
+
+const REMEMBER_EMAIL_KEY = "mukaro_remember_email";
+
+const HERO_SLIDES = [
+  {
+    headline: "Kelola Meja, Kasir POS, dan Dapur dalam Satu Layar",
+    subline:
+      "Pelanggan scan QR di meja, pesanan langsung masuk ke kasir dan layar dapur secara real-time.",
+  },
+  {
+    headline: "Kontrol Stok Resep & Multi-Cabang Tanpa Ribet",
+    subline:
+      "Pantau HPP, pemotongan bahan baku otomatis, dan rekap penjualan lintas outlet Pro & Enterprise.",
+  },
+  {
+    headline: "0% Potongan Komisi untuk Setiap Transaksi",
+    subline:
+      "Terima QRIS otomatis maupun tunai langsung ke rekening usaha Anda dengan laporan harian rapi.",
+  },
+];
 
 function subscribeNoop() {
   return () => {};
 }
 
+function getInitialRememberedEmail(): string {
+  if (typeof window === "undefined") return "";
+  try {
+    return window.localStorage.getItem(REMEMBER_EMAIL_KEY) || "";
+  } catch {
+    return "";
+  }
+}
+
 export default function LoginPage() {
   const router = useRouter();
   const [mode, setMode] = useState<"login" | "register" | "forgot">("login");
-  const [loginRole, setLoginRole] = useState<"owner" | "staff">("owner");
-  const [email, setEmail] = useState("");
+  const rememberedEmail = useSyncExternalStore(
+    subscribeNoop,
+    getInitialRememberedEmail,
+    () => ""
+  );
+  const [emailInput, setEmailInput] = useState<string | null>(null);
+  const email = emailInput !== null ? emailInput : rememberedEmail;
+  const [rememberMe, setRememberMe] = useState(true);
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [staffSlug, setStaffSlug] = useState("");
-  const [staffName, setStaffName] = useState("");
-  const [staffPin, setStaffPin] = useState("");
   const [storeName, setStoreName] = useState("");
   const [storeSlug, setStoreSlug] = useState("");
   const storedRefCode = useSyncExternalStore(
@@ -46,10 +75,25 @@ export default function LoginPage() {
   const [referralInput, setReferralInput] = useState<string | null>(null);
   const referralCode =
     referralInput !== null ? referralInput : storedRefCode;
+  const [activeSlide, setActiveSlide] = useState(0);
   const [loading, setLoading] = useState(false);
   const [redirecting, setRedirecting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const prefersReduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    if (prefersReduced) return;
+
+    const timer = window.setInterval(() => {
+      setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length);
+    }, 5500);
+
+    return () => window.clearInterval(timer);
+  }, []);
 
   const handleStoreNameChange = (val: string) => {
     setStoreName(val);
@@ -92,29 +136,17 @@ export default function LoginPage() {
         return;
       }
 
-      if (mode === "login" && loginRole === "staff") {
-        const res = await fetch("/api/auth/staff-login", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            slug: staffSlug.trim().toLowerCase(),
-            staffName: staffName.trim(),
-            pin: staffPin.trim(),
-          }),
-        });
-        const data = (await res.json()) as {
-          ok?: boolean;
-          slug?: string;
-          error?: string;
-        };
-        if (!res.ok || !data.ok || !data.slug) {
-          throw new Error(data.error || "Gagal masuk sebagai karyawan.");
-        }
-        navigateToDashboard(`/${data.slug}/admin/orders`);
-        return;
-      }
-
       if (mode === "login") {
+        try {
+          if (rememberMe && email.trim()) {
+            window.localStorage.setItem(REMEMBER_EMAIL_KEY, email.trim());
+          } else {
+            window.localStorage.removeItem(REMEMBER_EMAIL_KEY);
+          }
+        } catch {
+          // Ignore storage errors
+        }
+
         const { data: authData, error: authError } =
           await supabase.auth.signInWithPassword({
             email: email.trim(),
@@ -174,7 +206,7 @@ export default function LoginPage() {
 
         const { data: authData, error: signUpError } =
           await supabase.auth.signUp({
-            email,
+            email: email.trim(),
             password,
           });
 
@@ -268,138 +300,117 @@ export default function LoginPage() {
     }
   };
 
+  const currentSlide = HERO_SLIDES[activeSlide];
+
   return (
-    <div className="min-h-screen bg-[linear-gradient(180deg,#E0F2FE_0%,#F0F9FF_38%,#FFFFFF_100%)] dark:bg-none dark:bg-[#090D16] text-[#0F172A] dark:text-slate-100 flex flex-col justify-center items-center p-4">
-      <div className="w-full max-w-md space-y-5">
-        <div className="flex items-center justify-between">
+    <div className="h-[100dvh] max-h-[100dvh] w-full overflow-hidden bg-[#0B1120] p-2 sm:p-3 lg:p-4 flex flex-col lg:grid lg:grid-cols-12 gap-2.5 sm:gap-3 lg:gap-4 select-none sm:select-auto">
+      {/* Left Hero Panel */}
+      <section className="relative lg:col-span-7 rounded-[20px] overflow-hidden min-h-[124px] sm:min-h-[168px] lg:h-full flex flex-col justify-between p-4 sm:p-6 lg:p-9 shrink-0 lg:shrink bg-[#0F172A] animate-page-enter">
+        {/* Static Cafe / Business Atmosphere Background */}
+        <div
+          className="absolute inset-0 bg-cover bg-center"
+          style={{
+            backgroundImage:
+              "url('https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=1600&q=80')",
+          }}
+          aria-hidden="true"
+        />
+        <div
+          className="absolute inset-0 bg-gradient-to-t from-[#090D16]/95 via-[#090D16]/65 to-[#090D16]/45"
+          aria-hidden="true"
+        />
+
+        {/* Top Bar inside Hero */}
+        <div className="relative z-10 flex items-center justify-between gap-3">
+          <Link href="/" className="inline-flex items-center">
+            <MukaroLogo size="md" textClassName="text-white" />
+          </Link>
+
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#475569] dark:text-slate-400 hover:text-[#0F172A] dark:text-slate-100 transition"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 backdrop-blur-sm text-xs font-semibold text-white transition"
           >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Kembali ke Beranda</span>
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Beranda</span>
           </Link>
-          <div className="flex items-center gap-2.5">
-            <Link
-              href="/kopi-senja"
-              className="text-xs font-semibold text-[#2563EB] hover:text-[#1D4ED8] transition"
-            >
-              Lihat Demo Menu &rarr;
-            </Link>
-            <ThemeToggle />
-          </div>
         </div>
 
-        <div className="bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-slate-800 rounded-2xl shadow-sm p-7 sm:p-8 space-y-6">
-          <div className="space-y-2">
-            <MukaroLogo size="sm" showDomain />
-            <h1 className="text-2xl font-extrabold tracking-[-0.03em] text-[#0F172A] dark:text-slate-100 pt-2">
+        {/* Bottom Pitch & Dot Indicators */}
+        <div className="relative z-10 max-w-xl space-y-2.5 sm:space-y-4">
+          <div key={activeSlide} className="space-y-1.5 sm:space-y-2 animate-page-enter">
+            <h2 className="text-lg sm:text-2xl lg:text-[2rem] font-extrabold tracking-[-0.03em] leading-tight text-white">
+              {currentSlide.headline}
+            </h2>
+            <p className="hidden sm:block text-xs lg:text-sm text-slate-200/90 leading-relaxed max-w-lg">
+              {currentSlide.subline}
+            </p>
+          </div>
+
+          <div
+            className="flex items-center gap-2 pt-0.5"
+            role="tablist"
+            aria-label="Highlight fitur Mukaro"
+          >
+            {HERO_SLIDES.map((slide, idx) => {
+              const isActive = idx === activeSlide;
+              return (
+                <button
+                  key={slide.headline}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  aria-label={`Slide ${idx + 1}`}
+                  onClick={() => setActiveSlide(idx)}
+                  className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
+                    isActive
+                      ? "w-7 bg-[#2563EB]"
+                      : "w-2 bg-white/60 hover:bg-white/90"
+                  }`}
+                />
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Right Login Card */}
+      <main className="lg:col-span-5 flex-1 min-h-0 bg-[#FEFEFE] text-[#0F172A] rounded-[20px] border border-slate-200/80 shadow-2xl px-5 py-4 sm:px-8 sm:py-6 lg:px-10 lg:py-8 flex flex-col justify-center overflow-hidden animate-modal-enter">
+        <div className="w-full max-w-sm mx-auto space-y-3.5 sm:space-y-4">
+          {/* Card Heading */}
+          <div className="space-y-1">
+            <h1 className="text-xl sm:text-2xl font-extrabold tracking-[-0.03em] text-[#161515]">
               {mode === "login"
-                ? loginRole === "staff"
-                  ? "Masuk Karyawan / Kasir"
-                  : "Masuk Dashboard Owner"
+                ? "Selamat Datang Kembali!"
                 : mode === "register"
                   ? "Daftarkan Toko Baru"
                   : "Reset Password"}
             </h1>
-            <p className="text-xs text-[#475569] dark:text-slate-400 leading-relaxed">
+            <p className="text-xs text-[#475569] leading-relaxed">
               {mode === "login"
-                ? loginRole === "staff"
-                  ? "Masuk menggunakan Slug Outlet dan PIN Karyawan untuk mengelola pesanan masuk & kasir."
-                  : "Kelola menu, kasir POS, stok bahan baku, dan QR outlet Anda."
+                ? "Masuk sebagai Owner atau Karyawan (akun Pro & Enterprise) melalui satu form terpadu."
                 : mode === "register"
                   ? "Buat akun owner dan mulai gunakan menu digital Mukaro gratis 14 hari."
                   : "Masukkan email akun Anda untuk menerima tautan pemulihan password."}
             </p>
           </div>
 
-          {mode !== "forgot" && (
-            <div className="space-y-2.5">
-              <div className="grid grid-cols-2 gap-1.5 p-1 bg-[#F8FAFC] dark:bg-[#090D16] border border-[#E2E8F0] dark:border-slate-800 rounded-xl">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMode("login");
-                    setError(null);
-                    setInfo(null);
-                  }}
-                  className={`py-2 rounded-lg text-xs font-bold transition ${
-                    mode === "login"
-                      ? "bg-white dark:bg-[#111827] text-[#0F172A] dark:text-slate-100 shadow-xs border border-[#E2E8F0] dark:border-slate-800"
-                      : "text-[#475569] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-slate-100"
-                  }`}
-                >
-                  Masuk
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMode("register");
-                    setError(null);
-                    setInfo(null);
-                  }}
-                  className={`py-2 rounded-lg text-xs font-bold transition ${
-                    mode === "register"
-                      ? "bg-white dark:bg-[#111827] text-[#0F172A] dark:text-slate-100 shadow-xs border border-[#E2E8F0] dark:border-slate-800"
-                      : "text-[#475569] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-slate-100"
-                  }`}
-                >
-                  Daftar Toko
-                </button>
-              </div>
-
-              {mode === "login" && (
-                <div className="grid grid-cols-2 gap-1.5 p-1 bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/70 dark:border-blue-900/60 rounded-xl">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setLoginRole("owner");
-                      setError(null);
-                    }}
-                    className={`py-1.5 rounded-lg text-[11px] font-bold transition ${
-                      loginRole === "owner"
-                        ? "bg-[#2563EB] text-white shadow-xs"
-                        : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
-                    }`}
-                  >
-                    Owner Outlet
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setLoginRole("staff");
-                      setError(null);
-                    }}
-                    className={`py-1.5 rounded-lg text-[11px] font-bold transition ${
-                      loginRole === "staff"
-                        ? "bg-[#2563EB] text-white shadow-xs"
-                        : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
-                    }`}
-                  >
-                    Karyawan / Kasir
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
-
           {error && (
-            <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 text-xs text-rose-700 font-medium">
+            <div className="px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-[11px] sm:text-xs text-rose-700 font-medium leading-snug">
               {error}
             </div>
           )}
 
           {info && (
-            <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 text-xs text-emerald-700 font-medium">
+            <div className="px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] sm:text-xs text-emerald-700 font-medium leading-snug">
               {info}
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-2.5 sm:space-y-3.5">
             {mode === "register" && (
               <>
                 <div>
-                  <label className="block text-xs font-semibold text-[#0F172A] dark:text-slate-100 mb-1.5">
+                  <label className="block text-[11px] font-semibold text-[#161515] mb-1">
                     Nama Kafe / Resto
                   </label>
                   <div className="relative">
@@ -410,193 +421,148 @@ export default function LoginPage() {
                       value={storeName}
                       onChange={(e) => handleStoreNameChange(e.target.value)}
                       placeholder="Contoh: Kopi Senja"
-                      className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E2E8F0] dark:border-slate-800 text-sm focus:outline-none focus:border-[#2563EB] transition"
+                      className="w-full pl-10 pr-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm text-[#0F172A] focus:outline-none focus:border-[#161515] transition"
                     />
                   </div>
                 </div>
 
-                <div>
-                  <label className="block text-xs font-semibold text-[#0F172A] dark:text-slate-100 mb-1.5">
-                    Slug URL Toko
-                  </label>
-                  <div className="flex items-center rounded-xl border border-[#E2E8F0] dark:border-slate-800 overflow-hidden focus-within:border-[#2563EB] transition">
-                    <span className="px-3 py-2.5 bg-[#F8FAFC] dark:bg-[#090D16] text-xs font-mono font-medium text-[#475569] dark:text-slate-400 border-r border-[#E2E8F0] dark:border-slate-800">
-                      mukaro.id/
-                    </span>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label className="block text-[11px] font-semibold text-[#161515] mb-1">
+                      Slug URL Toko
+                    </label>
                     <input
                       type="text"
                       required
                       value={storeSlug}
                       onChange={(e) => setStoreSlug(slugify(e.target.value))}
                       placeholder="kopi-senja"
-                      className="flex-1 px-3 py-2.5 text-sm font-mono focus:outline-none bg-transparent"
+                      className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-mono text-[#0F172A] focus:outline-none focus:border-[#161515] transition"
                     />
                   </div>
-                </div>
 
-                <div>
-                  <label className="block text-xs font-semibold text-[#0F172A] dark:text-slate-100 mb-1.5">
-                    Kode Referral Partner (Opsional • Total 28 Hari Trial)
-                  </label>
-                  <div className="relative">
-                    <Gift className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="text"
-                      value={referralCode}
-                      onChange={(e) =>
-                        setReferralInput(e.target.value.toUpperCase())
-                      }
-                      placeholder="Contoh: MKR88A"
-                      className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E2E8F0] dark:border-slate-800 bg-transparent text-sm font-mono uppercase focus:outline-none focus:border-[#2563EB] transition"
-                    />
+                  <div>
+                    <label className="block text-[11px] font-semibold text-[#161515] mb-1">
+                      Kode Referral (Opsional)
+                    </label>
+                    <div className="relative">
+                      <Gift className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="text"
+                        value={referralCode}
+                        onChange={(e) =>
+                          setReferralInput(e.target.value.toUpperCase())
+                        }
+                        placeholder="MKR88A"
+                        className="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-mono uppercase text-[#0F172A] focus:outline-none focus:border-[#161515] transition"
+                      />
+                    </div>
                   </div>
                 </div>
               </>
             )}
 
-            {mode === "login" && loginRole === "staff" ? (
-              <>
-                <div>
-                  <label className="block text-xs font-semibold text-[#0F172A] dark:text-slate-100 mb-1.5">
-                    Slug Outlet *
-                  </label>
-                  <div className="flex items-center rounded-xl border border-[#E2E8F0] dark:border-slate-800 overflow-hidden focus-within:border-[#2563EB] transition">
-                    <span className="px-3 py-2.5 bg-[#F8FAFC] dark:bg-[#090D16] text-xs font-mono font-medium text-[#475569] dark:text-slate-400 border-r border-[#E2E8F0] dark:border-slate-800">
-                      mukaro.id/
-                    </span>
-                    <input
-                      type="text"
-                      required
-                      value={staffSlug}
-                      onChange={(e) => setStaffSlug(slugify(e.target.value))}
-                      placeholder="kopi-senja"
-                      className="flex-1 px-3 py-2.5 text-sm font-mono focus:outline-none bg-transparent"
-                    />
-                  </div>
-                </div>
+            <div>
+              <label className="block text-xs font-semibold text-[#161515] mb-1">
+                Email
+              </label>
+              <div className="relative">
+                <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="email"
+                  required
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmailInput(e.target.value)}
+                  placeholder="nama@outletanda.id"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#161515] transition"
+                />
+              </div>
+            </div>
 
-                <div>
-                  <label className="block text-xs font-semibold text-[#0F172A] dark:text-slate-100 mb-1.5">
-                    Nama Karyawan / Kasir (Opsional)
-                  </label>
-                  <div className="relative">
-                    <Users className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="text"
-                      value={staffName}
-                      onChange={(e) => setStaffName(e.target.value)}
-                      placeholder="Kosongkan untuk deteksi otomatis dari PIN"
-                      className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E2E8F0] dark:border-slate-800 bg-transparent text-sm focus:outline-none focus:border-[#2563EB] transition"
-                    />
-                  </div>
+            {mode !== "forgot" && (
+              <div>
+                <label className="block text-xs font-semibold text-[#161515] mb-1">
+                  Password
+                </label>
+                <div className="relative">
+                  <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    required
+                    minLength={6}
+                    autoComplete={
+                      mode === "login" ? "current-password" : "new-password"
+                    }
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Minimal 6 karakter"
+                    className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#161515] transition"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#161515] transition cursor-pointer"
+                    aria-label="Toggle password"
+                  >
+                    {showPassword ? (
+                      <EyeOff className="w-4 h-4" />
+                    ) : (
+                      <Eye className="w-4 h-4" />
+                    )}
+                  </button>
                 </div>
+              </div>
+            )}
 
-                <div>
-                  <label className="block text-xs font-semibold text-[#0F172A] dark:text-slate-100 mb-1.5">
-                    PIN Karyawan *
-                  </label>
-                  <div className="relative">
-                    <KeyRound className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="password"
-                      required
-                      inputMode="numeric"
-                      value={staffPin}
-                      onChange={(e) => setStaffPin(e.target.value)}
-                      placeholder="Masukkan PIN dari Owner"
-                      className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E2E8F0] dark:border-slate-800 bg-transparent text-sm font-mono focus:outline-none focus:border-[#2563EB] transition"
-                    />
-                  </div>
-                </div>
-              </>
-            ) : (
-              <>
-                <div>
-                  <label className="block text-xs font-semibold text-[#0F172A] dark:text-slate-100 mb-1.5">
-                    Email
-                  </label>
-                  <div className="relative">
-                    <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="email"
-                      required
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="owner@kopisenja.id"
-                      className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E2E8F0] dark:border-slate-800 text-sm focus:outline-none focus:border-[#2563EB] transition"
-                    />
-                  </div>
-                </div>
+            {mode === "login" && (
+              <div className="flex items-center justify-between gap-2 pt-0.5">
+                <label className="inline-flex items-center gap-2 text-xs text-[#475569] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={rememberMe}
+                    onChange={(e) => setRememberMe(e.target.checked)}
+                    className="w-3.5 h-3.5 rounded border-slate-300 accent-[#161515] cursor-pointer"
+                  />
+                  <span>Ingat saya</span>
+                </label>
 
-                {mode !== "forgot" && (
-                  <div>
-                    <div className="flex items-center justify-between mb-1.5">
-                      <label className="block text-xs font-semibold text-[#0F172A] dark:text-slate-100">
-                        Password
-                      </label>
-                      {mode === "login" && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setMode("forgot");
-                            setError(null);
-                            setInfo(null);
-                          }}
-                          className="text-xs font-semibold text-[#2563EB] hover:text-[#1D4ED8]"
-                        >
-                          Lupa password?
-                        </button>
-                      )}
-                    </div>
-                    <div className="relative">
-                      <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                      <input
-                        type={showPassword ? "text" : "password"}
-                        required
-                        minLength={6}
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        placeholder="Minimal 6 karakter"
-                        className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-[#E2E8F0] dark:border-slate-800 text-sm focus:outline-none focus:border-[#2563EB] transition"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#0F172A] dark:text-slate-100"
-                        aria-label="Toggle password"
-                      >
-                        {showPassword ? (
-                          <EyeOff className="w-4 h-4" />
-                        ) : (
-                          <Eye className="w-4 h-4" />
-                        )}
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode("forgot");
+                    setError(null);
+                    setInfo(null);
+                  }}
+                  className="text-xs font-semibold text-[#2563EB] hover:text-[#1D4ED8] transition cursor-pointer"
+                >
+                  Lupa password?
+                </button>
+              </div>
             )}
 
             <button
               type="submit"
               disabled={loading || redirecting}
-              className="w-full py-3 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-semibold text-sm transition flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
+              className="w-full py-2.5 sm:py-3 rounded-xl bg-[#161515] hover:bg-[#272626] active:scale-[0.99] text-white font-semibold text-sm transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer shadow-sm"
             >
-              {(loading || redirecting) && <Loader2 className="w-4 h-4 animate-spin" />}
+              {(loading || redirecting) && (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              )}
               <span>
                 {redirecting
                   ? "Membuka Dashboard..."
                   : loading
                     ? "Memverifikasi..."
                     : mode === "login"
-                      ? "Masuk Dashboard"
+                      ? "Masuk"
                       : mode === "register"
                         ? "Buat Toko Sekarang"
                         : "Kirim Tautan Reset Password"}
               </span>
             </button>
 
-            {mode === "forgot" && (
+            {mode === "forgot" ? (
               <button
                 type="button"
                 onClick={() => {
@@ -604,14 +570,44 @@ export default function LoginPage() {
                   setError(null);
                   setInfo(null);
                 }}
-                className="w-full py-2 text-xs font-semibold text-[#475569] dark:text-slate-400 hover:text-[#0F172A] dark:text-slate-100 transition"
+                className="w-full py-1.5 text-xs font-semibold text-[#475569] hover:text-[#161515] transition cursor-pointer"
               >
                 &larr; Kembali ke halaman Masuk
               </button>
+            ) : mode === "login" ? (
+              <p className="text-center text-xs text-[#475569] pt-1">
+                Belum punya outlet Mukaro?{" "}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode("register");
+                    setError(null);
+                    setInfo(null);
+                  }}
+                  className="font-bold text-[#2563EB] hover:text-[#1D4ED8] transition cursor-pointer"
+                >
+                  Daftar Toko
+                </button>
+              </p>
+            ) : (
+              <p className="text-center text-xs text-[#475569] pt-1">
+                Sudah memiliki akun?{" "}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode("login");
+                    setError(null);
+                    setInfo(null);
+                  }}
+                  className="font-bold text-[#2563EB] hover:text-[#1D4ED8] transition cursor-pointer"
+                >
+                  Masuk sekarang
+                </button>
+              </p>
             )}
           </form>
         </div>
-      </div>
+      </main>
     </div>
   );
 }
