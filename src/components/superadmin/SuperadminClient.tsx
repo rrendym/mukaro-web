@@ -4,7 +4,6 @@ import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ShieldCheck,
-  Plus,
   ExternalLink,
   Lock,
   Unlock,
@@ -35,7 +34,7 @@ import { MukaroLogo } from "@/components/MukaroLogo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ScrollToTopButton } from "@/components/ScrollToTopButton";
 import { createClient } from "@/lib/supabase/client";
-import { formatRupiah, slugify } from "@/lib/format";
+import { formatRupiah } from "@/lib/format";
 import {
   DEFAULT_LANDING_PROMO,
   LANDING_PROMO_KEY,
@@ -138,10 +137,6 @@ export function SuperadminClient({
   const [savingPromo, setSavingPromo] = useState(false);
   const [promoSavedMsg, setPromoSavedMsg] = useState<string | null>(null);
 
-  const [name, setName] = useState("");
-  const [slug, setSlug] = useState("");
-  const [status, setStatus] = useState<SubscriptionStatus>("active");
-  const [creating, setCreating] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
@@ -533,39 +528,6 @@ export function SuperadminClient({
     setBusyId(null);
   };
 
-  const handleCreateStore = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const cleanSlug = slugify(slug);
-    if (!name.trim() || !cleanSlug) return;
-
-    setCreating(true);
-    setError(null);
-    const supabase = createClient();
-
-    const { data, error: err } = await supabase
-      .from("stores")
-      .insert({
-        name: name.trim(),
-        slug: cleanSlug,
-        tagline: "Outlet Mukaro",
-        subscription_status: status,
-        expired_at: new Date(
-          Date.now() + 30 * 24 * 60 * 60 * 1000
-        ).toISOString(),
-      })
-      .select("*")
-      .single();
-
-    if (err) {
-      setError(err.message);
-    } else if (data) {
-      setStores((prev) => [data as Store, ...prev]);
-      setName("");
-      setSlug("");
-    }
-    setCreating(false);
-  };
-
   const handleSavePromo = async (e: React.FormEvent) => {
     e.preventDefault();
     setSavingPromo(true);
@@ -747,71 +709,7 @@ export function SuperadminClient({
         )}
 
         {activeTab === "tenants" && (
-          <div className="space-y-6">
-            {/* Create Store Form */}
-            <form
-              onSubmit={handleCreateStore}
-              className="bg-white dark:bg-[#111827] rounded-2xl p-5 border border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end"
-            >
-              <div>
-                <label className="block text-xs font-semibold text-slate-900 dark:text-slate-100 mb-1">
-                  Nama Toko *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={name}
-                  onChange={(e) => {
-                    setName(e.target.value);
-                    setSlug(slugify(e.target.value));
-                  }}
-                  placeholder="Contoh: Kopi Nusantara"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs focus:outline-none focus:border-[#2563EB]"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-900 dark:text-slate-100 mb-1">
-                  Slug URL *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={slug}
-                  onChange={(e) => setSlug(slugify(e.target.value))}
-                  placeholder="kopi-nusantara"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs font-mono focus:outline-none focus:border-[#2563EB]"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-900 dark:text-slate-100 mb-1">
-                  Status Awal
-                </label>
-                <select
-                  value={status}
-                  onChange={(e) =>
-                    setStatus(e.target.value as SubscriptionStatus)
-                  }
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold bg-white dark:bg-[#111827] focus:outline-none focus:border-[#2563EB]"
-                >
-                  <option value="active">Active (30 Hari)</option>
-                  <option value="trial">Trial</option>
-                  <option value="expired">Expired</option>
-                </select>
-              </div>
-              <button
-                type="submit"
-                disabled={creating}
-                className="py-2.5 px-5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition"
-              >
-                {creating ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                ) : (
-                  <Plus className="w-3.5 h-3.5" />
-                )}
-                <span>Buat Toko Klien</span>
-              </button>
-            </form>
-
+          <div className="space-y-4">
             {/* Quick Filter Tabs + Search & Dropdown Filters */}
             <div className="space-y-3">
               <div className="flex flex-wrap items-center gap-2">
