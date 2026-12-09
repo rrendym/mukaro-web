@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { ReferralTracker } from "@/components/ReferralTracker";
+import { PwaRegister } from "@/components/PwaRegister";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   variable: "--font-plus-jakarta",
@@ -40,10 +41,18 @@ export const metadata: Metadata = {
     locale: "id_ID",
     type: "website",
   },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "Mukaro",
+  },
   icons: {
-    icon: "/mukaro-logo.jpg",
-    shortcut: "/mukaro-logo.jpg",
-    apple: "/mukaro-logo.jpg",
+    icon: [
+      { url: "/icons/icon-192x192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512x512.png", sizes: "512x512", type: "image/png" },
+    ],
+    shortcut: "/icons/icon-192x192.png",
+    apple: "/icons/apple-touch-icon.png",
   },
 };
 
@@ -59,6 +68,7 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col font-sans bg-[#FFFFFF] dark:bg-[#090D16] text-[#0F172A] dark:text-slate-100">
         <ThemeProvider>
+          <PwaRegister />
           <ReferralTracker />
           {children}
         </ThemeProvider>
