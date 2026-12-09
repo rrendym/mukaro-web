@@ -22,6 +22,8 @@ import {
   AlertTriangle,
   Search,
   X,
+  Archive,
+  ArchiveRestore,
 } from "lucide-react";
 import {
   AffiliateCommission,
@@ -58,6 +60,7 @@ import {
 } from "@/lib/subscription";
 
 const TENANT_OVERRIDES_KEY = "superadmin_tenant_classifications";
+const ARCHIVED_TENANTS_KEY = "superadmin_archived_tenants";
 
 const PLAN_MRR_BY_CYCLE: Record<
   PlanTier,
@@ -103,6 +106,7 @@ export function SuperadminClient({
   orderCounts = {},
   ownerEmails = {},
   initialTenantOverrides = {},
+  initialArchivedTenants = {},
   initialPromoConfig = DEFAULT_LANDING_PROMO,
   initialAffiliateSettings = DEFAULT_AFFILIATE_SETTINGS,
   adminEmail,
@@ -114,6 +118,7 @@ export function SuperadminClient({
   orderCounts?: Record<string, number>;
   ownerEmails?: Record<string, string>;
   initialTenantOverrides?: Record<string, TenantClassificationOverride>;
+  initialArchivedTenants?: Record<string, string>;
   initialPromoConfig?: LandingPromoConfig;
   initialAffiliateSettings?: AffiliateSettingsConfig;
   adminEmail: string;
@@ -121,6 +126,13 @@ export function SuperadminClient({
   const [tenantOverrides, setTenantOverrides] = useState<
     Record<string, TenantClassificationOverride>
   >(initialTenantOverrides);
+  const [archivedTenants, setArchivedTenants] = useState<
+    Record<string, string>
+  >(initialArchivedTenants);
+  const [archiveConfirmTarget, setArchiveConfirmTarget] = useState<{
+    lead: Store;
+    groupStores: Store[];
+  } | null>(null);
   const [activeTab, setActiveTab] = useState<"tenants" | "affiliate" | "promo">(
     "tenants"
   );
@@ -129,9 +141,9 @@ export function SuperadminClient({
   >("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [planFilter, setPlanFilter] = useState<"all" | PlanTier>("all");
-  const [statusFilter, setStatusFilter] = useState<"all" | SubscriptionStatus>(
-    "all"
-  );
+  const [statusFilter, setStatusFilter] = useState<
+    "all" | SubscriptionStatus | "archived"
+  >("all");
   const [demoFilter, setDemoFilter] = useState<"all" | "real_only" | "demo_only">(
     "all"
   );
@@ -246,6 +258,9 @@ export function SuperadminClient({
       );
       const isInternalAccount = classifications.some((c) => c.isInternal);
       const isDemoTenant = classifications.some((c) => c.isDemo);
+      const isArchived = groupStores.every((st) =>
+        Boolean(archivedTenants[st.id])
+      );
 
       return {
         groupKey,
@@ -260,6 +275,7 @@ export function SuperadminClient({
         isExpiringSoon,
         isDemoTenant,
         isInternalAccount,
+        isArchived,
       };
     });
   }, [
@@ -268,6 +284,7 @@ export function SuperadminClient({
     orderCounts,
     ownerEmails,
     tenantOverrides,
+    archivedTenants,
     adminEmail,
     nowMs,
   ]);
@@ -287,7 +304,7 @@ export function SuperadminClient({
     let trialCount = 0;
 
     for (const g of ownerGroups) {
-      if (g.isDemoTenant || g.isInternalAccount || g.isExpired) continue;
+      if (g.isArchived || g.isDemoTenant || g.isInternalAccount || g.isExpired) continue;
       if (g.primaryStore.subscription_status === "active") {
         activePaidCount += 1;
         const plan = (g.primaryStore.plan_tier || "pro") as PlanTier;
@@ -324,11 +341,13 @@ export function SuperadminClient({
   }, [ownerGroups, commissions, profileMap]);
 
   const filterCounts = useMemo(() => {
+    const activeList = ownerGroups.filter((g) => !g.isArchived);
     return {
-      all: ownerGroups.length,
-      expiring: ownerGroups.filter((g) => g.isExpiringSoon).length,
-      expired: ownerGroups.filter((g) => g.isExpired).length,
-      no_menu: ownerGroups.filter((g) => g.totalMenus === 0).length,
+      all: activeList.length,
+      expiring: activeList.filter((g) => g.isExpiringSoon).length,
+      expired: activeList.filter((g) => g.isExpired).length,
+      no_menu: activeList.filter((g) => g.totalMenus === 0).length,
+      archived: ownerGroups.filter((g) => g.isArchived).length,
     };
   }, [ownerGroups]);
 
@@ -336,6 +355,12 @@ export function SuperadminClient({
     const q = searchQuery.trim().toLowerCase();
 
     return ownerGroups.filter((g) => {
+      if (statusFilter === "archived") {
+        if (!g.isArchived) return false;
+      } else {
+        if (g.isArchived) return false;
+      }
+
       if (tenantFilter === "expiring" && !g.isExpiringSoon) return false;
       if (tenantFilter === "expired" && !g.isExpired) return false;
       if (tenantFilter === "no_menu" && g.totalMenus !== 0) return false;
@@ -345,7 +370,7 @@ export function SuperadminClient({
         if (tier !== planFilter) return false;
       }
 
-      if (statusFilter !== "all") {
+      if (statusFilter !== "all" && statusFilter !== "archived") {
         if (statusFilter === "expired") {
           if (!g.isExpired) return false;
         } else {
@@ -653,6 +678,51 @@ export function SuperadminClient({
     setBusyId(null);
   };
 
+  const handleArchiveOrRestoreGroup = async (
+    groupStores: Store[],
+    shouldArchive: boolean
+  ) => {
+    const lead = groupStores[0];
+    const nextArchived: Record<string, string> = { ...archivedTenants };
+    const nowIso = new Date().toISOString();
+
+    for (const st of groupStores) {
+      if (shouldArchive) {
+        nextArchived[st.id] = nowIso;
+      } else {
+        delete nextArchived[st.id];
+      }
+    }
+
+    setBusyId(lead.id);
+    setError(null);
+    setSuccessMsg(null);
+    setArchivedTenants(nextArchived);
+
+    const supabase = createClient();
+    const { error: upsertErr } = await supabase.from("app_settings").upsert(
+      {
+        key: ARCHIVED_TENANTS_KEY,
+        value: nextArchived,
+        updated_at: nowIso,
+      },
+      { onConflict: "key" }
+    );
+
+    if (upsertErr) {
+      setArchivedTenants(archivedTenants);
+      setError(upsertErr.message);
+    } else {
+      setSuccessMsg(
+        shouldArchive
+          ? `${lead.name} berhasil diarsipkan dan disembunyikan dari daftar aktif.`
+          : `${lead.name} berhasil dipulihkan ke daftar aktif.`
+      );
+    }
+    setArchiveConfirmTarget(null);
+    setBusyId(null);
+  };
+
   const handleSavePromo = async (e: React.FormEvent) => {
     e.preventDefault();
     setSavingPromo(true);
@@ -841,6 +911,7 @@ export function SuperadminClient({
               ownerGroups={ownerGroups}
               ownerEmails={ownerEmails}
               tenantOverrides={tenantOverrides}
+              archivedTenants={archivedTenants}
               adminEmail={adminEmail}
               nowMs={nowMs}
               refreshing={refreshingStores}
@@ -925,7 +996,10 @@ export function SuperadminClient({
                     value={statusFilter}
                     onChange={(e) =>
                       setStatusFilter(
-                        e.target.value as "all" | SubscriptionStatus
+                        e.target.value as
+                          | "all"
+                          | SubscriptionStatus
+                          | "archived"
                       )
                     }
                     aria-label="Filter status"
@@ -935,6 +1009,9 @@ export function SuperadminClient({
                     <option value="active">Active</option>
                     <option value="trial">Trial</option>
                     <option value="expired">Expired</option>
+                    <option value="archived">
+                      Arsip ({filterCounts.archived})
+                    </option>
                   </select>
                 </div>
 
@@ -978,6 +1055,7 @@ export function SuperadminClient({
                     isExpiringSoon,
                     isDemoTenant,
                     isInternalAccount,
+                    isArchived,
                   }) => {
                     const currentMax = primaryStore.max_outlets || 1;
                     const expiredDateStr = new Date(
@@ -1036,6 +1114,11 @@ export function SuperadminClient({
                               {isDemoTenant && (
                                 <span className="px-2 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950/70 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold uppercase">
                                   DEMO
+                                </span>
+                              )}
+                              {isArchived && (
+                                <span className="px-2 py-0.5 rounded-md bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-[10px] font-extrabold uppercase">
+                                  ARSIP
                                 </span>
                               )}
                               <span
@@ -1247,6 +1330,36 @@ export function SuperadminClient({
                                 </>
                               )}
                             </button>
+
+                            {isArchived ? (
+                              <button
+                                type="button"
+                                disabled={busyId === primaryStore.id}
+                                onClick={() =>
+                                  handleArchiveOrRestoreGroup(groupStores, false)
+                                }
+                                className="px-3.5 py-2 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-[#2563EB] border border-blue-200 dark:border-blue-800 hover:bg-blue-100 text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer"
+                              >
+                                <ArchiveRestore className="w-3.5 h-3.5" />
+                                <span>Pulihkan</span>
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                disabled={busyId === primaryStore.id}
+                                onClick={() =>
+                                  setArchiveConfirmTarget({
+                                    lead: primaryStore,
+                                    groupStores,
+                                  })
+                                }
+                                className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 inline-flex items-center gap-1.5 transition cursor-pointer"
+                                title="Arsipkan tenant dari daftar aktif"
+                              >
+                                <Archive className="w-3.5 h-3.5" />
+                                <span>Arsipkan</span>
+                              </button>
+                            )}
                           </div>
                         </div>
 
@@ -1460,6 +1573,66 @@ export function SuperadminClient({
           </form>
         )}
       </main>
+
+      {/* Archive Confirmation Modal */}
+      {archiveConfirmTarget && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-[2px] p-4"
+          onClick={() => setArchiveConfirmTarget(null)}
+        >
+          <div
+            className="w-full max-w-md rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4 animate-modal-enter"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start gap-3">
+              <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                <Archive className="w-5 h-5" />
+              </div>
+              <div className="space-y-1">
+                <h3 className="text-base font-extrabold text-slate-900 dark:text-slate-100">
+                  Arsipkan Tenant?
+                </h3>
+                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                  Tenant{" "}
+                  <strong className="text-slate-900 dark:text-slate-100">
+                    {archiveConfirmTarget.lead.name}
+                  </strong>{" "}
+                  akan disembunyikan dari daftar aktif, log pendaftaran aktif, dan
+                  metrik MRR. Data tetap aman dan bisa dipulihkan kapan saja
+                  melalui filter status <strong>Arsip</strong>.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setArchiveConfirmTarget(null)}
+                className="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                disabled={busyId === archiveConfirmTarget.lead.id}
+                onClick={() =>
+                  handleArchiveOrRestoreGroup(
+                    archiveConfirmTarget.groupStores,
+                    true
+                  )
+                }
+                className="px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
+              >
+                {busyId === archiveConfirmTarget.lead.id && (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                )}
+                <span>Ya, Arsipkan</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <ScrollToTopButton />
     </div>
   );

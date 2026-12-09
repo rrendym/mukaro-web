@@ -27,6 +27,7 @@ export interface SuperadminGroupSummary {
   isExpired: boolean;
   isDemoTenant: boolean;
   isInternalAccount: boolean;
+  isArchived?: boolean;
 }
 
 interface SuperadminAnalyticsPanelProps {
@@ -34,6 +35,7 @@ interface SuperadminAnalyticsPanelProps {
   ownerGroups: SuperadminGroupSummary[];
   ownerEmails: Record<string, string>;
   tenantOverrides: Record<string, TenantClassificationOverride>;
+  archivedTenants: Record<string, string>;
   adminEmail: string;
   nowMs: number;
   refreshing: boolean;
@@ -86,6 +88,7 @@ export function SuperadminAnalyticsPanel({
   ownerGroups,
   ownerEmails,
   tenantOverrides,
+  archivedTenants,
   adminEmail,
   nowMs,
   refreshing,
@@ -127,7 +130,7 @@ export function SuperadminAnalyticsPanel({
     }
 
     for (const st of stores) {
-      if (!st.created_at) continue;
+      if (!st.created_at || archivedTenants[st.id]) continue;
       const key = getJakartaDateKey(new Date(st.created_at));
       const bucket = byKey.get(key);
       if (!bucket) continue;
@@ -147,7 +150,7 @@ export function SuperadminAnalyticsPanel({
     }
 
     for (const g of ownerGroups) {
-      if (g.isDemoTenant || g.isInternalAccount || g.isExpired) continue;
+      if (g.isArchived || g.isDemoTenant || g.isInternalAccount || g.isExpired) continue;
       if (g.primaryStore.subscription_status !== "active") continue;
       const createdKey = getJakartaDateKey(
         new Date(g.primaryStore.created_at)
@@ -169,7 +172,7 @@ export function SuperadminAnalyticsPanel({
         realRevenue: val.realRevenue,
       };
     });
-  }, [stores, ownerGroups, ownerEmails, tenantOverrides, normalizedAdminEmail, nowMs]);
+  }, [stores, ownerGroups, ownerEmails, tenantOverrides, archivedTenants, normalizedAdminEmail, nowMs]);
 
   const trendSummary = useMemo(() => {
     let realReg14 = 0;
@@ -195,6 +198,7 @@ export function SuperadminAnalyticsPanel({
     };
 
     for (const g of ownerGroups) {
+      if (g.isArchived) continue;
       if (g.isDemoTenant || g.isInternalAccount) {
         statusCounts.demoOrInternal += 1;
         continue;
@@ -236,10 +240,12 @@ export function SuperadminAnalyticsPanel({
   }, [dailySeries, chartMode]);
 
   const registrationLogs = useMemo(() => {
-    const sorted = [...stores].sort(
-      (a, b) =>
-        new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-    );
+    const sorted = [...stores]
+      .filter((st) => !archivedTenants[st.id])
+      .sort(
+        (a, b) =>
+          new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+      );
 
     return sorted
       .map((st) => {
@@ -264,7 +270,7 @@ export function SuperadminAnalyticsPanel({
         logFilter === "real_only" ? !item.isDemo && !item.isInternal : true
       )
       .slice(0, 20);
-  }, [stores, ownerEmails, tenantOverrides, normalizedAdminEmail, nowMs, logFilter]);
+  }, [stores, ownerEmails, tenantOverrides, archivedTenants, normalizedAdminEmail, nowMs, logFilter]);
 
   const svgWidth = 560;
   const svgHeight = 164;
