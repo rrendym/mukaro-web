@@ -349,78 +349,84 @@ export default function LandingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[linear-gradient(180deg,#E0F2FE_0%,#F0F9FF_38%,#FFFFFF_100%)] dark:bg-none dark:bg-[#090D16] text-slate-900 dark:text-slate-100 flex flex-col">
+    <div className="min-h-screen overflow-x-hidden bg-[linear-gradient(180deg,#cfeae0_0%,#edf7f3_28%,#ffffff_62%,#ffffff_100%)] dark:bg-none dark:bg-[#131b2b] text-[#131b2b] dark:text-slate-100 flex flex-col">
       {/* 1. Minimalist Sticky Navbar */}
       <header
         ref={headerRef}
-        className="animate-nav-enter sticky top-0 z-40 bg-white/85 dark:bg-[#090D16]/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800"
+        className="animate-nav-enter sticky top-0 z-40 bg-white/90 dark:bg-[#131b2b]/90 backdrop-blur-md border-b border-[#2f4a63]/15 dark:border-[#2f4a63]/60"
       >
-        {/* Desktop: 3-column grid for perfect center alignment */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 hidden md:grid md:grid-cols-[1fr_auto_1fr] items-center gap-4">
-          {/* Left: Logo */}
+        {/* Desktop (lg+): 3-column grid for balanced alignment */}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 hidden lg:grid lg:grid-cols-[1fr_auto_1fr] items-center gap-4">
+          {/* Left: Official Mukaro Logo */}
           <Link href="/" className="justify-self-start shrink-0">
             <MukaroLogo size="sm" />
           </Link>
 
-          {/* Center: Nav links — perfectly centered */}
-          <nav className="justify-self-center flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-400">
+          {/* Center: Nav links */}
+          <nav className="justify-self-center flex items-center gap-6 text-sm font-medium text-[#2f4a63] dark:text-slate-300 whitespace-nowrap">
             {[
               { href: "#fitur", label: "Fitur" },
               { href: "#ekosistem", label: "Ekosistem" },
               { href: "#cara-kerja", label: "Cara Kerja" },
               { href: "#harga", label: "Harga" },
+              { href: "#affiliate-info", label: "Affiliate" },
               { href: "#faq", label: "FAQ" },
             ].map((item) => (
               <a
                 key={item.href}
                 href={item.href}
                 onClick={(e) => handleNavScroll(e, item.href)}
-                className={`transition active:scale-95 ${
+                className={`transition active:scale-95 whitespace-nowrap ${
                   activeSection === item.href
-                    ? "text-[#2563EB] font-semibold"
-                    : "hover:text-slate-900 dark:hover:text-white"
+                    ? "text-[#131b2b] dark:text-[#cfeae0] font-bold"
+                    : "hover:text-[#131b2b] dark:hover:text-white"
                 }`}
               >
                 {item.label}
               </a>
             ))}
-            <Link
-              href="/affiliate"
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-400 text-xs font-bold hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition"
-            >
-              Affiliate 30%
-            </Link>
           </nav>
 
           {/* Right: CTA buttons */}
-          <div className="justify-self-end flex items-center gap-2.5">
+          <div className="justify-self-end flex items-center gap-2.5 shrink-0">
             <ThemeToggle />
             <Link
               href="/login"
-              className="px-4 py-2 text-sm font-semibold text-slate-900 dark:text-slate-100 hover:text-[#2563EB] transition"
+              className="px-4 py-2 rounded-lg text-sm font-semibold text-[#131b2b] dark:text-slate-100 hover:bg-[#cfeae0]/40 dark:hover:bg-[#2f4a63]/40 transition whitespace-nowrap"
             >
               Masuk
             </Link>
             <Link
               href="/login"
-              className="px-4 py-2 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-semibold transition"
+              className="px-4 py-2 rounded-xl bg-[#131b2b] hover:bg-[#2f4a63] dark:bg-[#cfeae0] dark:hover:bg-white text-white dark:text-[#131b2b] text-sm font-bold transition shadow-xs whitespace-nowrap"
             >
               Mulai Gratis
             </Link>
           </div>
         </div>
 
-        {/* Mobile/Tablet top bar */}
-        <div className="md:hidden max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+        {/* Mobile & Tablet (< lg) top bar */}
+        <div className="lg:hidden max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
           <Link href="/" className="shrink-0">
             <MukaroLogo size="sm" />
           </Link>
 
-          <div className="flex items-center gap-2">
-            {/* Affiliate pill — always visible on mobile before opening hamburger */}
+          <div className="flex items-center gap-2 shrink-0">
+            <Link
+              href="/login"
+              className="hidden sm:inline-flex px-3 py-1.5 rounded-lg text-xs font-semibold text-[#131b2b] dark:text-slate-100 hover:bg-[#cfeae0]/40 transition"
+            >
+              Masuk
+            </Link>
+            <Link
+              href="/login"
+              className="hidden sm:inline-flex px-3.5 py-1.5 rounded-lg bg-[#131b2b] dark:bg-[#cfeae0] text-white dark:text-[#131b2b] text-xs font-bold transition"
+            >
+              Mulai Gratis
+            </Link>
             <Link
               href="/affiliate"
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-400 text-[11px] font-bold hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition"
+              className="sm:hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#cfeae0]/70 dark:bg-[#2f4a63]/60 border border-[#5b91a3]/40 text-[#131b2b] dark:text-[#cfeae0] text-[11px] font-bold transition"
             >
               Affiliate 30%
             </Link>
@@ -429,7 +435,7 @@ export default function LandingPage() {
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               aria-label="Toggle Menu"
-              className="p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100"
+              className="p-2 rounded-lg border border-[#2f4a63]/20 dark:border-[#2f4a63] text-[#131b2b] dark:text-slate-100"
             >
               {mobileMenuOpen ? (
                 <X className="w-5 h-5" />
@@ -440,34 +446,34 @@ export default function LandingPage() {
           </div>
         </div>
 
-        {/* Mobile Drawer */}
+        {/* Mobile / Tablet Drawer */}
         {mobileMenuOpen && (
-          <div className="animate-dropdown-enter md:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] px-4 py-4 space-y-3">
-            <div className="flex flex-col space-y-2 text-sm font-medium text-slate-600 dark:text-slate-300">
-              <a href="#fitur" onClick={(e) => handleNavScroll(e, "#fitur")} className="py-1.5 hover:text-slate-900 dark:hover:text-white">Fitur</a>
-              <a href="#ekosistem" onClick={(e) => handleNavScroll(e, "#ekosistem")} className="py-1.5 hover:text-slate-900 dark:hover:text-white">Ekosistem</a>
-              <a href="#cara-kerja" onClick={(e) => handleNavScroll(e, "#cara-kerja")} className="py-1.5 hover:text-slate-900 dark:hover:text-white">Cara Kerja</a>
-              <a href="#harga" onClick={(e) => handleNavScroll(e, "#harga")} className="py-1.5 hover:text-slate-900 dark:hover:text-white">Harga</a>
-              <a href="#faq" onClick={(e) => handleNavScroll(e, "#faq")} className="py-1.5 hover:text-slate-900 dark:hover:text-white">FAQ</a>
+          <div className="animate-dropdown-enter lg:hidden border-t border-[#2f4a63]/15 dark:border-[#2f4a63]/60 bg-white dark:bg-[#131b2b] px-4 py-4 space-y-3">
+            <div className="flex flex-col space-y-2 text-sm font-medium text-[#2f4a63] dark:text-slate-300">
+              <a href="#fitur" onClick={(e) => handleNavScroll(e, "#fitur")} className="py-1.5 hover:text-[#131b2b] dark:hover:text-white">Fitur</a>
+              <a href="#ekosistem" onClick={(e) => handleNavScroll(e, "#ekosistem")} className="py-1.5 hover:text-[#131b2b] dark:hover:text-white">Ekosistem</a>
+              <a href="#cara-kerja" onClick={(e) => handleNavScroll(e, "#cara-kerja")} className="py-1.5 hover:text-[#131b2b] dark:hover:text-white">Cara Kerja</a>
+              <a href="#harga" onClick={(e) => handleNavScroll(e, "#harga")} className="py-1.5 hover:text-[#131b2b] dark:hover:text-white">Harga</a>
+              <a href="#faq" onClick={(e) => handleNavScroll(e, "#faq")} className="py-1.5 hover:text-[#131b2b] dark:hover:text-white">FAQ</a>
               <Link
                 href="/affiliate"
                 onClick={() => setMobileMenuOpen(false)}
-                className="py-1.5 inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-semibold hover:text-emerald-700 dark:hover:text-emerald-300 transition"
+                className="py-1.5 inline-flex items-center gap-1.5 text-[#2f4a63] dark:text-[#cfeae0] font-semibold transition"
               >
                 <span>Program Affiliate</span>
-                <span className="px-1.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">Komisi 30%</span>
+                <span className="px-2 py-0.5 rounded-full bg-[#cfeae0] dark:bg-[#2f4a63] text-[#131b2b] dark:text-[#cfeae0] text-[10px] font-bold">Komisi 30%</span>
               </Link>
             </div>
-            <div className="pt-2 border-t border-slate-200 dark:border-slate-800 grid grid-cols-2 gap-2.5">
+            <div className="pt-2 border-t border-[#2f4a63]/15 dark:border-[#2f4a63]/60 grid grid-cols-2 gap-2.5">
               <Link
                 href="/login"
-                className="py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 text-center text-sm font-semibold text-slate-900 dark:text-slate-100"
+                className="py-2.5 rounded-lg border border-[#2f4a63]/25 dark:border-[#2f4a63] text-center text-sm font-semibold text-[#131b2b] dark:text-slate-100"
               >
                 Masuk
               </Link>
               <Link
                 href="/login"
-                className="py-2.5 rounded-lg bg-[#2563EB] text-center text-sm font-semibold text-white"
+                className="py-2.5 rounded-lg bg-[#131b2b] dark:bg-[#cfeae0] text-center text-sm font-bold text-white dark:text-[#131b2b]"
               >
                 Mulai Gratis
               </Link>
@@ -550,83 +556,83 @@ export default function LandingPage() {
           </div>
         )}
 
-        {/* 2. Centered Hero + Soft Blue Glow UI Showcase */}
+        {/* 2. Centered Hero + Soft Seafoam/Teal Glow UI Showcase */}
         <section className="pt-8 sm:pt-12 pb-16 px-4 sm:px-6 overflow-hidden">
           <div className="max-w-5xl mx-auto text-center space-y-6 animate-stagger">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#F8FAFC] dark:bg-[#111827] border border-slate-200 dark:border-slate-800 text-xs font-semibold text-[#2563EB]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#2563EB]" />
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 dark:bg-[#1e293b] border border-[#5b91a3]/30 dark:border-[#2f4a63] text-xs font-semibold text-[#2f4a63] dark:text-[#cfeae0] shadow-xs">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#5b91a3]" />
               <span>
-                QR Self-Order &amp; Kasir POS untuk UMKM F&amp;B &amp; Kuliner
+                Satu Sistem QR Self-Order, Kasir POS &amp; Dapur Multi-Outlet
               </span>
             </div>
 
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-[-0.03em] text-slate-900 dark:text-slate-100 leading-[1.08] max-w-4xl mx-auto">
-              Ubah Antrean Usaha Kuliner Jadi Transaksi Otomatis
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-[-0.03em] text-[#131b2b] dark:text-white leading-[1.08] max-w-4xl mx-auto">
+              Satukan QR Order, Kasir POS, dan Dapur dalam Satu Kendali
             </h1>
 
-            <p className="text-base sm:text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto leading-relaxed">
-              Dari kedai kopi, resto keluarga, warmindo, food court, hingga
-              cloud kitchen — pelanggan scan QR di meja, pilih varian, dan bayar
-              QRIS langsung dari HP. Order otomatis masuk kasir POS, layar
-              dapur, dan memotong stok bahan baku.
+            <p className="text-base sm:text-lg text-[#2f4a63] dark:text-slate-300 max-w-2xl mx-auto leading-relaxed">
+              Dari kedai kopi, resto keluarga, hingga jaringan food court
+              multi-cabang — pelanggan pesan mandiri lewat QR meja, kasir
+              memproses pembayaran tanpa antre, dan dapur langsung menerima
+              tiket pesanan sambil memotong stok bahan baku otomatis.
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
               <Link
-                href="/kopi-senja"
-                className="w-full sm:w-auto px-6 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111827] hover:bg-[#F8FAFC] dark:hover:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm font-semibold transition inline-flex items-center justify-center gap-2"
-              >
-                <span>Coba Demo Menu</span>
-                <ArrowRight className="w-4 h-4 text-slate-500 dark:text-slate-400" />
-              </Link>
-              <Link
                 href="/login"
-                className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-semibold transition inline-flex items-center justify-center gap-2 shadow-sm"
+                className="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-[#131b2b] hover:bg-[#2f4a63] dark:bg-[#cfeae0] dark:hover:bg-white text-white dark:text-[#131b2b] text-sm font-bold transition inline-flex items-center justify-center gap-2 shadow-sm"
               >
                 <span>Mulai Gratis 14 Hari</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
+              <Link
+                href="/kopi-senja"
+                className="w-full sm:w-auto px-6 py-3.5 rounded-xl border border-[#2f4a63]/25 dark:border-[#2f4a63] bg-white hover:bg-[#cfeae0]/30 dark:bg-[#1e293b] dark:hover:bg-[#2f4a63]/50 text-[#131b2b] dark:text-slate-100 text-sm font-semibold transition inline-flex items-center justify-center gap-2"
+              >
+                <span>Lihat Demo Menu Interaktif</span>
+                <ArrowRight className="w-4 h-4 text-[#5b91a3]" />
+              </Link>
             </div>
 
             {/* 2 Structured Micro-Indicator Rows */}
-            <div className="pt-2 flex flex-col items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#F8FAFC] dark:bg-[#111827] border border-slate-200 dark:border-slate-800">
-                <CheckCircle2 className="w-4 h-4 text-[#2563EB] shrink-0" />
+            <div className="pt-2 flex flex-col items-center gap-2 text-xs text-[#2f4a63] dark:text-slate-300">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 dark:bg-[#1e293b] border border-[#5b91a3]/25 dark:border-[#2f4a63]">
+                <CheckCircle2 className="w-4 h-4 text-[#5b91a3] shrink-0" />
                 <span>
-                  <strong className="font-mono tabular-nums text-slate-900 dark:text-slate-100">
+                  <strong className="font-mono tabular-nums text-[#131b2b] dark:text-white">
                     0% potongan komisi transaksi
                   </strong>{" "}
-                  — seluruh omzet masuk 100% ke rekening Anda
+                  — seluruh omzet masuk 100% ke rekening usaha Anda
                 </span>
               </div>
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#F8FAFC] dark:bg-[#111827] border border-slate-200 dark:border-slate-800">
-                <Zap className="w-4 h-4 text-[#2563EB] shrink-0" />
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 dark:bg-[#1e293b] border border-[#5b91a3]/25 dark:border-[#2f4a63]">
+                <Zap className="w-4 h-4 text-[#5b91a3] shrink-0" />
                 <span>
-                  <strong className="font-mono tabular-nums text-slate-900 dark:text-slate-100">
-                    Setup instan dalam 5 menit
+                  <strong className="font-mono tabular-nums text-[#131b2b] dark:text-white">
+                    Siap jalan dalam 5 menit
                   </strong>{" "}
-                  — langsung pakai dari HP, tablet, atau laptop
+                  — langsung aktif dari HP, tablet, atau laptop kasir
                 </span>
               </div>
 
               {/* Affiliate shortcut pill */}
               <Link
                 href="/affiliate"
-                className="mt-1 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-400 text-xs font-semibold hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition group"
+                className="mt-1 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#cfeae0]/70 dark:bg-[#2f4a63]/60 border border-[#5b91a3]/40 text-[#131b2b] dark:text-[#cfeae0] text-xs font-semibold hover:bg-[#cfeae0] dark:hover:bg-[#2f4a63] transition group"
               >
-                <span>Ingin penghasilan tambahan? Gabung Program Affiliate (Komisi 30%)</span>
+                <span>Program Partner Affiliate: Komisi 30% Transaksi Pertama</span>
                 <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
               </Link>
             </div>
           </div>
 
-          {/* Dashboard Showcase with Soft Blue Glow */}
+          {/* Dashboard Showcase with Muted Teal Glow */}
           <div className="max-w-5xl mx-auto mt-12 relative">
             <div
-              className="absolute -inset-x-6 -bottom-8 top-10 bg-[#2563EB]/20 blur-3xl rounded-full pointer-events-none"
+              className="absolute -inset-x-6 -bottom-8 top-10 bg-[#5b91a3]/25 blur-3xl rounded-full pointer-events-none"
               aria-hidden="true"
             />
-            <div className="relative z-10 rounded-2xl border-2 border-slate-200/90 dark:border-slate-700/80 shadow-xl shadow-slate-900/5 dark:shadow-[0_12px_36px_rgba(0,0,0,0.65)] ring-1 ring-inset ring-slate-900/5 dark:ring-white/10 overflow-hidden bg-slate-50/90 dark:bg-[#090E1A]">
+            <div className="relative z-10 rounded-2xl border-2 border-[#2f4a63]/15 dark:border-[#2f4a63] shadow-xl shadow-[#131b2b]/5 dark:shadow-[0_12px_36px_rgba(0,0,0,0.65)] ring-1 ring-inset ring-[#131b2b]/5 dark:ring-white/10 overflow-hidden bg-white dark:bg-[#090E1A]">
               <HeroDashboardMockup />
             </div>
           </div>
@@ -870,16 +876,16 @@ export default function LandingPage() {
         {/* 6. Bold & Contrasting 3-Tier Pricing Section */}
         <section
           id="harga"
-          className="scroll-mt-20 py-20 sm:py-24 px-4 sm:px-6 bg-slate-950 text-white relative overflow-hidden"
+          className="scroll-mt-20 py-20 sm:py-24 px-4 sm:px-6 bg-[#131b2b] text-white relative overflow-hidden"
         >
           <div
-            className="absolute inset-x-0 top-0 h-80 bg-[#2563EB]/25 blur-3xl pointer-events-none"
+            className="absolute inset-x-0 top-0 h-80 bg-[#5b91a3]/20 blur-3xl pointer-events-none"
             aria-hidden="true"
           />
 
           <div className="max-w-6xl mx-auto space-y-14 relative z-10">
             <div className="text-center max-w-2xl mx-auto space-y-4">
-              <p className="text-xs font-bold uppercase tracking-wider text-blue-400">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#cfeae0]">
                 Harga Transparan
               </p>
               <h2 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] text-white">
@@ -891,14 +897,14 @@ export default function LandingPage() {
               </p>
 
               {/* Billing Toggle */}
-              <div className="inline-flex flex-wrap items-center justify-center p-1 rounded-xl bg-slate-900 border border-slate-800 gap-1">
+              <div className="inline-flex flex-wrap items-center justify-center p-1 rounded-xl bg-[#0d131f] border border-[#2f4a63] gap-1">
                 <button
                   type="button"
                   onClick={() => setBillingCycle("monthly")}
                   className={`px-3.5 sm:px-4 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
                     billingCycle === "monthly"
-                      ? "bg-[#2563EB] text-white"
-                      : "text-slate-400 hover:text-white"
+                      ? "bg-[#5b91a3] text-white"
+                      : "text-slate-300 hover:text-white"
                   }`}
                 >
                   Bulanan
@@ -908,12 +914,12 @@ export default function LandingPage() {
                   onClick={() => setBillingCycle("semiannual")}
                   className={`px-3.5 sm:px-4 py-2 rounded-lg text-xs font-bold transition inline-flex items-center gap-1.5 cursor-pointer ${
                     billingCycle === "semiannual"
-                      ? "bg-[#2563EB] text-white"
-                      : "text-slate-400 hover:text-white"
+                      ? "bg-[#5b91a3] text-white"
+                      : "text-slate-300 hover:text-white"
                   }`}
                 >
                   <span>6 Bulan</span>
-                  <span className="px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 text-[10px] font-mono font-bold">
+                  <span className="px-1.5 py-0.5 rounded bg-[#cfeae0]/15 text-[#cfeae0] text-[10px] font-mono font-bold">
                     Hemat 15%
                   </span>
                 </button>
@@ -922,17 +928,17 @@ export default function LandingPage() {
                   onClick={() => setBillingCycle("yearly")}
                   className={`px-3.5 sm:px-4 py-2 rounded-lg text-xs font-bold transition inline-flex items-center gap-1.5 cursor-pointer ${
                     billingCycle === "yearly"
-                      ? "bg-[#2563EB] text-white"
-                      : "text-slate-400 hover:text-white"
+                      ? "bg-[#5b91a3] text-white"
+                      : "text-slate-300 hover:text-white"
                   }`}
                 >
                   <span>Tahunan</span>
-                  <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-mono font-bold">
+                  <span className="px-1.5 py-0.5 rounded bg-[#cfeae0]/20 text-[#cfeae0] text-[10px] font-mono font-bold">
                     Hemat 30%
                   </span>
                 </button>
               </div>
-              <p className="text-xs text-slate-400 font-medium">{billingNote}</p>
+              <p className="text-xs text-[#cfeae0]/80 font-medium">{billingNote}</p>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch pt-2">
@@ -1113,6 +1119,82 @@ export default function LandingPage() {
           </div>
         </section>
 
+        {/* 6B. Affiliate Program Section (30% First Transaction + Cap Info) */}
+        <section
+          id="affiliate-info"
+          className="scroll-mt-20 py-16 sm:py-20 px-4 sm:px-6 bg-white dark:bg-[#131b2b] border-t border-[#2f4a63]/10 dark:border-[#2f4a63]/50"
+        >
+          <div className="max-w-6xl mx-auto rounded-3xl border border-[#5b91a3]/30 bg-gradient-to-br from-[#cfeae0]/45 via-white to-[#cfeae0]/25 dark:from-[#1b273c] dark:via-[#131b2b] dark:to-[#1e3246] p-7 sm:p-10">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              <div className="lg:col-span-7 space-y-3">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#131b2b] dark:bg-[#cfeae0] text-white dark:text-[#131b2b] text-[11px] font-bold">
+                  <Handshake className="w-3.5 h-3.5" />
+                  <span>Program Partner Affiliate Mukaro</span>
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-extrabold tracking-[-0.03em] text-[#131b2b] dark:text-white">
+                  Rekomendasikan Outlet Baru, Dapatkan Komisi 30% Transaksi Pertama
+                </h2>
+                <p className="text-sm text-[#2f4a63] dark:text-slate-300 leading-relaxed">
+                  Bagikan link referral Anda ke pemilik kedai kopi, resto, atau
+                  pengelola food court. Mereka mendapat{" "}
+                  <strong className="text-[#131b2b] dark:text-white">
+                    total 28 hari uji coba gratis
+                  </strong>
+                  , dan Anda menerima komisi{" "}
+                  <strong className="text-[#131b2b] dark:text-white">
+                    30% khusus pada pembayaran pertama
+                  </strong>{" "}
+                  (tidak berlaku untuk perpanjangan), dengan batas maksimum{" "}
+                  <strong className="text-[#131b2b] dark:text-white">
+                    Rp 100.000
+                  </strong>{" "}
+                  untuk paket 6 Bulan dan{" "}
+                  <strong className="text-[#131b2b] dark:text-white">
+                    Rp 200.000
+                  </strong>{" "}
+                  untuk paket Tahunan.
+                </p>
+              </div>
+
+              <div className="lg:col-span-5 flex flex-col sm:flex-row lg:flex-col gap-3 lg:items-end justify-center">
+                <div className="grid grid-cols-3 gap-2.5 w-full">
+                  <div className="rounded-xl bg-white dark:bg-[#131b2b] border border-[#2f4a63]/15 dark:border-[#2f4a63] p-3 text-center">
+                    <p className="text-[10px] font-semibold text-[#2f4a63] dark:text-slate-400">
+                      Komisi Awal
+                    </p>
+                    <p className="text-base font-extrabold font-mono text-[#131b2b] dark:text-[#cfeae0]">
+                      30%
+                    </p>
+                  </div>
+                  <div className="rounded-xl bg-white dark:bg-[#131b2b] border border-[#2f4a63]/15 dark:border-[#2f4a63] p-3 text-center">
+                    <p className="text-[10px] font-semibold text-[#2f4a63] dark:text-slate-400">
+                      Cap 6 Bulan
+                    </p>
+                    <p className="text-base font-extrabold font-mono text-[#131b2b] dark:text-[#cfeae0]">
+                      100rb
+                    </p>
+                  </div>
+                  <div className="rounded-xl bg-white dark:bg-[#131b2b] border border-[#2f4a63]/15 dark:border-[#2f4a63] p-3 text-center">
+                    <p className="text-[10px] font-semibold text-[#2f4a63] dark:text-slate-400">
+                      Cap Tahunan
+                    </p>
+                    <p className="text-base font-extrabold font-mono text-[#131b2b] dark:text-[#cfeae0]">
+                      200rb
+                    </p>
+                  </div>
+                </div>
+                <Link
+                  href="/affiliate"
+                  className="w-full py-3 px-5 rounded-xl bg-[#131b2b] hover:bg-[#2f4a63] dark:bg-[#cfeae0] dark:hover:bg-white text-white dark:text-[#131b2b] text-sm font-bold inline-flex items-center justify-center gap-2 transition"
+                >
+                  <span>Gabung Program Affiliate Gratis</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* 7. FAQ 2 Independent Columns */}
         <section
           id="faq"
@@ -1153,20 +1235,20 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* 8. Cobalt Blue CTA Banner */}
-        <section className="py-16 px-4 sm:px-6 bg-white dark:bg-[#090D16]">
-          <div className="max-w-6xl mx-auto rounded-3xl bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] text-white p-10 md:p-14 text-center space-y-5">
+        {/* 8. Deep Midnight Navy CTA Banner */}
+        <section className="py-16 px-4 sm:px-6 bg-white dark:bg-[#131b2b]">
+          <div className="max-w-6xl mx-auto rounded-3xl bg-gradient-to-r from-[#131b2b] via-[#2f4a63] to-[#131b2b] text-white p-10 md:p-14 text-center space-y-5 border border-[#5b91a3]/30">
             <h2 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] max-w-2xl mx-auto">
               Siap Otomatiskan Pemesanan di Usaha Kuliner Anda?
             </h2>
-            <p className="text-sm sm:text-base text-blue-100 max-w-xl mx-auto">
+            <p className="text-sm sm:text-base text-[#cfeae0] max-w-xl mx-auto">
               Daftarkan outlet Anda sekarang, cetak QR meja dalam hitungan
               menit, dan nikmati uji coba gratis 14 hari.
             </p>
             <div className="pt-2">
               <Link
                 href="/login"
-                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-white text-[#2563EB] hover:bg-blue-50 text-sm font-bold transition shadow-sm"
+                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-[#cfeae0] text-[#131b2b] hover:bg-white text-sm font-bold transition shadow-sm"
               >
                 <span>Buat Akun Gratis Sekarang</span>
                 <ArrowRight className="w-4 h-4" />
@@ -1177,7 +1259,7 @@ export default function LandingPage() {
       </main>
 
       {/* Footer 4 Kolom + Giant Watermark */}
-      <footer className="bg-[#FFFFFF] dark:bg-[#090D16] border-t border-slate-200 dark:border-slate-800 pt-14 overflow-hidden">
+      <footer className="bg-[#FFFFFF] dark:bg-[#131b2b] border-t border-[#2f4a63]/15 dark:border-[#2f4a63]/60 pt-14 overflow-hidden">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-2 md:grid-cols-4 gap-8 pb-12">
           <div className="col-span-2 md:col-span-1 space-y-3">
             <MukaroLogo size="sm" showDomain />
