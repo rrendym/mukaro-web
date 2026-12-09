@@ -16,6 +16,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { MukaroLogo } from "@/components/MukaroLogo";
 
 const ADMIN_WA_URL =
   "https://wa.me/6282118699431?text=Halo%20Admin%20Mukaro%2C%20saya%20tertarik%20dengan%20paket%20Enterprise%20Mukaro%20untuk%20usaha%20saya.";
@@ -41,14 +42,9 @@ export default function LandingPage() {
       {/* 1. Sticky Top Navbar */}
       <header className="sticky top-0 z-40 h-16 bg-[#ffffff]/95 backdrop-blur-md border-b border-[#cbd5e1]">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 h-full flex items-center justify-between gap-4">
-          {/* Left: Official M Box + Mukaro */}
-          <Link href="/" className="inline-flex items-center gap-2.5 shrink-0">
-            <span className="w-8 h-8 rounded-lg bg-[#2563eb] text-white font-black text-base flex items-center justify-center tracking-tight">
-              M
-            </span>
-            <span className="text-lg font-extrabold tracking-[-0.03em] text-[#131b2b]">
-              Mukaro
-            </span>
+          {/* Left: Official Mukaro Logo */}
+          <Link href="/" className="shrink-0">
+            <MukaroLogo size="sm" />
           </Link>
 
           {/* Center (Desktop): Segmented Pill Container */}
@@ -505,7 +501,7 @@ export default function LandingPage() {
                   </div>
                   <div className="flex items-baseline gap-1">
                     <span className="text-3xl font-extrabold text-[#131b2b]">
-                      Rp 29.000
+                      Rp 49.000
                     </span>
                     <span className="text-sm text-[#6a6c6a]">/ bln</span>
                   </div>
@@ -547,7 +543,7 @@ export default function LandingPage() {
                   </div>
                   <div className="flex items-baseline gap-1">
                     <span className="text-3xl font-extrabold text-white">
-                      Rp 69.000
+                      Rp 99.000
                     </span>
                     <span className="text-sm text-[#cbd5e1]">/ bln</span>
                   </div>
@@ -590,7 +586,7 @@ export default function LandingPage() {
                   </div>
                   <div className="flex items-baseline gap-1">
                     <span className="text-3xl font-extrabold text-[#131b2b]">
-                      Rp 149.000
+                      Rp 199.000
                     </span>
                     <span className="text-sm text-[#6a6c6a]">/ bln</span>
                   </div>
@@ -696,13 +692,8 @@ export default function LandingPage() {
           {/* Bottom Footer Bar */}
           <div className="pt-8 border-t border-white/15 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div className="space-y-1.5">
-              <Link href="/" className="inline-flex items-center gap-2.5">
-                <span className="w-7 h-7 rounded-lg bg-[#2563eb] text-white font-black text-sm flex items-center justify-center">
-                  M
-                </span>
-                <span className="text-base font-extrabold text-white">
-                  Mukaro
-                </span>
+              <Link href="/" className="inline-flex items-center">
+                <MukaroLogo size="sm" textClassName="text-white" />
               </Link>
               <p className="text-xs text-[#cbd5e1]">
                 &copy; 2026 Mukaro. Hak Cipta Dilindungi.
