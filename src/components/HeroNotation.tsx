@@ -19,10 +19,8 @@ export function HeroNotation({ children }: HeroNotationProps) {
     ).matches;
 
     const annotation = annotate(el, {
-      type: "underline",
-      color: "#2563EB",
-      strokeWidth: 3,
-      padding: 2,
+      type: "highlight",
+      color: "rgba(59, 130, 246, 0.22)",
       multiline: true,
       iterations: 1,
       animate: !prefersReducedMotion,
