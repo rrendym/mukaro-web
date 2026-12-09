@@ -604,7 +604,7 @@ export function AdminShell({
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top Header Bar */}
-        <header className="admin-sticky-header animate-nav-enter sticky top-0 z-30 bg-white/85 dark:bg-[#111827]/90 backdrop-blur-md border-b border-sky-200/70 dark:border-slate-800 px-3 sm:px-6 py-2.5 sm:py-3.5 flex items-center justify-between gap-2 sm:gap-4 print:hidden">
+        <header className="admin-sticky-header animate-nav-enter sticky top-0 z-30 bg-white/85 dark:bg-[#111827]/90 backdrop-blur-md border-b border-sky-200/70 dark:border-slate-800 px-3 sm:px-6 py-2.5 sm:py-3.5 [@media(orientation:landscape)_and_(max-height:540px)]:py-1.5 flex items-center justify-between gap-2 sm:gap-4 print:hidden">
           {/* Left: Mobile Menu Toggle + Greeting */}
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <button
@@ -630,7 +630,7 @@ export function AdminShell({
                   {userRole === "staff" ? "Karyawan" : "Owner"}
                 </span>
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 hidden sm:block truncate">
+              <p className="text-xs text-slate-500 dark:text-slate-400 hidden sm:block [@media(orientation:landscape)_and_(max-height:540px)]:hidden truncate">
                 {userRole === "staff"
                   ? "Akses operasional harian: kelola pesanan masuk & kasir POS."
                   : "Kelola operasional outlet, kasir POS, dan stok harian Anda."}
@@ -662,7 +662,7 @@ export function AdminShell({
               href={`/${initialStore.slug}/admin/orders`}
               prefetch={true}
               aria-label="Pesanan Live"
-              className="relative w-10 h-10 rounded-full bg-[#F8FAFC] dark:bg-[#090D16] border border-slate-200 dark:border-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-[#111827] transition"
+              className="relative w-10 h-10 [@media(orientation:landscape)_and_(max-height:540px)]:w-8 [@media(orientation:landscape)_and_(max-height:540px)]:h-8 rounded-full bg-[#F8FAFC] dark:bg-[#090D16] border border-slate-200 dark:border-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-[#111827] transition"
             >
               <Bell className="w-4 h-4" />
               <span className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-[#2563EB] border-2 border-white" />
@@ -706,7 +706,7 @@ export function AdminShell({
           </div>
         )}
 
-        <main className="flex-1 p-3 sm:p-5 lg:p-6 max-w-7xl w-full mx-auto min-w-0">
+        <main className="flex-1 p-3 sm:p-5 lg:p-6 [@media(orientation:landscape)_and_(max-height:540px)]:p-2.5 max-w-7xl w-full mx-auto min-w-0">
           {isStaffBlocked ? (
             <div className="max-w-lg mx-auto my-10 bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 text-center space-y-4 shadow-sm">
               <div className="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 flex items-center justify-center mx-auto">
