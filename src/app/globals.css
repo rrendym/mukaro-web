@@ -4,17 +4,6 @@
 :root {
   --background: #FFFFFF;
   --foreground: #0F172A;
-  --color-primary: #2563eb;
-  --color-primary-hover: #1d4ed8;
-  --color-navy: #131b2b;
-  --color-slate: #2f4a63;
-  --color-teal: #5b91a3;
-  --color-seafoam: #cfeae0;
-  --color-paper: #ffffff;
-  --color-fog: #f1f5f9;
-  --color-body: #454745;
-  --color-muted: #6a6c6a;
-  --color-border: #cbd5e1;
 }
 
 .dark {
