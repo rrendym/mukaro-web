@@ -38,10 +38,7 @@ import {
   PosCashierMockup,
   LiveKitchenMockup,
   RecipeStockMockup,
-  RevenueChartMockup,
-  StepInputMenuMini,
   StepPrintQrMini,
-  StepMonitorSalesMini,
 } from "@/components/landing/ProductMockups";
 
 const ADMIN_WA_URL =
@@ -626,13 +623,32 @@ export default function LandingPage() {
             </div>
           </div>
 
-          {/* Dashboard Showcase with Muted Teal Glow */}
+          {/* Operational 3-in-1 Device & Workflow Showcase */}
           <div className="max-w-5xl mx-auto mt-12 relative">
             <div
               className="absolute -inset-x-6 -bottom-8 top-10 bg-[#5b91a3]/25 blur-3xl rounded-full pointer-events-none"
               aria-hidden="true"
             />
             <div className="relative z-10 rounded-2xl border-2 border-[#2f4a63]/15 dark:border-[#2f4a63] shadow-xl shadow-[#131b2b]/5 dark:shadow-[0_12px_36px_rgba(0,0,0,0.65)] ring-1 ring-inset ring-[#131b2b]/5 dark:ring-white/10 overflow-hidden bg-white dark:bg-[#090E1A]">
+              <div className="px-4 py-2.5 bg-[#131b2b] text-white border-b border-[#2f4a63]/60 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3 font-semibold">
+                  <span className="inline-flex items-center gap-1.5 text-[#cfeae0]">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#cfeae0]" />
+                    01 QR Meja Pelanggan
+                  </span>
+                  <span className="text-[#5b91a3]">&rarr;</span>
+                  <span className="inline-flex items-center gap-1.5">
+                    02 Kasir POS &amp; QRIS
+                  </span>
+                  <span className="text-[#5b91a3]">&rarr;</span>
+                  <span className="inline-flex items-center gap-1.5">
+                    03 Layar Dapur Live
+                  </span>
+                </div>
+                <span className="font-mono text-[10px] text-[#cfeae0]/80 hidden sm:inline">
+                  Sinkronisasi Real-Time • Multi-Outlet
+                </span>
+              </div>
               <HeroDashboardMockup />
             </div>
           </div>
@@ -641,30 +657,30 @@ export default function LandingPage() {
         {/* 3. Bento Feature Grid */}
         <section
           id="fitur"
-          className="scroll-mt-20 py-20 sm:py-24 px-4 sm:px-6 border-t border-slate-200 dark:border-slate-800"
+          className="scroll-mt-20 py-20 sm:py-24 px-4 sm:px-6 border-t border-[#2f4a63]/10 dark:border-[#2f4a63]/50"
         >
           <div className="max-w-6xl mx-auto space-y-12">
             <div className="text-center max-w-2xl mx-auto space-y-3">
-              <p className="text-xs font-bold uppercase tracking-wider text-[#2563EB]">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#5b91a3] dark:text-[#cfeae0]">
                 Operasional Terintegrasi
               </p>
-              <h2 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] text-slate-900 dark:text-slate-100">
+              <h2 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] text-[#131b2b] dark:text-white">
                 Fitur Lengkap Operasional Usaha Kuliner
               </h2>
-              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400">
+              <p className="text-sm sm:text-base text-[#2f4a63] dark:text-slate-300">
                 Semua kebutuhan pemesanan mandiri, kasir POS, dapur, hingga
-                kontrol bahan baku dalam satu sistem yang bersih dan cepat.
+                pengelolaan cabang dan staf dalam satu sistem yang bersih.
               </p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Row 1 Left */}
-              <div className="rounded-2xl border-2 border-slate-200/90 dark:border-slate-700/80 hover:border-blue-500/60 dark:hover:border-blue-500/50 bg-white dark:bg-[#0F172A] shadow-xl shadow-slate-900/5 dark:shadow-[0_12px_36px_rgba(0,0,0,0.65)] ring-1 ring-inset ring-slate-900/5 dark:ring-white/10 p-6 space-y-5 flex flex-col justify-between transition-colors duration-200">
+              <div className="rounded-2xl border-2 border-[#2f4a63]/15 dark:border-[#2f4a63] hover:border-[#5b91a3] dark:hover:border-[#5b91a3] bg-white dark:bg-[#0F172A] shadow-xl shadow-[#131b2b]/5 dark:shadow-[0_12px_36px_rgba(0,0,0,0.65)] ring-1 ring-inset ring-[#131b2b]/5 dark:ring-white/10 p-6 space-y-5 flex flex-col justify-between transition-colors duration-200">
                 <div className="space-y-2">
-                  <h3 className="text-lg font-bold tracking-[-0.02em] text-slate-900 dark:text-slate-100">
+                  <h3 className="text-lg font-bold tracking-[-0.02em] text-[#131b2b] dark:text-slate-100">
                     QR Self-Order Meja
                   </h3>
-                  <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                  <p className="text-sm text-[#2f4a63] dark:text-slate-400 leading-relaxed">
                     Customer scan QR unik per meja, pilih suhu, level pedas,
                     gula, atau topping tambahan tanpa perlu antre di depan
                     kasir.
@@ -674,12 +690,12 @@ export default function LandingPage() {
               </div>
 
               {/* Row 1 Right */}
-              <div className="rounded-2xl border-2 border-slate-200/90 dark:border-slate-700/80 hover:border-blue-500/60 dark:hover:border-blue-500/50 bg-white dark:bg-[#0F172A] shadow-xl shadow-slate-900/5 dark:shadow-[0_12px_36px_rgba(0,0,0,0.65)] ring-1 ring-inset ring-slate-900/5 dark:ring-white/10 p-6 space-y-5 flex flex-col justify-between transition-colors duration-200">
+              <div className="rounded-2xl border-2 border-[#2f4a63]/15 dark:border-[#2f4a63] hover:border-[#5b91a3] dark:hover:border-[#5b91a3] bg-white dark:bg-[#0F172A] shadow-xl shadow-[#131b2b]/5 dark:shadow-[0_12px_36px_rgba(0,0,0,0.65)] ring-1 ring-inset ring-[#131b2b]/5 dark:ring-white/10 p-6 space-y-5 flex flex-col justify-between transition-colors duration-200">
                 <div className="space-y-2">
-                  <h3 className="text-lg font-bold tracking-[-0.02em] text-slate-900 dark:text-slate-100">
+                  <h3 className="text-lg font-bold tracking-[-0.02em] text-[#131b2b] dark:text-slate-100">
                     Kasir Manual POS &amp; Ojol
                   </h3>
-                  <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                  <p className="text-sm text-[#2f4a63] dark:text-slate-400 leading-relaxed">
                     Catat pesanan walk-in maupun GoFood, GrabFood, dan
                     ShopeeFood dengan harga khusus ojol yang otomatis
                     menyesuaikan.
@@ -689,12 +705,12 @@ export default function LandingPage() {
               </div>
 
               {/* Row 2 Left */}
-              <div className="rounded-2xl border-2 border-slate-200/90 dark:border-slate-700/80 hover:border-blue-500/60 dark:hover:border-blue-500/50 bg-white dark:bg-[#0F172A] shadow-xl shadow-slate-900/5 dark:shadow-[0_12px_36px_rgba(0,0,0,0.65)] ring-1 ring-inset ring-slate-900/5 dark:ring-white/10 p-6 space-y-5 flex flex-col justify-between transition-colors duration-200">
+              <div className="rounded-2xl border-2 border-[#2f4a63]/15 dark:border-[#2f4a63] hover:border-[#5b91a3] dark:hover:border-[#5b91a3] bg-white dark:bg-[#0F172A] shadow-xl shadow-[#131b2b]/5 dark:shadow-[0_12px_36px_rgba(0,0,0,0.65)] ring-1 ring-inset ring-[#131b2b]/5 dark:ring-white/10 p-6 space-y-5 flex flex-col justify-between transition-colors duration-200">
                 <div className="space-y-2">
-                  <h3 className="text-lg font-bold tracking-[-0.02em] text-slate-900 dark:text-slate-100">
+                  <h3 className="text-lg font-bold tracking-[-0.02em] text-[#131b2b] dark:text-slate-100">
                     Layar Dapur Live &amp; Struk 58mm
                   </h3>
-                  <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                  <p className="text-sm text-[#2f4a63] dark:text-slate-400 leading-relaxed">
                     Order lunas langsung berbunyi di layar dapur secara
                     real-time. Update status dari antrean hingga siap diambil,
                     plus cetak struk thermal 58mm.
@@ -704,12 +720,12 @@ export default function LandingPage() {
               </div>
 
               {/* Row 2 Right */}
-              <div className="rounded-2xl border-2 border-slate-200/90 dark:border-slate-700/80 hover:border-blue-500/60 dark:hover:border-blue-500/50 bg-white dark:bg-[#0F172A] shadow-xl shadow-slate-900/5 dark:shadow-[0_12px_36px_rgba(0,0,0,0.65)] ring-1 ring-inset ring-slate-900/5 dark:ring-white/10 p-6 space-y-5 flex flex-col justify-between transition-colors duration-200">
+              <div className="rounded-2xl border-2 border-[#2f4a63]/15 dark:border-[#2f4a63] hover:border-[#5b91a3] dark:hover:border-[#5b91a3] bg-white dark:bg-[#0F172A] shadow-xl shadow-[#131b2b]/5 dark:shadow-[0_12px_36px_rgba(0,0,0,0.65)] ring-1 ring-inset ring-[#131b2b]/5 dark:ring-white/10 p-6 space-y-5 flex flex-col justify-between transition-colors duration-200">
                 <div className="space-y-2">
-                  <h3 className="text-lg font-bold tracking-[-0.02em] text-slate-900 dark:text-slate-100">
+                  <h3 className="text-lg font-bold tracking-[-0.02em] text-[#131b2b] dark:text-slate-100">
                     Stok Resep &amp; Stock Opname
                   </h3>
-                  <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                  <p className="text-sm text-[#2f4a63] dark:text-slate-400 leading-relaxed">
                     Hubungkan gramasi bahan baku ke setiap menu. Setiap transaksi
                     otomatis memotong stok dan memberi peringatan saat menipis.
                   </p>
@@ -717,19 +733,83 @@ export default function LandingPage() {
                 <RecipeStockMockup />
               </div>
 
-              {/* Row 3 Full Width */}
-              <div className="md:col-span-2 rounded-2xl border-2 border-slate-200/90 dark:border-slate-700/80 hover:border-blue-500/60 dark:hover:border-blue-500/50 bg-white dark:bg-[#0F172A] shadow-xl shadow-slate-900/5 dark:shadow-[0_12px_36px_rgba(0,0,0,0.65)] ring-1 ring-inset ring-slate-900/5 dark:ring-white/10 p-6 space-y-5 transition-colors duration-200">
-                <div className="max-w-2xl space-y-2">
-                  <h3 className="text-lg font-bold tracking-[-0.02em] text-slate-900 dark:text-slate-100">
-                    Analitik Omzet &amp; Rekap Google Sheets / PDF
-                  </h3>
-                  <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                    Pantau performa penjualan harian, kontribusi omzet per
-                    channel, jam paling ramai, serta export laporan 3 tab siap
-                    Google Sheets &amp; PDF.
-                  </p>
+              {/* Row 3 Full Width: Multi-Outlet, Staf & Operational Atmosphere */}
+              <div className="md:col-span-2 rounded-2xl border-2 border-[#2f4a63]/15 dark:border-[#2f4a63] hover:border-[#5b91a3] dark:hover:border-[#5b91a3] bg-white dark:bg-[#0F172A] shadow-xl shadow-[#131b2b]/5 dark:shadow-[0_12px_36px_rgba(0,0,0,0.65)] ring-1 ring-inset ring-[#131b2b]/5 dark:ring-white/10 p-6 transition-colors duration-200">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                  <div className="lg:col-span-7 space-y-4">
+                    <div className="space-y-2">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#cfeae0]/70 dark:bg-[#2f4a63] text-[#131b2b] dark:text-[#cfeae0] text-[10px] font-bold uppercase tracking-wider">
+                        Multi-Outlet &amp; Multi-Role
+                      </span>
+                      <h3 className="text-xl font-extrabold tracking-[-0.02em] text-[#131b2b] dark:text-slate-100">
+                        Kelola Banyak Cabang, Peran Staf &amp; Rekap Penjualan dalam Satu Akun
+                      </h3>
+                      <p className="text-sm text-[#2f4a63] dark:text-slate-400 leading-relaxed">
+                        Atur akses terpisah untuk Owner dan Karyawan di setiap
+                        cabang, pantau omzet per outlet secara real-time, serta
+                        unduh laporan siap Google Sheets &amp; PDF.
+                      </p>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                      {[
+                        {
+                          branch: "Pusat Kemang",
+                          role: "Owner + 3 Kasir",
+                          status: "Buka • Online",
+                        },
+                        {
+                          branch: "Bistro Bandung",
+                          role: "2 Kasir + Dapur",
+                          status: "Buka • Online",
+                        },
+                        {
+                          branch: "Food Court Senja",
+                          role: "Multi-Tenant",
+                          status: "Rekap Otomatis",
+                        },
+                      ].map((item) => (
+                        <div
+                          key={item.branch}
+                          className="rounded-xl border border-[#2f4a63]/15 dark:border-[#2f4a63] bg-[#F8FAFC] dark:bg-[#131b2b] p-3 space-y-1"
+                        >
+                          <p className="text-xs font-bold text-[#131b2b] dark:text-white truncate">
+                            {item.branch}
+                          </p>
+                          <p className="text-[11px] text-[#2f4a63] dark:text-slate-300">
+                            {item.role}
+                          </p>
+                          <span className="inline-block px-2 py-0.5 rounded-full bg-[#cfeae0] dark:bg-[#2f4a63] text-[#131b2b] dark:text-[#cfeae0] text-[10px] font-bold">
+                            {item.status}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="lg:col-span-5 relative rounded-2xl overflow-hidden min-h-[210px] border border-[#2f4a63]/20">
+                    <div
+                      className="absolute inset-0 bg-cover bg-center"
+                      style={{
+                        backgroundImage:
+                          "url('https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=1200&q=80')",
+                      }}
+                      aria-hidden="true"
+                    />
+                    <div
+                      className="absolute inset-0 bg-gradient-to-t from-[#131b2b]/90 via-[#131b2b]/45 to-transparent"
+                      aria-hidden="true"
+                    />
+                    <div className="relative z-10 h-full min-h-[210px] p-4 flex flex-col justify-end">
+                      <span className="inline-block w-fit px-2.5 py-0.5 rounded-full bg-[#cfeae0] text-[#131b2b] text-[10px] font-bold mb-1.5">
+                        Siap Single &amp; Multi-Outlet
+                      </span>
+                      <p className="text-sm font-bold text-white leading-snug">
+                        Operasional kasir, dapur, dan stok tetap terkontrol dari mana saja.
+                      </p>
+                    </div>
+                  </div>
                 </div>
-                <RevenueChartMockup />
               </div>
             </div>
           </div>
@@ -738,17 +818,17 @@ export default function LandingPage() {
         {/* 4. Symmetrical App Ecosystem (Mobile 3+4 Grid, Desktop 1 Centered Row) */}
         <section
           id="ekosistem"
-          className="scroll-mt-20 py-20 sm:py-24 px-4 sm:px-6 bg-[#F8FAFC] dark:bg-[#0B1120] border-y border-slate-200 dark:border-slate-800"
+          className="scroll-mt-20 py-20 sm:py-24 px-4 sm:px-6 bg-[#F8FAFC] dark:bg-[#0f1624] border-y border-[#2f4a63]/10 dark:border-[#2f4a63]/50"
         >
           <div className="max-w-5xl mx-auto text-center space-y-10">
             <div className="max-w-2xl mx-auto space-y-3">
-              <p className="text-xs font-bold uppercase tracking-wider text-[#2563EB]">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#5b91a3] dark:text-[#cfeae0]">
                 Ekosistem Terbuka
               </p>
-              <h2 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] text-slate-900 dark:text-slate-100">
+              <h2 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] text-[#131b2b] dark:text-slate-100">
                 Terhubung dengan Ekosistem F&amp;B
               </h2>
-              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
+              <p className="text-sm sm:text-base text-[#2f4a63] dark:text-slate-400 leading-relaxed">
                 Dari pembayaran QRIS Midtrans, pencatatan pesanan aplikasi ojol,
                 notifikasi WhatsApp kasir, hingga printer struk thermal 58mm —
                 semuanya siap bekerja bersama tanpa konfigurasi rumit.
@@ -765,10 +845,10 @@ export default function LandingPage() {
                       key={item.name}
                       className="w-[78px] flex flex-col items-center gap-2 shrink-0"
                     >
-                      <div className="w-14 h-14 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-xs flex items-center justify-center shrink-0">
-                        <Icon className="w-6 h-6 max-h-7 object-contain shrink-0 text-[#2563EB]" />
+                      <div className="w-14 h-14 rounded-2xl bg-white dark:bg-[#131b2b] border border-[#2f4a63]/15 dark:border-[#2f4a63] shadow-xs flex items-center justify-center shrink-0">
+                        <Icon className="w-6 h-6 max-h-7 object-contain shrink-0 text-[#2f4a63] dark:text-[#cfeae0]" />
                       </div>
-                      <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-400 text-center leading-tight">
+                      <span className="text-[11px] font-semibold text-[#2f4a63] dark:text-slate-400 text-center leading-tight">
                         {item.name}
                       </span>
                     </div>
@@ -784,10 +864,10 @@ export default function LandingPage() {
                       key={item.name}
                       className="flex flex-col items-center gap-2 shrink-0"
                     >
-                      <div className="w-14 h-14 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-xs flex items-center justify-center shrink-0">
-                        <Icon className="w-6 h-6 max-h-7 object-contain shrink-0 text-[#2563EB]" />
+                      <div className="w-14 h-14 rounded-2xl bg-white dark:bg-[#131b2b] border border-[#2f4a63]/15 dark:border-[#2f4a63] shadow-xs flex items-center justify-center shrink-0">
+                        <Icon className="w-6 h-6 max-h-7 object-contain shrink-0 text-[#2f4a63] dark:text-[#cfeae0]" />
                       </div>
-                      <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-400 text-center leading-tight">
+                      <span className="text-[11px] font-semibold text-[#2f4a63] dark:text-slate-400 text-center leading-tight">
                         {item.name}
                       </span>
                     </div>
@@ -805,10 +885,10 @@ export default function LandingPage() {
                     key={item.name}
                     className="w-20 flex flex-col items-center gap-2 shrink-0"
                   >
-                    <div className="w-16 h-16 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-xs flex items-center justify-center hover:border-[#2563EB] transition shrink-0">
-                      <Icon className="w-7 h-7 max-h-9 object-contain shrink-0 text-[#2563EB]" />
+                    <div className="w-16 h-16 rounded-2xl bg-white dark:bg-[#131b2b] border border-[#2f4a63]/15 dark:border-[#2f4a63] shadow-xs flex items-center justify-center hover:border-[#5b91a3] transition shrink-0">
+                      <Icon className="w-7 h-7 max-h-9 object-contain shrink-0 text-[#2f4a63] dark:text-[#cfeae0]" />
                     </div>
-                    <span className="text-xs font-semibold text-slate-600 dark:text-slate-400 text-center leading-tight">
+                    <span className="text-xs font-semibold text-[#2f4a63] dark:text-slate-400 text-center leading-tight">
                       {item.name}
                     </span>
                   </div>
@@ -818,51 +898,55 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* 5. 3 Langkah Mudah */}
+        {/* 5. Alur Kerja Operasional (3 Langkah Nyata) */}
         <section id="cara-kerja" className="scroll-mt-20 py-20 sm:py-24 px-4 sm:px-6">
           <div className="max-w-6xl mx-auto space-y-12">
             <div className="text-center max-w-2xl mx-auto space-y-3">
-              <p className="text-xs font-bold uppercase tracking-wider text-[#2563EB]">
-                Alur Cepat
+              <p className="text-xs font-bold uppercase tracking-wider text-[#5b91a3] dark:text-[#cfeae0]">
+                Alur Operasional Nyata
               </p>
-              <h2 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] text-slate-900 dark:text-slate-100">
-                Mulai Operasional dalam 3 Langkah
+              <h2 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] text-[#131b2b] dark:text-slate-100">
+                Dari Meja Pelanggan hingga Layar Dapur dalam 3 Langkah
               </h2>
+              <p className="text-sm sm:text-base text-[#2f4a63] dark:text-slate-400">
+                Setiap pesanan mengalir otomatis tanpa perlu salin manual antar
+                perangkat.
+              </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               {[
                 {
                   step: "01",
-                  title: "Input Menu & Varian",
-                  desc: "Upload foto menu, atur harga reguler & ojol, serta tambahkan pilihan varian suhu, level pedas, atau add-on.",
-                  mockup: <StepInputMenuMini />,
-                },
-                {
-                  step: "02",
-                  title: "Cetak QR Meja",
-                  desc: "Generate QR Code otomatis untuk setiap nomor meja atau counter kasir dalam format PNG siap cetak.",
+                  title: "Pelanggan Scan & Order",
+                  desc: "Pelanggan scan QR di meja, pilih menu & varian, lalu konfirmasi pembayaran QRIS atau tunai langsung dari HP.",
                   mockup: <StepPrintQrMini />,
                 },
                 {
+                  step: "02",
+                  title: "Kasir POS Terima & Proses",
+                  desc: "Order masuk otomatis ke layar kasir POS lengkap dengan nomor meja, tipe pesanan, maupun input pesanan Ojol.",
+                  mockup: <PosCashierMockup />,
+                },
+                {
                   step: "03",
-                  title: "Terima Order & Pantau Omzet",
-                  desc: "Pelanggan scan dan bayar QRIS. Order langsung masuk dapur, stok terpotong, omzet tercatat rapi.",
-                  mockup: <StepMonitorSalesMini />,
+                  title: "Layar Dapur Mulai Masak",
+                  desc: "Notifikasi berbunyi real-time di layar dapur, tim langsung menyiapkan pesanan, stok bahan baku terpotong otomatis.",
+                  mockup: <LiveKitchenMockup />,
                 },
               ].map((item) => (
                 <div
                   key={item.step}
-                  className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-6 flex flex-col justify-between gap-5"
+                  className="rounded-2xl border border-[#2f4a63]/15 dark:border-[#2f4a63] bg-white dark:bg-[#131b2b] p-6 flex flex-col justify-between gap-5 shadow-sm"
                 >
                   <div className="space-y-2">
-                    <span className="inline-block font-mono tabular-nums text-xs font-bold text-[#2563EB] bg-blue-50 dark:bg-blue-950/60 px-2.5 py-1 rounded-md">
+                    <span className="inline-block font-mono tabular-nums text-xs font-bold text-[#131b2b] dark:text-[#cfeae0] bg-[#cfeae0] dark:bg-[#2f4a63] px-2.5 py-1 rounded-md">
                       Langkah {item.step}
                     </span>
-                    <h3 className="text-lg font-bold tracking-[-0.02em] text-slate-900 dark:text-slate-100">
+                    <h3 className="text-lg font-bold tracking-[-0.02em] text-[#131b2b] dark:text-slate-100">
                       {item.title}
                     </h3>
-                    <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                    <p className="text-sm text-[#2f4a63] dark:text-slate-400 leading-relaxed">
                       {item.desc}
                     </p>
                   </div>
