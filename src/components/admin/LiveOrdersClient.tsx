@@ -313,24 +313,24 @@ export function LiveOrdersClient({
   };
 
   return (
-    <div className="space-y-6 [@media(orientation:landscape)_and_(max-height:540px)]:space-y-2.5">
+    <div className="space-y-6 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:space-y-2.5">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 [@media(orientation:landscape)_and_(max-height:540px)]:gap-1.5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:gap-1.5">
         <div>
-          <h1 className="text-2xl [@media(orientation:landscape)_and_(max-height:540px)]:text-base font-extrabold tracking-[-0.03em] text-slate-900 dark:text-slate-100 flex items-center gap-2">
-            <BellRing className="w-6 h-6 [@media(orientation:landscape)_and_(max-height:540px)]:w-4 [@media(orientation:landscape)_and_(max-height:540px)]:h-4 text-[#2563EB]" />
+          <h1 className="text-2xl [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-base font-extrabold tracking-[-0.03em] text-slate-900 dark:text-slate-100 flex items-center gap-2">
+            <BellRing className="w-6 h-6 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:w-4 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:h-4 text-[#2563EB]" />
             <span>Pesanan Live &amp; Dapur</span>
           </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 [@media(orientation:landscape)_and_(max-height:540px)]:hidden">
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:hidden">
             Pantau pesanan masuk secara real-time, proses dapur, dan cetak struk 58mm.
           </p>
         </div>
 
-        <div className="flex items-center gap-2 [@media(orientation:landscape)_and_(max-height:540px)]:gap-1.5 flex-wrap">
+        <div className="flex items-center gap-2 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:gap-1.5 flex-wrap">
           <button
             type="button"
             onClick={handleToggleSound}
-            className={`px-3.5 py-2 [@media(orientation:landscape)_and_(max-height:540px)]:px-2.5 [@media(orientation:landscape)_and_(max-height:540px)]:py-1 [@media(orientation:landscape)_and_(max-height:540px)]:text-[11px] rounded-xl text-xs font-semibold border flex items-center gap-1.5 transition ${
+            className={`px-3.5 py-2 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:px-2.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:py-1 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-[11px] rounded-xl text-xs font-semibold border flex items-center gap-1.5 transition ${
               autoplayBlocked
                 ? "bg-amber-50 dark:bg-amber-950/50 border-amber-200 dark:border-amber-900/60 text-amber-700 dark:text-amber-300"
                 : soundEnabled
@@ -353,7 +353,7 @@ export function LiveOrdersClient({
           <button
             type="button"
             onClick={toggleWakeLock}
-            className={`px-3.5 py-2 [@media(orientation:landscape)_and_(max-height:540px)]:px-2.5 [@media(orientation:landscape)_and_(max-height:540px)]:py-1 [@media(orientation:landscape)_and_(max-height:540px)]:text-[11px] rounded-xl text-xs font-semibold border flex items-center gap-1.5 transition ${
+            className={`px-3.5 py-2 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:px-2.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:py-1 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-[11px] rounded-xl text-xs font-semibold border flex items-center gap-1.5 transition ${
               wakeLockActive
                 ? "bg-[#2563EB] border-[#2563EB] text-white"
                 : "bg-white dark:bg-[#111827] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
@@ -391,7 +391,7 @@ export function LiveOrdersClient({
             key={tab.key}
             type="button"
             onClick={() => setActiveTab(tab.key)}
-            className={`px-4 py-2 [@media(orientation:landscape)_and_(max-height:540px)]:px-3 [@media(orientation:landscape)_and_(max-height:540px)]:py-1.5 [@media(orientation:landscape)_and_(max-height:540px)]:text-[11px] rounded-xl text-xs font-semibold whitespace-nowrap transition ${
+            className={`px-4 py-2 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:px-3 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:py-1.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-[11px] rounded-xl text-xs font-semibold whitespace-nowrap transition ${
               activeTab === tab.key
                 ? "bg-[#2563EB] text-white"
                 : "bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
@@ -408,7 +408,7 @@ export function LiveOrdersClient({
           Tidak ada pesanan pada tab ini.
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 [@media(orientation:landscape)_and_(max-height:540px)]:grid-cols-2 gap-4 [@media(orientation:landscape)_and_(max-height:540px)]:gap-2.5">
+        <div className="grid grid-cols-1 md:grid-cols-2 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:grid-cols-2 gap-4 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:gap-2.5">
           {currentList.map((order) => {
             const nextAction = nextActionFor(order.order_status);
             const isPendingCash =
@@ -422,10 +422,10 @@ export function LiveOrdersClient({
             return (
               <div
                 key={order.id}
-                className="bg-white dark:bg-[#111827] rounded-2xl [@media(orientation:landscape)_and_(max-height:540px)]:rounded-xl border border-slate-200 dark:border-slate-800 flex flex-col justify-between overflow-hidden"
+                className="bg-white dark:bg-[#111827] rounded-2xl [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:rounded-xl border border-slate-200 dark:border-slate-800 flex flex-col justify-between overflow-hidden"
               >
                 {/* Card header strip */}
-                <div className="bg-[#0F172A] text-white px-4 py-2.5 [@media(orientation:landscape)_and_(max-height:540px)]:px-3 [@media(orientation:landscape)_and_(max-height:540px)]:py-1.5 flex items-center justify-between gap-2">
+                <div className="bg-[#0F172A] text-white px-4 py-2.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:px-3 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:py-1.5 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-sm font-mono font-bold tabular-nums tracking-tight">
                       {order.order_number}
@@ -456,7 +456,7 @@ export function LiveOrdersClient({
                   </span>
                 </div>
 
-                <div className="p-4 [@media(orientation:landscape)_and_(max-height:540px)]:p-2.5 space-y-3 [@media(orientation:landscape)_and_(max-height:540px)]:space-y-2 flex-1">
+                <div className="p-4 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:p-2.5 space-y-3 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:space-y-2 flex-1">
                   <p className="text-xs text-slate-500 dark:text-slate-400">
                     {order.customer_name || "Pelanggan"} •{" "}
                     {new Date(order.created_at).toLocaleTimeString("id-ID", {
@@ -466,7 +466,7 @@ export function LiveOrdersClient({
                   </p>
 
                   {/* Items */}
-                  <div className="border-t border-b border-slate-200 dark:border-slate-800 py-3 [@media(orientation:landscape)_and_(max-height:540px)]:py-1.5 space-y-2 [@media(orientation:landscape)_and_(max-height:540px)]:space-y-1">
+                  <div className="border-t border-b border-slate-200 dark:border-slate-800 py-3 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:py-1.5 space-y-2 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:space-y-1">
                     {(order.order_items || []).map((item) => (
                       <div
                         key={item.id}
@@ -517,13 +517,13 @@ export function LiveOrdersClient({
                 </div>
 
                 {/* Actions */}
-                <div className="flex flex-wrap items-center gap-2 [@media(orientation:landscape)_and_(max-height:540px)]:gap-1.5 px-4 pb-4 [@media(orientation:landscape)_and_(max-height:540px)]:px-2.5 [@media(orientation:landscape)_and_(max-height:540px)]:pb-2.5">
+                <div className="flex flex-wrap items-center gap-2 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:gap-1.5 px-4 pb-4 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:px-2.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:pb-2.5">
                   {isPendingCash && (
                     <button
                       type="button"
                       disabled={processingId === order.id}
                       onClick={() => handleAcceptCash(order)}
-                      className="flex-1 py-2.5 [@media(orientation:landscape)_and_(max-height:540px)]:py-1.5 px-4 [@media(orientation:landscape)_and_(max-height:540px)]:px-3 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold flex items-center justify-center gap-1.5 disabled:opacity-60 transition"
+                      className="flex-1 py-2.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:py-1.5 px-4 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:px-3 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold flex items-center justify-center gap-1.5 disabled:opacity-60 transition"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       <span>Terima Tunai &amp; Proses</span>
@@ -535,7 +535,7 @@ export function LiveOrdersClient({
                       type="button"
                       disabled={processingId === order.id}
                       onClick={() => handleUpdateStatus(order, nextAction.next)}
-                      className="flex-1 py-2.5 [@media(orientation:landscape)_and_(max-height:540px)]:py-1.5 px-4 [@media(orientation:landscape)_and_(max-height:540px)]:px-3 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold disabled:opacity-60 transition"
+                      className="flex-1 py-2.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:py-1.5 px-4 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:px-3 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold disabled:opacity-60 transition"
                     >
                       {nextAction.label}
                     </button>
@@ -544,7 +544,7 @@ export function LiveOrdersClient({
                   <button
                     type="button"
                     onClick={() => setPrintOrder(order)}
-                    className="py-2.5 [@media(orientation:landscape)_and_(max-height:540px)]:py-1.5 px-3.5 [@media(orientation:landscape)_and_(max-height:540px)]:px-2.5 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-[#F8FAFC] dark:hover:bg-[#090D16] flex items-center gap-1.5 transition"
+                    className="py-2.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:py-1.5 px-3.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:px-2.5 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-[#F8FAFC] dark:hover:bg-[#090D16] flex items-center gap-1.5 transition"
                   >
                     <Printer className="w-3.5 h-3.5" />
                     <span>Cetak</span>
