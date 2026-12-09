@@ -130,11 +130,11 @@ export function MenuDetailModal({
       aria-label={menu.name}
     >
       <div
-        className="w-full max-w-md bg-white dark:bg-[#111827] rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 max-h-[85dvh] sm:max-h-[88vh] flex flex-col overflow-hidden shadow-2xl"
+        className="w-full max-w-md [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:max-w-lg bg-white dark:bg-[#111827] rounded-2xl sm:rounded-3xl [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:rounded-xl border border-slate-200 dark:border-slate-800 max-h-[85dvh] sm:max-h-[88vh] [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:max-h-[94dvh] flex flex-col overflow-hidden shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Image */}
-        <div className="relative w-full h-36 sm:h-44 bg-[#F8FAFC] dark:bg-[#090D16] overflow-hidden shrink-0">
+        <div className="relative w-full h-36 sm:h-44 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:h-24 bg-[#F8FAFC] dark:bg-[#090D16] overflow-hidden shrink-0">
           {showImage && menu.image_url ? (
             <img
               src={menu.image_url}

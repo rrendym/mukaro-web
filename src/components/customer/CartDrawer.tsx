@@ -328,14 +328,14 @@ export function CartDrawer({
   if (qrisScreen) {
     return createPortal(
       <div
-        className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 backdrop-blur-[2px] p-3 sm:p-4"
+        className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 backdrop-blur-[2px] p-3 sm:p-4 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:p-1.5"
         onClick={onClose}
         role="dialog"
         aria-modal="true"
         aria-label="Pembayaran QRIS"
       >
         <div
-          className="w-full max-w-md max-h-[88dvh] overflow-y-auto bg-white dark:bg-[#111827] rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 p-6 text-center space-y-4 shadow-2xl"
+          className="w-full max-w-md [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:max-w-lg max-h-[88dvh] [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:max-h-[94dvh] overflow-y-auto bg-white dark:bg-[#111827] rounded-2xl sm:rounded-3xl [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:rounded-xl border border-slate-200 dark:border-slate-800 p-6 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:p-3.5 text-center space-y-4 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:space-y-2.5 shadow-2xl"
           onClick={(e) => e.stopPropagation()}
         >
           <div className="flex items-center justify-between">
@@ -391,18 +391,18 @@ export function CartDrawer({
             </div>
           ) : (
             <div className="space-y-4">
-              <div className="p-4 rounded-2xl bg-[#F8FAFC] dark:bg-white border border-slate-200 inline-block mx-auto">
+              <div className="p-4 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:p-2.5 rounded-2xl bg-[#F8FAFC] dark:bg-white border border-slate-200 inline-block mx-auto">
                 {qrisScreen.staticQrisUrl ? (
                   <img
                     src={qrisScreen.staticQrisUrl}
                     alt="QRIS Statis Toko"
-                    className="w-56 h-56 object-contain mx-auto rounded-xl"
+                    className="w-56 h-56 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:w-32 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:h-32 object-contain mx-auto rounded-xl"
                   />
                 ) : qrisScreen.demoQrDataUrl ? (
                   <img
                     src={qrisScreen.demoQrDataUrl}
                     alt="QRIS Demo"
-                    className="w-52 h-52 object-contain mx-auto rounded-xl"
+                    className="w-52 h-52 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:w-32 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:h-32 object-contain mx-auto rounded-xl"
                   />
                 ) : null}
               </div>
@@ -441,30 +441,30 @@ export function CartDrawer({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 backdrop-blur-[2px] p-3 sm:p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 backdrop-blur-[2px] p-3 sm:p-4 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:p-1.5"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label="Ringkasan Pesanan"
     >
       <div
-        className="w-full max-w-lg bg-white dark:bg-[#111827] rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 max-h-[88dvh] flex flex-col overflow-hidden shadow-2xl"
+        className="w-full max-w-lg [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:max-w-2xl bg-white dark:bg-[#111827] rounded-2xl sm:rounded-3xl [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:rounded-xl border border-slate-200 dark:border-slate-800 max-h-[88dvh] [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:max-h-[94dvh] flex flex-col overflow-hidden shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
+        <div className="px-5 py-4 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:px-3.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:py-2 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
           <div>
-            <h2 className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-slate-100">
+            <h2 className="text-lg [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-sm font-extrabold tracking-tight text-slate-900 dark:text-slate-100">
               Ringkasan Pesanan
             </h2>
-            <p className="text-xs text-neutral-500 dark:text-slate-400 font-mono tabular-nums">
+            <p className="text-xs [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-[11px] text-neutral-500 dark:text-slate-400 font-mono tabular-nums">
               {tableLabel ? tableLabel : "Order Counter"} • {cart.length} item
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-[#F8FAFC] dark:bg-[#090D16] flex items-center justify-center text-neutral-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 transition"
+            className="w-8 h-8 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:w-7 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:h-7 rounded-full bg-[#F8FAFC] dark:bg-[#090D16] flex items-center justify-center text-neutral-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 transition"
           >
             <X className="w-4 h-4" />
           </button>
@@ -474,7 +474,7 @@ export function CartDrawer({
         <form
           id="checkout-form"
           onSubmit={handleCheckout}
-          className="flex-1 min-h-0 overflow-y-auto p-5 space-y-4"
+          className="flex-1 min-h-0 overflow-y-auto p-5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:p-3 space-y-4 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:space-y-2.5"
         >
           {cart.length === 0 ? (
             <div className="py-12 text-center text-neutral-400 dark:text-slate-500 text-sm">
@@ -519,14 +519,14 @@ export function CartDrawer({
               </div>
 
               {/* Cart Items */}
-              <div className="space-y-3">
+              <div className="space-y-3 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:space-y-1.5">
                 {cart.map((item) => (
                   <div
                     key={item.cartKey}
-                    className="flex items-start justify-between gap-3 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#F8FAFC]/70 dark:bg-[#090D16]"
+                    className="flex items-start justify-between gap-3 p-3 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:p-2 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:rounded-xl rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#F8FAFC]/70 dark:bg-[#090D16]"
                   >
                     <div className="flex-1 min-w-0">
-                      <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">
+                      <h4 className="text-sm [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-xs font-bold text-slate-900 dark:text-slate-100 truncate">
                         {item.menu.name}
                       </h4>
                       {item.selectedVariants.length > 0 && (
@@ -580,7 +580,7 @@ export function CartDrawer({
               </div>
 
               {/* Customer Info */}
-              <div className="space-y-2.5 pt-1">
+              <div className="space-y-2.5 pt-1 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:grid [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:grid-cols-2 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:gap-2 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:space-y-0">
                 <div>
                   <label className="block text-xs font-bold text-slate-900 dark:text-slate-100 mb-1">
                     Nama Pemesan *
@@ -591,7 +591,7 @@ export function CartDrawer({
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
                     placeholder="Masukkan nama Anda"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#090D16] text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] transition"
+                    className="w-full px-3.5 py-2.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:px-2.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:py-1.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#090D16] text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] transition"
                   />
                 </div>
 
@@ -606,12 +606,12 @@ export function CartDrawer({
                       value={tableNumber}
                       onChange={(e) => setTableNumber(e.target.value)}
                       placeholder="Contoh: 04"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#090D16] text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] transition"
+                      className="w-full px-3.5 py-2.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:px-2.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:py-1.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#090D16] text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] transition"
                     />
                   </div>
                 )}
 
-                <div>
+                <div className="[@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:col-span-2">
                   <label className="block text-xs font-bold text-slate-900 dark:text-slate-100 mb-1">
                     Catatan Pesanan (Opsional)
                   </label>
@@ -620,7 +620,7 @@ export function CartDrawer({
                     value={orderNotes}
                     onChange={(e) => setOrderNotes(e.target.value)}
                     placeholder="Catatan tambahan untuk dapur/kasir..."
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#090D16] text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] transition"
+                    className="w-full px-3.5 py-2.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:px-2.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:py-1.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#090D16] text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] transition"
                   />
                 </div>
               </div>
@@ -764,7 +764,7 @@ export function CartDrawer({
 
         {/* Footer */}
         {cart.length > 0 && (
-          <div className="p-4 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] shrink-0 space-y-2">
+          <div className="p-4 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:p-2.5 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] shrink-0 space-y-2">
             {!store.is_open && (
               <p className="text-center text-xs font-bold text-rose-600 dark:text-rose-400">
                 Toko sedang tutup. Checkout dinonaktifkan sementara.
@@ -774,7 +774,7 @@ export function CartDrawer({
               type="submit"
               form="checkout-form"
               disabled={submitting || !store.is_open}
-              className="w-full py-3.5 px-5 rounded-full text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md transition active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full py-3.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:py-2 px-5 rounded-full text-white font-bold text-sm [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-xs flex items-center justify-center gap-2 shadow-md transition active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
               style={{ backgroundColor: store.accent_color }}
             >
               {submitting && <Loader2 className="w-4 h-4 animate-spin" />}

@@ -546,7 +546,7 @@ export function CustomerMenuClient({
     <div className="min-h-screen bg-[linear-gradient(180deg,#E0F2FE_0%,#F0F9FF_38%,#FFFFFF_100%)] dark:bg-none dark:bg-[#090D16] text-slate-900 dark:text-slate-100 flex flex-col transition-colors">
       {/* Compact Sticky Header */}
       <header className="sticky top-0 z-30 bg-white/85 dark:bg-[#111827]/90 backdrop-blur-md border-b border-sky-200/70 dark:border-slate-800">
-        <div className="customer-sticky-header-inner max-w-5xl mx-auto px-3 sm:px-5 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
+        <div className="customer-sticky-header-inner max-w-5xl mx-auto px-3 sm:px-5 h-14 sm:h-16 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:h-11 flex items-center justify-between gap-2 sm:gap-3">
           {/* Left: Store Identity */}
           <div className="flex items-center gap-2.5 min-w-0">
             {store.logo_url ? (
@@ -681,7 +681,7 @@ export function CustomerMenuClient({
               {posters.map((posterUrl, idx) => (
                 <div
                   key={`${posterUrl}-${idx}`}
-                  className="w-full shrink-0 aspect-[16/7] sm:aspect-[16/6] max-h-[260px] bg-slate-100 dark:bg-[#111827]"
+                  className="w-full shrink-0 aspect-[16/7] sm:aspect-[16/6] max-h-[260px] [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:max-h-[120px] bg-slate-100 dark:bg-[#111827]"
                 >
                   <img
                     src={posterUrl}
@@ -788,7 +788,7 @@ export function CustomerMenuClient({
                   className="flex flex-col items-center gap-1.5 shrink-0 min-w-[64px] sm:min-w-[72px] group"
                 >
                   <div
-                    className={`w-13 h-13 sm:w-14 sm:h-14 rounded-full overflow-hidden bg-white dark:bg-[#111827] border transition ${
+                    className={`w-13 h-13 sm:w-14 sm:h-14 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:w-10 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:h-10 rounded-full overflow-hidden bg-white dark:bg-[#111827] border transition ${
                       isSelected
                         ? "ring-2 ring-offset-2 ring-offset-[#F0F9FF] dark:ring-offset-[#090D16] border-transparent shadow-sm"
                         : "border-slate-200 dark:border-slate-800 group-hover:border-[#2563EB]/40"
@@ -837,7 +837,7 @@ export function CustomerMenuClient({
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:grid-cols-4 gap-3 sm:gap-4 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:gap-2">
               {filteredMenus.map((menu) => {
                 const outOfStock = isMenuOutOfStock(menu);
                 const disabled = outOfStock || !store.is_open;
@@ -855,7 +855,7 @@ export function CustomerMenuClient({
                     }`}
                   >
                     {/* 1:1 Photo */}
-                    <div className="relative aspect-square bg-slate-100 dark:bg-[#090D16] overflow-hidden">
+                    <div className="relative aspect-square [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:aspect-[16/10] bg-slate-100 dark:bg-[#090D16] overflow-hidden">
                       {displayImage.src ? (
                         <img
                           src={displayImage.src}
@@ -895,21 +895,21 @@ export function CustomerMenuClient({
                     </div>
 
                     {/* Card Details */}
-                    <div className="p-3 flex-1 flex flex-col justify-between gap-2">
+                    <div className="p-3 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:p-2 flex-1 flex flex-col justify-between gap-2 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:gap-1">
                       <div>
-                        <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 leading-snug line-clamp-1">
+                        <h3 className="text-xs sm:text-sm [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-[11px] font-bold text-slate-900 dark:text-slate-100 leading-snug line-clamp-1">
                           {menu.name}
                         </h3>
                         {menu.description && (
-                          <p className="text-[11px] sm:text-xs text-neutral-500 dark:text-slate-400 mt-1 line-clamp-2 leading-relaxed">
+                          <p className="text-[11px] sm:text-xs text-neutral-500 dark:text-slate-400 mt-1 line-clamp-2 leading-relaxed [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:hidden">
                             {menu.description}
                           </p>
                         )}
                       </div>
 
-                      <div className="space-y-1 pt-1">
+                      <div className="space-y-1 pt-1 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:pt-0">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-slate-100 font-mono tabular-nums">
+                          <span className="text-xs sm:text-sm [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-[11px] font-extrabold text-slate-900 dark:text-slate-100 font-mono tabular-nums">
                             {formatRupiah(Number(menu.price))}
                           </span>
                           <button
@@ -920,7 +920,7 @@ export function CustomerMenuClient({
                               if (!disabled) setActiveMenu(menu);
                             }}
                             aria-label={`Tambah ${menu.name}`}
-                            className="w-8 h-8 rounded-full text-white flex items-center justify-center transition active:scale-90 disabled:bg-neutral-300 dark:disabled:bg-slate-700 disabled:text-neutral-500 dark:disabled:text-slate-400 disabled:cursor-not-allowed shrink-0"
+                            className="w-8 h-8 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:w-6 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:h-6 rounded-full text-white flex items-center justify-center transition active:scale-90 disabled:bg-neutral-300 dark:disabled:bg-slate-700 disabled:text-neutral-500 dark:disabled:text-slate-400 disabled:cursor-not-allowed shrink-0"
                             style={
                               !disabled
                                 ? { backgroundColor: accentColor }
@@ -962,7 +962,7 @@ export function CustomerMenuClient({
       {isClient &&
         createPortal(
           <div className="fixed bottom-0 inset-x-0 z-40 bg-white/85 dark:bg-[#111827]/85 backdrop-blur-md border-t border-sky-200/70 dark:border-slate-800 shadow-[0_-4px_24px_rgba(15,23,42,0.08)] pb-[env(safe-area-inset-bottom,0px)]">
-            <div className="max-w-5xl mx-auto px-2.5 sm:px-5 py-2.5 flex items-center justify-between gap-1.5 sm:gap-2">
+            <div className="max-w-5xl mx-auto px-2.5 sm:px-5 py-2.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:py-1.5 flex items-center justify-between gap-1.5 sm:gap-2">
               <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                 {/* Pesanan Saya Button with Small Processing Dot (no count number) */}
                 <button
