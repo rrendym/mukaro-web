@@ -17,56 +17,10 @@ import { Order, OrderStatus, Store } from "@/types/database";
 import { formatRupiah } from "@/lib/format";
 import { createClient } from "@/lib/supabase/client";
 import { deductOrderStock, restoreOrderStock } from "@/lib/stock";
-
-const NEW_ORDER_SOUND_PATH = "/sounds/new-order.mp3";
-
-function playNewOrderSound(onAutoplayBlocked?: () => void) {
-  try {
-    const audio = new Audio(NEW_ORDER_SOUND_PATH);
-    audio.play().catch((err: unknown) => {
-      if (err instanceof DOMException && err.name === "NotAllowedError") {
-        onAutoplayBlocked?.();
-        return;
-      }
-      playDingSound();
-    });
-  } catch {
-    playDingSound();
-  }
-}
-
-function playDingSound() {
-  try {
-    const AudioCtx =
-      window.AudioContext ||
-      (window as unknown as { webkitAudioContext: typeof AudioContext })
-        .webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-
-    // Two-tone pleasant bell chime
-    const playTone = (freq: number, startOffset: number, duration: number) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(freq, ctx.currentTime + startOffset);
-      gain.gain.setValueAtTime(0.25, ctx.currentTime + startOffset);
-      gain.gain.exponentialRampToValueAtTime(
-        0.001,
-        ctx.currentTime + startOffset + duration
-      );
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(ctx.currentTime + startOffset);
-      osc.stop(ctx.currentTime + startOffset + duration);
-    };
-
-    playTone(880, 0, 0.35);
-    playTone(1174.66, 0.14, 0.55);
-  } catch {
-    // Ignore autoplay restriction errors
-  }
-}
+import {
+  playOrderNotificationSound,
+  resolveStoreOrderSoundUrl,
+} from "@/lib/order-sound";
 
 type OrderTab = "pending_cash" | "active" | "ready" | "history";
 
@@ -89,6 +43,11 @@ export function LiveOrdersClient({
 
   // Autoplay permission detection
   const [autoplayBlocked, setAutoplayBlocked] = useState(false);
+  const storeRef = useRef(store);
+
+  useEffect(() => {
+    storeRef.current = store;
+  }, [store]);
 
   const handleToggleSound = () => {
     const next = autoplayBlocked ? true : !soundEnabled;
@@ -96,7 +55,9 @@ export function LiveOrdersClient({
     setSoundEnabled(next);
     setAutoplayBlocked(false);
     if (next) {
-      playNewOrderSound(() => setAutoplayBlocked(true));
+      playOrderNotificationSound(resolveStoreOrderSoundUrl(storeRef.current), () =>
+        setAutoplayBlocked(true)
+      );
     }
   };
 
@@ -147,7 +108,10 @@ export function LiveOrdersClient({
               (full.payment_status === "paid" || full.payment_method === "cash")
             ) {
               playedOrderIdsRef.current.add(full.id);
-              playNewOrderSound(() => setAutoplayBlocked(true));
+              playOrderNotificationSound(
+                resolveStoreOrderSoundUrl(storeRef.current),
+                () => setAutoplayBlocked(true)
+              );
             }
           }
         }
@@ -174,7 +138,10 @@ export function LiveOrdersClient({
                 full.payment_status === "paid"
               ) {
                 playedOrderIdsRef.current.add(full.id);
-                playNewOrderSound(() => setAutoplayBlocked(true));
+                playOrderNotificationSound(
+                  resolveStoreOrderSoundUrl(storeRef.current),
+                  () => setAutoplayBlocked(true)
+                );
               }
               return prev.map((o) => (o.id === full.id ? full : o));
             });

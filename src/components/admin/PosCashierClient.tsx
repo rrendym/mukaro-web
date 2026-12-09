@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import {
@@ -17,11 +17,14 @@ import {
   Printer,
   UserCheck,
   UtensilsCrossed,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import {
   CartItem,
   Category,
   Menu,
+  Order,
   OrderSource,
   SelectedVariant,
   Store,
@@ -29,6 +32,10 @@ import {
 import { formatRupiah, generateOrderNumber } from "@/lib/format";
 import { createClient } from "@/lib/supabase/client";
 import { deductOrderStock } from "@/lib/stock";
+import {
+  playOrderNotificationSound,
+  resolveStoreOrderSoundUrl,
+} from "@/lib/order-sound";
 import { MenuDetailModal } from "@/components/customer/MenuDetailModal";
 import { SplitBillModal } from "@/components/admin/SplitBillModal";
 
@@ -85,6 +92,89 @@ export function PosCashierClient({
     grandTotal: number;
   } | null>(null);
   const [showReceiptModal, setShowReceiptModal] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [autoplayBlocked, setAutoplayBlocked] = useState(false);
+  const soundEnabledRef = useRef(true);
+  const playedOrderIdsRef = useRef<Set<string>>(new Set());
+  const storeRef = useRef(store);
+
+  useEffect(() => {
+    storeRef.current = store;
+  }, [store]);
+
+  useEffect(() => {
+    const supabase = createClient();
+    const channel = supabase
+      .channel(`pos-orders-${store.id}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "orders",
+          filter: `store_id=eq.${store.id}`,
+        },
+        (payload) => {
+          const newOrder = payload.new as Order;
+          if (
+            newOrder.order_source === "qr_customer" &&
+            (newOrder.payment_status === "paid" ||
+              newOrder.payment_method === "cash") &&
+            soundEnabledRef.current &&
+            !playedOrderIdsRef.current.has(newOrder.id)
+          ) {
+            playedOrderIdsRef.current.add(newOrder.id);
+            playOrderNotificationSound(
+              resolveStoreOrderSoundUrl(storeRef.current),
+              () => setAutoplayBlocked(true)
+            );
+          }
+        }
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "orders",
+          filter: `store_id=eq.${store.id}`,
+        },
+        (payload) => {
+          const updated = payload.new as Order;
+          const oldOrder = payload.old as Partial<Order> | undefined;
+          if (
+            updated.order_source === "qr_customer" &&
+            updated.payment_status === "paid" &&
+            oldOrder?.payment_status !== "paid" &&
+            soundEnabledRef.current &&
+            !playedOrderIdsRef.current.has(updated.id)
+          ) {
+            playedOrderIdsRef.current.add(updated.id);
+            playOrderNotificationSound(
+              resolveStoreOrderSoundUrl(storeRef.current),
+              () => setAutoplayBlocked(true)
+            );
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [store.id]);
+
+  const handleToggleSound = () => {
+    const next = autoplayBlocked ? true : !soundEnabled;
+    soundEnabledRef.current = next;
+    setSoundEnabled(next);
+    setAutoplayBlocked(false);
+    if (next) {
+      playOrderNotificationSound(resolveStoreOrderSoundUrl(storeRef.current), () =>
+        setAutoplayBlocked(true)
+      );
+    }
+  };
 
   const staffOptions = useMemo(() => {
     const base = Array.isArray(store.staff_list) ? store.staff_list : [];
@@ -327,37 +417,62 @@ export function PosCashierClient({
           </p>
         </div>
 
-        {/* Quick Switch Kasir On-Duty */}
-        <div className="flex items-center gap-2 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 w-fit">
-          <UserCheck className="w-4 h-4 text-[#2563EB] shrink-0" />
-          <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 shrink-0">
-            Kasir On-Duty:
-          </span>
-          {staffOptions.length > 0 ? (
-            <select
-              value={activeCashier}
-              onChange={(e) => handleSwitchCashier(e.target.value)}
-              className="text-xs font-bold text-slate-900 dark:text-slate-100 bg-transparent focus:outline-none cursor-pointer"
-            >
-              <option value="" className="dark:bg-[#111827]">
-                Pilih Kasir
-              </option>
-              {staffOptions.map((st) => (
-                <option key={st} value={st} className="dark:bg-[#111827]">
-                  {st}
+        {/* Quick Switch Kasir On-Duty & Notification Sound Toggle */}
+        <div className="flex items-center gap-2 flex-wrap">
+          <button
+            type="button"
+            onClick={handleToggleSound}
+            className={`px-3 py-2 rounded-xl text-xs font-semibold border flex items-center gap-1.5 transition ${
+              autoplayBlocked
+                ? "bg-amber-50 dark:bg-amber-950/50 border-amber-200 dark:border-amber-900/60 text-amber-700 dark:text-amber-300"
+                : soundEnabled
+                  ? "bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-900/60 text-emerald-700 dark:text-emerald-300"
+                  : "bg-white dark:bg-[#111827] border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400"
+            }`}
+          >
+            {soundEnabled && !autoplayBlocked ? (
+              <Volume2 className="w-3.5 h-3.5" />
+            ) : (
+              <VolumeX className="w-3.5 h-3.5" />
+            )}
+            <span>
+              {autoplayBlocked
+                ? "Aktifkan Suara"
+                : `Suara: ${soundEnabled ? "Aktif" : "Mati"}`}
+            </span>
+          </button>
+
+          <div className="flex items-center gap-2 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 w-fit">
+            <UserCheck className="w-4 h-4 text-[#2563EB] shrink-0" />
+            <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 shrink-0">
+              Kasir On-Duty:
+            </span>
+            {staffOptions.length > 0 ? (
+              <select
+                value={activeCashier}
+                onChange={(e) => handleSwitchCashier(e.target.value)}
+                className="text-xs font-bold text-slate-900 dark:text-slate-100 bg-transparent focus:outline-none cursor-pointer"
+              >
+                <option value="" className="dark:bg-[#111827]">
+                  Pilih Kasir
                 </option>
-              ))}
-            </select>
-          ) : (
-            <input
-              type="text"
-              value={activeCashier}
-              onChange={(e) => setActiveCashier(e.target.value)}
-              onBlur={(e) => handleSwitchCashier(e.target.value)}
-              placeholder="Nama kasir..."
-              className="w-28 text-xs font-bold text-slate-900 dark:text-slate-100 bg-transparent focus:outline-none"
-            />
-          )}
+                {staffOptions.map((st) => (
+                  <option key={st} value={st} className="dark:bg-[#111827]">
+                    {st}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <input
+                type="text"
+                value={activeCashier}
+                onChange={(e) => setActiveCashier(e.target.value)}
+                onBlur={(e) => handleSwitchCashier(e.target.value)}
+                placeholder="Nama kasir..."
+                className="w-28 text-xs font-bold text-slate-900 dark:text-slate-100 bg-transparent focus:outline-none"
+              />
+            )}
+          </div>
         </div>
 
         {/* Mobile pane switcher */}

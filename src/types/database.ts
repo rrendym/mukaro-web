@@ -65,6 +65,7 @@ export interface Store {
   midtrans_server_key: string | null;
   midtrans_client_key: string | null;
   static_qris_url: string | null;
+  order_sound_url?: string | null;
   subscription_status: SubscriptionStatus;
   plan_tier?: PlanTier | null;
   max_outlets?: number | null;
