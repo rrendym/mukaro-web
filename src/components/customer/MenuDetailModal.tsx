@@ -26,6 +26,9 @@ export function MenuDetailModal({
   onClose,
   onAddToCart,
 }: MenuDetailModalProps) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const showImage = Boolean(menu.image_url && failedSrc !== menu.image_url);
+
   // Initialize required variant groups with their first option
   const initialSelections = useMemo(() => {
     const map: Record<string, SelectedVariant[]> = {};
@@ -131,12 +134,13 @@ export function MenuDetailModal({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Image */}
-        <div className="relative w-full h-32 sm:h-40 bg-[#F8FAFC] dark:bg-[#090D16] overflow-hidden shrink-0">
-          {menu.image_url ? (
+        <div className="relative w-full h-36 sm:h-44 bg-[#F8FAFC] dark:bg-[#090D16] overflow-hidden shrink-0">
+          {showImage && menu.image_url ? (
             <img
               src={menu.image_url}
               alt={menu.name}
-              className="w-full h-full object-contain rounded-xl p-2"
+              onError={() => setFailedSrc(menu.image_url ?? null)}
+              className="w-full h-full object-cover"
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center text-neutral-400 dark:text-slate-500 text-sm">

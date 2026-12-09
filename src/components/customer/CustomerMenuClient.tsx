@@ -30,6 +30,7 @@ import {
 } from "@/types/database";
 import { buildWhatsAppUrl, formatRupiah } from "@/lib/format";
 import { normalizePromoPosters } from "@/lib/promo-settings";
+import { isDemoStoreRecord } from "@/lib/subscription";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { MenuDetailModal } from "./MenuDetailModal";
@@ -60,6 +61,93 @@ const IN_PROGRESS_STATUSES = new Set<OrderStatus>([
   "packing",
   "ready",
 ]);
+
+function getDemoMenuImageFallback(
+  menuName: string,
+  categoryName?: string
+): string {
+  const haystack = `${menuName} ${categoryName ?? ""}`.toLowerCase();
+
+  if (
+    haystack.includes("kopi") ||
+    haystack.includes("coffee") ||
+    haystack.includes("espresso") ||
+    haystack.includes("americano") ||
+    haystack.includes("latte") ||
+    haystack.includes("cappuccino") ||
+    haystack.includes("mocha")
+  ) {
+    return "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=600&q=80";
+  }
+  if (
+    haystack.includes("matcha") ||
+    haystack.includes("teh") ||
+    haystack.includes("tea") ||
+    haystack.includes("boba")
+  ) {
+    return "https://images.unsplash.com/photo-1515823064-d6e0c04616a7?auto=format&fit=crop&w=600&q=80";
+  }
+  if (
+    haystack.includes("jus") ||
+    haystack.includes("juice") ||
+    haystack.includes("smoothie") ||
+    haystack.includes("lemon") ||
+    haystack.includes("jeruk") ||
+    haystack.includes("soda") ||
+    haystack.includes("minuman") ||
+    haystack.includes("drink")
+  ) {
+    return "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=600&q=80";
+  }
+  if (
+    haystack.includes("croissant") ||
+    haystack.includes("roti") ||
+    haystack.includes("toast") ||
+    haystack.includes("pastry") ||
+    haystack.includes("cake") ||
+    haystack.includes("brownie") ||
+    haystack.includes("dessert")
+  ) {
+    return "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=600&q=80";
+  }
+  if (
+    haystack.includes("kentang") ||
+    haystack.includes("fries") ||
+    haystack.includes("pisang") ||
+    haystack.includes("dimsum") ||
+    haystack.includes("camilan") ||
+    haystack.includes("snack")
+  ) {
+    return "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=600&q=80";
+  }
+  if (
+    haystack.includes("mie") ||
+    haystack.includes("bakmi") ||
+    haystack.includes("ramen") ||
+    haystack.includes("pasta")
+  ) {
+    return "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=600&q=80";
+  }
+  if (
+    haystack.includes("burger") ||
+    haystack.includes("sandwich")
+  ) {
+    return "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80";
+  }
+  if (
+    haystack.includes("ayam") ||
+    haystack.includes("nasi") ||
+    haystack.includes("soto") ||
+    haystack.includes("sate") ||
+    haystack.includes("rice") ||
+    haystack.includes("bowl") ||
+    haystack.includes("makanan")
+  ) {
+    return "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80";
+  }
+
+  return "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=600&q=80";
+}
 
 function getOrderStatusLabel(status?: OrderStatus): {
   label: string;
@@ -120,7 +208,38 @@ export function CustomerMenuClient({
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>("all");
   const [activeMenu, setActiveMenu] = useState<Menu | null>(null);
+  const [failedImageKeys, setFailedImageKeys] = useState<Record<string, boolean>>({});
   const [cart, setCart] = useState<CartItem[]>([]);
+
+  const isDemoStore = useMemo(() => isDemoStoreRecord(store), [store]);
+
+  const categoryNameById = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const cat of categories) {
+      map.set(cat.id, cat.name);
+    }
+    return map;
+  }, [categories]);
+
+  const getDisplayMenuImage = (menu: Menu): { src: string | null; errorKey: string } => {
+    const primaryKey = `primary:${menu.id}`;
+    if (menu.image_url && !failedImageKeys[primaryKey]) {
+      return { src: menu.image_url, errorKey: primaryKey };
+    }
+    if (isDemoStore) {
+      const demoKey = `demo:${menu.id}`;
+      if (!failedImageKeys[demoKey]) {
+        return {
+          src: getDemoMenuImageFallback(
+            menu.name,
+            menu.category_id ? categoryNameById.get(menu.category_id) : undefined
+          ),
+          errorKey: demoKey,
+        };
+      }
+    }
+    return { src: null, errorKey: primaryKey };
+  };
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isOrderStatusOpen, setIsOrderStatusOpen] = useState(false);
 
@@ -722,6 +841,7 @@ export function CustomerMenuClient({
               {filteredMenus.map((menu) => {
                 const outOfStock = isMenuOutOfStock(menu);
                 const disabled = outOfStock || !store.is_open;
+                const displayImage = getDisplayMenuImage(menu);
                 return (
                   <div
                     key={menu.id}
@@ -736,10 +856,18 @@ export function CustomerMenuClient({
                   >
                     {/* 1:1 Photo */}
                     <div className="relative aspect-square bg-slate-100 dark:bg-[#090D16] overflow-hidden">
-                      {menu.image_url ? (
+                      {displayImage.src ? (
                         <img
-                          src={menu.image_url}
+                          src={displayImage.src}
                           alt={menu.name}
+                          loading="lazy"
+                          onError={() =>
+                            setFailedImageKeys((prev) =>
+                              prev[displayImage.errorKey]
+                                ? prev
+                                : { ...prev, [displayImage.errorKey]: true }
+                            )
+                          }
                           className="w-full h-full object-cover transition-transform duration-300 hover:scale-[1.03]"
                         />
                       ) : (
@@ -916,7 +1044,10 @@ export function CustomerMenuClient({
       {/* Menu Detail Modal */}
       {activeMenu && (
         <MenuDetailModal
-          menu={activeMenu}
+          menu={{
+            ...activeMenu,
+            image_url: getDisplayMenuImage(activeMenu).src,
+          }}
           accentColor={accentColor}
           isStoreOpen={store.is_open}
           onClose={() => setActiveMenu(null)}

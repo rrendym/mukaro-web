@@ -349,11 +349,11 @@ export default function LandingPage() {
   };
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[linear-gradient(180deg,#cfeae0_0%,#edf7f3_28%,#ffffff_62%,#ffffff_100%)] dark:bg-none dark:bg-[#131b2b] text-[#131b2b] dark:text-slate-100 flex flex-col">
+    <div className="min-h-screen overflow-x-clip bg-[linear-gradient(180deg,#cfeae0_0%,#edf7f3_28%,#ffffff_62%,#ffffff_100%)] dark:bg-none dark:bg-[#131b2b] text-[#131b2b] dark:text-slate-100 flex flex-col">
       {/* 1. Minimalist Sticky Navbar */}
       <header
         ref={headerRef}
-        className="animate-nav-enter sticky top-0 z-40 bg-white/90 dark:bg-[#131b2b]/90 backdrop-blur-md border-b border-[#2f4a63]/15 dark:border-[#2f4a63]/60"
+        className="animate-nav-enter sticky top-0 z-40 bg-white/95 dark:bg-[#131b2b]/95 backdrop-blur-md shadow-xs border-b border-[#2f4a63]/15 dark:border-[#2f4a63]/60"
       >
         {/* Desktop (lg+): 3-column grid for balanced alignment */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 hidden lg:grid lg:grid-cols-[1fr_auto_1fr] items-center gap-4">
