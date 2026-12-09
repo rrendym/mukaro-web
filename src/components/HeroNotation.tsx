@@ -7,13 +7,13 @@ interface HeroNotationProps {
   children: React.ReactNode;
 }
 
-const LIGHT_HIGHLIGHT = "rgba(37, 99, 235, 0.22)";
-const DARK_HIGHLIGHT = "rgba(59, 130, 246, 0.38)";
+const LIGHT_STROKE = "#2563EB";
+const DARK_STROKE = "#60A5FA";
 
-function getHighlightColor(): string {
+function getStrokeColor(): string {
   return document.documentElement.classList.contains("dark")
-    ? DARK_HIGHLIGHT
-    : LIGHT_HIGHLIGHT;
+    ? DARK_STROKE
+    : LIGHT_STROKE;
 }
 
 export function HeroNotation({ children }: HeroNotationProps) {
@@ -28,10 +28,12 @@ export function HeroNotation({ children }: HeroNotationProps) {
     ).matches;
 
     const annotation = annotate(el, {
-      type: "highlight",
-      color: getHighlightColor(),
+      type: "underline",
+      color: getStrokeColor(),
+      strokeWidth: 3.5,
+      padding: 3,
       multiline: true,
-      iterations: 1,
+      iterations: 2,
       animate: !prefersReducedMotion,
       animationDuration: 900,
     });
@@ -41,7 +43,7 @@ export function HeroNotation({ children }: HeroNotationProps) {
     }, 250);
 
     const observer = new MutationObserver(() => {
-      annotation.color = getHighlightColor();
+      annotation.color = getStrokeColor();
     });
     observer.observe(document.documentElement, {
       attributes: true,

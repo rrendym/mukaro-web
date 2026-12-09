@@ -3,6 +3,8 @@
 import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
   ArrowRight,
   Check,
@@ -112,6 +114,9 @@ export default function LandingPage() {
   );
   const headerRef = useRef<HTMLElement>(null);
   const scrollTimerRef = useRef<number | undefined>(undefined);
+  const stepsSectionRef = useRef<HTMLElement>(null);
+  const stepsViewportRef = useRef<HTMLDivElement>(null);
+  const stepsTrackRef = useRef<HTMLDivElement>(null);
   const isClient = useSyncExternalStore(
     () => () => {},
     () => true,
@@ -157,6 +162,41 @@ export default function LandingPage() {
       if (scrollTimerRef.current !== undefined) {
         window.clearTimeout(scrollTimerRef.current);
       }
+    };
+  }, []);
+
+  useEffect(() => {
+    const section = stepsSectionRef.current;
+    const viewport = stepsViewportRef.current;
+    const track = stepsTrackRef.current;
+    if (!section || !viewport || !track) return;
+
+    gsap.registerPlugin(ScrollTrigger);
+    const mm = gsap.matchMedia();
+
+    mm.add(
+      "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
+      () => {
+        const getScrollDistance = () =>
+          Math.max(0, track.scrollWidth - viewport.clientWidth);
+        if (getScrollDistance() <= 0) return;
+
+        gsap.to(track, {
+          x: () => -getScrollDistance(),
+          ease: "none",
+          scrollTrigger: {
+            trigger: section,
+            start: "top 65%",
+            end: "bottom 35%",
+            scrub: 1,
+            invalidateOnRefresh: true,
+          },
+        });
+      }
+    );
+
+    return () => {
+      mm.revert();
     };
   }, []);
 
@@ -821,7 +861,11 @@ export default function LandingPage() {
         </section>
 
         {/* 5. 3 Langkah Mudah */}
-        <section id="cara-kerja" className="scroll-mt-20 py-20 sm:py-24 px-4 sm:px-6">
+        <section
+          id="cara-kerja"
+          ref={stepsSectionRef}
+          className="scroll-mt-20 py-20 sm:py-24 px-4 sm:px-6 overflow-x-clip"
+        >
           <div className="max-w-6xl mx-auto space-y-12">
             <div className="text-center max-w-2xl mx-auto space-y-3">
               <p className="text-xs font-bold uppercase tracking-wider text-[#2563EB]">
@@ -832,31 +876,35 @@ export default function LandingPage() {
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {[
-                {
-                  step: "01",
-                  title: "Input Menu & Varian",
-                  desc: "Upload foto menu, atur harga reguler & ojol, serta tambahkan pilihan varian suhu, level pedas, atau add-on.",
-                  mockup: <StepInputMenuMini />,
-                },
-                {
-                  step: "02",
-                  title: "Cetak QR Meja",
-                  desc: "Generate QR Code otomatis untuk setiap nomor meja atau counter kasir dalam format PNG siap cetak.",
-                  mockup: <StepPrintQrMini />,
-                },
-                {
-                  step: "03",
-                  title: "Terima Order & Pantau Omzet",
-                  desc: "Pelanggan scan dan bayar QRIS. Order langsung masuk dapur, stok terpotong, omzet tercatat rapi.",
-                  mockup: <StepMonitorSalesMini />,
-                },
-              ].map((item) => (
-                <div
-                  key={item.step}
-                  className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-6 flex flex-col justify-between gap-5"
-                >
+            <div ref={stepsViewportRef} className="lg:overflow-hidden">
+              <div
+                ref={stepsTrackRef}
+                className="grid grid-cols-1 md:grid-cols-3 gap-6 motion-safe:lg:flex motion-safe:lg:flex-nowrap motion-safe:lg:w-max motion-safe:lg:gap-8"
+              >
+                {[
+                  {
+                    step: "01",
+                    title: "Input Menu & Varian",
+                    desc: "Upload foto menu, atur harga reguler & ojol, serta tambahkan pilihan varian suhu, level pedas, atau add-on.",
+                    mockup: <StepInputMenuMini />,
+                  },
+                  {
+                    step: "02",
+                    title: "Cetak QR Meja",
+                    desc: "Generate QR Code otomatis untuk setiap nomor meja atau counter kasir dalam format PNG siap cetak.",
+                    mockup: <StepPrintQrMini />,
+                  },
+                  {
+                    step: "03",
+                    title: "Terima Order & Pantau Omzet",
+                    desc: "Pelanggan scan dan bayar QRIS. Order langsung masuk dapur, stok terpotong, omzet tercatat rapi.",
+                    mockup: <StepMonitorSalesMini />,
+                  },
+                ].map((item) => (
+                  <div
+                    key={item.step}
+                    className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-6 flex flex-col justify-between gap-5 motion-safe:lg:w-[460px] motion-safe:lg:shrink-0"
+                  >
                   <div className="space-y-2">
                     <span className="inline-block font-mono tabular-nums text-xs font-bold text-[#2563EB] bg-blue-50 dark:bg-blue-950/60 px-2.5 py-1 rounded-md">
                       Langkah {item.step}
@@ -871,6 +919,7 @@ export default function LandingPage() {
                   {item.mockup}
                 </div>
               ))}
+              </div>
             </div>
           </div>
         </section>
