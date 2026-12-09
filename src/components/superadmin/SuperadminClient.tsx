@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ShieldCheck,
@@ -45,6 +45,7 @@ import {
   DEFAULT_AFFILIATE_SETTINGS,
 } from "@/lib/affiliate-settings";
 import { AffiliateManagementPanel } from "./AffiliateManagementPanel";
+import { SuperadminAnalyticsPanel } from "./SuperadminAnalyticsPanel";
 import {
   AffiliateBillingCycle,
   calculateAffiliateCommission,
@@ -129,7 +130,64 @@ export function SuperadminClient({
     useState<AffiliateProfile[]>(initialProfiles);
   const [commissions, setCommissions] =
     useState<AffiliateCommission[]>(initialCommissions);
-  const [nowMs] = useState(() => Date.now());
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  const [refreshingStores, setRefreshingStores] = useState(false);
+  const [lastSyncedAt, setLastSyncedAt] = useState(() =>
+    new Date().toLocaleTimeString("id-ID", {
+      timeZone: "Asia/Jakarta",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    })
+  );
+
+  const refreshStoresFromServer = useCallback(async () => {
+    setRefreshingStores(true);
+    try {
+      const supabase = createClient();
+      const { data } = await supabase
+        .from("stores")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (data) {
+        setStores(data as Store[]);
+      }
+      setNowMs(Date.now());
+      setLastSyncedAt(
+        new Date().toLocaleTimeString("id-ID", {
+          timeZone: "Asia/Jakarta",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        })
+      );
+    } finally {
+      setRefreshingStores(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    const supabase = createClient();
+    const channel = supabase
+      .channel("superadmin-stores-realtime")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "stores" },
+        () => {
+          void refreshStoresFromServer();
+        }
+      )
+      .subscribe();
+
+    const pollTimer = window.setInterval(() => {
+      void refreshStoresFromServer();
+    }, 30000);
+
+    return () => {
+      window.clearInterval(pollTimer);
+      void supabase.removeChannel(channel);
+    };
+  }, [refreshStoresFromServer]);
 
   // Promo & Popup CMS State
   const [promoConfig, setPromoConfig] =
@@ -169,6 +227,9 @@ export function SuperadminClient({
       const ownerEmail = primaryStore.owner_id
         ? ownerEmails[primaryStore.owner_id] || ""
         : "";
+      const isInternalAccount =
+        Boolean(adminEmail.trim()) &&
+        ownerEmail.trim().toLowerCase() === adminEmail.trim().toLowerCase();
       const isDemoTenant = groupStores.some((st) =>
         isDemoStoreRecord(st, ownerEmail)
       );
@@ -185,9 +246,10 @@ export function SuperadminClient({
         isExpired,
         isExpiringSoon,
         isDemoTenant,
+        isInternalAccount,
       };
     });
-  }, [stores, menuCounts, orderCounts, ownerEmails, nowMs]);
+  }, [stores, menuCounts, orderCounts, ownerEmails, adminEmail, nowMs]);
 
   const profileMap = useMemo(() => {
     const m = new Map<string, AffiliateProfile>();
@@ -197,14 +259,14 @@ export function SuperadminClient({
     return m;
   }, [profiles]);
 
-  // SaaS Financial KPIs: strictly exclude demo, trial, and expired accounts
+  // SaaS Financial KPIs: strictly exclude demo, internal, trial, and expired accounts
   const saasKpis = useMemo(() => {
     let mrr = 0;
     let activePaidCount = 0;
     let trialCount = 0;
 
     for (const g of ownerGroups) {
-      if (g.isDemoTenant || g.isExpired) continue;
+      if (g.isDemoTenant || g.isInternalAccount || g.isExpired) continue;
       if (g.primaryStore.subscription_status === "active") {
         activePaidCount += 1;
         const plan = (g.primaryStore.plan_tier || "pro") as PlanTier;
@@ -710,6 +772,18 @@ export function SuperadminClient({
 
         {activeTab === "tenants" && (
           <div className="space-y-4">
+            {/* Trend Chart, Real Revenue Breakdown & Real-Time Registration Log */}
+            <SuperadminAnalyticsPanel
+              stores={stores}
+              ownerGroups={ownerGroups}
+              ownerEmails={ownerEmails}
+              adminEmail={adminEmail}
+              nowMs={nowMs}
+              refreshing={refreshingStores}
+              lastSyncedAt={lastSyncedAt}
+              onRefresh={refreshStoresFromServer}
+            />
+
             {/* Quick Filter Tabs + Search & Dropdown Filters */}
             <div className="space-y-3">
               <div className="flex flex-wrap items-center gap-2">
