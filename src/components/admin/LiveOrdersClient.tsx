@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import {
   BellRing,
   Volume2,
+  VolumeX,
   Monitor,
   Printer,
   CheckCircle2,
@@ -16,6 +17,23 @@ import { Order, OrderStatus, Store } from "@/types/database";
 import { formatRupiah } from "@/lib/format";
 import { createClient } from "@/lib/supabase/client";
 import { deductOrderStock, restoreOrderStock } from "@/lib/stock";
+
+const NEW_ORDER_SOUND_PATH = "/sounds/new-order.mp3";
+
+function playNewOrderSound(onAutoplayBlocked?: () => void) {
+  try {
+    const audio = new Audio(NEW_ORDER_SOUND_PATH);
+    audio.play().catch((err: unknown) => {
+      if (err instanceof DOMException && err.name === "NotAllowedError") {
+        onAutoplayBlocked?.();
+        return;
+      }
+      playDingSound();
+    });
+  } catch {
+    playDingSound();
+  }
+}
 
 function playDingSound() {
   try {
@@ -62,35 +80,23 @@ export function LiveOrdersClient({
   const [orders, setOrders] = useState<Order[]>(initialOrders);
   const [activeTab, setActiveTab] = useState<OrderTab>("active");
   const [soundEnabled, setSoundEnabled] = useState(true);
+  const soundEnabledRef = useRef(true);
+  const playedOrderIdsRef = useRef<Set<string>>(
+    new Set(initialOrders.map((o) => o.id))
+  );
   const [wakeLockActive, setWakeLockActive] = useState(false);
   const wakeLockRef = useRef<{ release: () => Promise<void> } | null>(null);
 
-  // Repeating order alarm + autoplay detection
-  const [alarmMuted, setAlarmMuted] = useState(false);
+  // Autoplay permission detection
   const [autoplayBlocked, setAutoplayBlocked] = useState(false);
-  const ringCountRef = useRef(0);
 
-  const tryPlayAlarm = async (): Promise<boolean> => {
-    try {
-      const AudioCtx =
-        window.AudioContext ||
-        (window as unknown as { webkitAudioContext: typeof AudioContext })
-          .webkitAudioContext;
-      if (!AudioCtx) return false;
-      const ctx = new AudioCtx();
-      if (ctx.state === "suspended") {
-        await ctx.resume().catch(() => {});
-      }
-      if (ctx.state === "suspended") {
-        setAutoplayBlocked(true);
-        return false;
-      }
-      setAutoplayBlocked(false);
-      playDingSound();
-      return true;
-    } catch {
-      setAutoplayBlocked(true);
-      return false;
+  const handleToggleSound = () => {
+    const next = autoplayBlocked ? true : !soundEnabled;
+    soundEnabledRef.current = next;
+    setSoundEnabled(next);
+    setAutoplayBlocked(false);
+    if (next) {
+      playNewOrderSound(() => setAutoplayBlocked(true));
     }
   };
 
@@ -136,10 +142,12 @@ export function LiveOrdersClient({
               return [full, ...prev];
             });
             if (
-              soundEnabled &&
+              soundEnabledRef.current &&
+              !playedOrderIdsRef.current.has(full.id) &&
               (full.payment_status === "paid" || full.payment_method === "cash")
             ) {
-              playDingSound();
+              playedOrderIdsRef.current.add(full.id);
+              playNewOrderSound(() => setAutoplayBlocked(true));
             }
           }
         }
@@ -159,12 +167,14 @@ export function LiveOrdersClient({
             setOrders((prev) => {
               const prevOrder = prev.find((o) => o.id === full.id);
               if (
-                soundEnabled &&
+                soundEnabledRef.current &&
+                !playedOrderIdsRef.current.has(full.id) &&
                 prevOrder &&
                 prevOrder.payment_status !== "paid" &&
                 full.payment_status === "paid"
               ) {
-                playDingSound();
+                playedOrderIdsRef.current.add(full.id);
+                playNewOrderSound(() => setAutoplayBlocked(true));
               }
               return prev.map((o) => (o.id === full.id ? full : o));
             });
@@ -176,7 +186,7 @@ export function LiveOrdersClient({
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [store.id, soundEnabled]);
+  }, [store.id]);
 
   const toggleWakeLock = async () => {
     if (wakeLockActive && wakeLockRef.current) {
@@ -219,32 +229,6 @@ export function LiveOrdersClient({
     );
     return { pendingCash, active, ready, history };
   }, [orders]);
-
-  const unacknowledgedCount = useMemo(
-    () =>
-      categorized.pendingCash.length +
-      categorized.active.filter((o) => o.order_status === "queued").length,
-    [categorized]
-  );
-
-  // Repeating alarm while there are queued / pending_cash orders
-  useEffect(() => {
-    if (!soundEnabled || alarmMuted || unacknowledgedCount === 0) {
-      ringCountRef.current = 0;
-      return;
-    }
-
-    const interval = setInterval(() => {
-      if (ringCountRef.current >= 24) {
-        clearInterval(interval);
-        return;
-      }
-      ringCountRef.current += 1;
-      void tryPlayAlarm();
-    }, 4500);
-
-    return () => clearInterval(interval);
-  }, [soundEnabled, alarmMuted, unacknowledgedCount]);
 
   const currentList =
     activeTab === "pending_cash"
@@ -376,40 +360,22 @@ export function LiveOrdersClient({
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          {unacknowledgedCount > 0 && soundEnabled && (
-            <button
-              type="button"
-              onClick={() => setAlarmMuted((m) => !m)}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold border flex items-center gap-1.5 transition ${
-                alarmMuted
-                  ? "bg-amber-50 dark:bg-amber-950/50 border-amber-200 dark:border-amber-900/60 text-amber-700 dark:text-amber-300"
-                  : "bg-rose-50 dark:bg-rose-950/50 border-rose-200 dark:border-rose-900/60 text-rose-700 dark:text-rose-300 animate-pulse"
-              }`}
-            >
-              <BellRing className="w-3.5 h-3.5" />
-              <span>
-                {alarmMuted
-                  ? "Alarm Dijeda"
-                  : `Order Baru (${unacknowledgedCount}) • Hentikan Alarm`}
-              </span>
-            </button>
-          )}
-
           <button
             type="button"
-            onClick={() => {
-              const next = !soundEnabled;
-              setSoundEnabled(next);
-              setAlarmMuted(false);
-              if (next) void tryPlayAlarm();
-            }}
+            onClick={handleToggleSound}
             className={`px-3.5 py-2 rounded-xl text-xs font-semibold border flex items-center gap-1.5 transition ${
-              soundEnabled
-                ? "bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-900/60 text-emerald-700 dark:text-emerald-300"
-                : "bg-white dark:bg-[#111827] border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400"
+              autoplayBlocked
+                ? "bg-amber-50 dark:bg-amber-950/50 border-amber-200 dark:border-amber-900/60 text-amber-700 dark:text-amber-300"
+                : soundEnabled
+                  ? "bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-900/60 text-emerald-700 dark:text-emerald-300"
+                  : "bg-white dark:bg-[#111827] border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400"
             }`}
           >
-            <Volume2 className="w-3.5 h-3.5" />
+            {soundEnabled && !autoplayBlocked ? (
+              <Volume2 className="w-3.5 h-3.5" />
+            ) : (
+              <VolumeX className="w-3.5 h-3.5" />
+            )}
             <span>
               {autoplayBlocked
                 ? "Klik untuk Aktifkan Suara"
