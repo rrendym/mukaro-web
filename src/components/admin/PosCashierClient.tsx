@@ -405,24 +405,24 @@ export function PosCashierClient({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 [@media(orientation:landscape)_and_(max-height:540px)]:space-y-2">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 [@media(orientation:landscape)_and_(max-height:540px)]:gap-1.5">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-[-0.03em] text-slate-900 dark:text-slate-100">
+          <h1 className="text-2xl [@media(orientation:landscape)_and_(max-height:540px)]:text-base font-extrabold tracking-[-0.03em] text-slate-900 dark:text-slate-100">
             Kasir POS &amp; Channel Ojol
           </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 [@media(orientation:landscape)_and_(max-height:540px)]:hidden">
             Input pesanan walk-in atau GoFood/GrabFood/ShopeeFood dengan harga otomatis.
           </p>
         </div>
 
         {/* Quick Switch Kasir On-Duty & Notification Sound Toggle */}
-        <div className="flex items-center gap-2 flex-wrap">
+        <div className="flex items-center gap-2 [@media(orientation:landscape)_and_(max-height:540px)]:gap-1.5 flex-wrap">
           <button
             type="button"
             onClick={handleToggleSound}
-            className={`px-3 py-2 rounded-xl text-xs font-semibold border flex items-center gap-1.5 transition ${
+            className={`px-3 py-2 [@media(orientation:landscape)_and_(max-height:540px)]:px-2.5 [@media(orientation:landscape)_and_(max-height:540px)]:py-1 [@media(orientation:landscape)_and_(max-height:540px)]:text-[11px] rounded-xl text-xs font-semibold border flex items-center gap-1.5 transition ${
               autoplayBlocked
                 ? "bg-amber-50 dark:bg-amber-950/50 border-amber-200 dark:border-amber-900/60 text-amber-700 dark:text-amber-300"
                 : soundEnabled
@@ -442,7 +442,7 @@ export function PosCashierClient({
             </span>
           </button>
 
-          <div className="flex items-center gap-2 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 w-fit">
+          <div className="flex items-center gap-2 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 [@media(orientation:landscape)_and_(max-height:540px)]:px-2.5 [@media(orientation:landscape)_and_(max-height:540px)]:py-1 w-fit">
             <UserCheck className="w-4 h-4 text-[#2563EB] shrink-0" />
             <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 shrink-0">
               Kasir On-Duty:
@@ -476,11 +476,11 @@ export function PosCashierClient({
         </div>
 
         {/* Mobile pane switcher */}
-        <div className="lg:hidden grid grid-cols-2 gap-1 p-1 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl">
+        <div className="lg:hidden grid grid-cols-2 gap-1 p-1 [@media(orientation:landscape)_and_(max-height:540px)]:p-0.5 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl [@media(orientation:landscape)_and_(max-height:540px)]:rounded-xl">
           <button
             type="button"
             onClick={() => setMobilePane("menu")}
-            className={`py-2 px-4 rounded-xl text-xs font-semibold transition ${
+            className={`py-2 [@media(orientation:landscape)_and_(max-height:540px)]:py-1 px-4 rounded-xl [@media(orientation:landscape)_and_(max-height:540px)]:rounded-lg text-xs [@media(orientation:landscape)_and_(max-height:540px)]:text-[11px] font-semibold transition ${
               mobilePane === "menu"
                 ? "bg-[#2563EB] text-white"
                 : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:text-slate-100"
@@ -491,7 +491,7 @@ export function PosCashierClient({
           <button
             type="button"
             onClick={() => setMobilePane("cart")}
-            className={`py-2 px-4 rounded-xl text-xs font-semibold transition ${
+            className={`py-2 [@media(orientation:landscape)_and_(max-height:540px)]:py-1 px-4 rounded-xl [@media(orientation:landscape)_and_(max-height:540px)]:rounded-lg text-xs [@media(orientation:landscape)_and_(max-height:540px)]:text-[11px] font-semibold transition ${
               mobilePane === "cart"
                 ? "bg-[#2563EB] text-white"
                 : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:text-slate-100"
@@ -761,18 +761,18 @@ export function PosCashierClient({
 
         {/* RIGHT: Menu Grid */}
         <div
-          className={`lg:col-span-7 space-y-4 ${
+          className={`lg:col-span-7 space-y-4 [@media(orientation:landscape)_and_(max-height:540px)]:space-y-2 ${
             mobilePane === "menu" ? "block" : "hidden lg:block"
           }`}
         >
           {/* Order Source Selector */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-4 [@media(orientation:landscape)_and_(max-height:540px)]:grid-cols-4 gap-2 [@media(orientation:landscape)_and_(max-height:540px)]:gap-1.5">
             {ORDER_SOURCES.map((src) => (
               <button
                 key={src.key}
                 type="button"
                 onClick={() => setOrderSource(src.key)}
-                className={`py-2.5 px-3 rounded-xl border text-xs font-semibold transition ${
+                className={`py-2.5 px-3 [@media(orientation:landscape)_and_(max-height:540px)]:py-1 [@media(orientation:landscape)_and_(max-height:540px)]:px-2 [@media(orientation:landscape)_and_(max-height:540px)]:text-[11px] rounded-xl border text-xs font-semibold transition ${
                   orderSource === src.key
                     ? "bg-[#2563EB] text-white border-[#2563EB]"
                     : "bg-white dark:bg-[#111827] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-slate-300"
@@ -784,21 +784,21 @@ export function PosCashierClient({
           </div>
 
           {/* Search & Category Filter */}
-          <div className="flex flex-col sm:flex-row gap-2.5">
+          <div className="flex flex-col sm:flex-row [@media(orientation:landscape)_and_(max-height:540px)]:flex-row gap-2.5 [@media(orientation:landscape)_and_(max-height:540px)]:gap-1.5">
             <div className="relative flex-1">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 [@media(orientation:landscape)_and_(max-height:540px)]:left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Cari menu..."
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/15 transition"
+                className="w-full pl-10 [@media(orientation:landscape)_and_(max-height:540px)]:pl-8 pr-4 py-2.5 [@media(orientation:landscape)_and_(max-height:540px)]:py-1.5 rounded-xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 text-sm [@media(orientation:landscape)_and_(max-height:540px)]:text-xs focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/15 transition"
               />
             </div>
             <select
               value={catFilter}
               onChange={(e) => setCatFilter(e.target.value)}
-              className="px-4 py-2.5 rounded-xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 text-xs font-semibold focus:outline-none focus:border-[#2563EB]"
+              className="px-4 py-2.5 [@media(orientation:landscape)_and_(max-height:540px)]:px-2.5 [@media(orientation:landscape)_and_(max-height:540px)]:py-1.5 rounded-xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 text-xs [@media(orientation:landscape)_and_(max-height:540px)]:text-[11px] font-semibold focus:outline-none focus:border-[#2563EB]"
             >
               <option value="all">Semua Kategori</option>
               {categories.map((c) => (
@@ -810,7 +810,7 @@ export function PosCashierClient({
           </div>
 
           {/* Menu Grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 [@media(orientation:landscape)_and_(max-height:540px)]:grid-cols-4 gap-3 [@media(orientation:landscape)_and_(max-height:540px)]:gap-2">
             {filteredMenus.map((menu) => {
               const displayPrice = getEffectiveBasePrice(menu);
               const disabled = !menu.is_available;
@@ -832,7 +832,7 @@ export function PosCashierClient({
                       handleMenuClick(menu);
                     }
                   }}
-                  className={`relative bg-white dark:bg-[#111827] rounded-2xl p-3 border text-left flex flex-col justify-between gap-2.5 transition select-none ${
+                  className={`relative bg-white dark:bg-[#111827] rounded-2xl [@media(orientation:landscape)_and_(max-height:540px)]:rounded-xl p-3 [@media(orientation:landscape)_and_(max-height:540px)]:p-2 border text-left flex flex-col justify-between gap-2.5 [@media(orientation:landscape)_and_(max-height:540px)]:gap-1.5 transition select-none ${
                     qtyInCart > 0
                       ? "border-[#2563EB] ring-1 ring-[#2563EB]/20"
                       : "border-slate-200 dark:border-slate-800"
@@ -867,7 +867,7 @@ export function PosCashierClient({
                   )}
 
                   {/* Uniform Aspect Ratio Image */}
-                  <div className="aspect-[4/3] w-full rounded-xl overflow-hidden bg-slate-100 dark:bg-[#090D16] flex items-center justify-center">
+                  <div className="aspect-[4/3] [@media(orientation:landscape)_and_(max-height:540px)]:aspect-[16/9] w-full rounded-xl [@media(orientation:landscape)_and_(max-height:540px)]:rounded-lg overflow-hidden bg-slate-100 dark:bg-[#090D16] flex items-center justify-center">
                     {menu.image_url ? (
                       <img
                         src={menu.image_url}
@@ -880,7 +880,7 @@ export function PosCashierClient({
                   </div>
 
                   <div>
-                    <p className="text-xs font-bold text-slate-900 dark:text-slate-100 line-clamp-2">
+                    <p className="text-xs [@media(orientation:landscape)_and_(max-height:540px)]:text-[11px] [@media(orientation:landscape)_and_(max-height:540px)]:leading-tight font-bold text-slate-900 dark:text-slate-100 line-clamp-2 [@media(orientation:landscape)_and_(max-height:540px)]:line-clamp-1">
                       {menu.name}
                     </p>
                     {isOjol && menu.ojol_price != null && (
@@ -890,11 +890,11 @@ export function PosCashierClient({
                     )}
                   </div>
                   <div className="flex items-center justify-between pt-0.5">
-                    <span className="text-xs font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
+                    <span className="text-xs [@media(orientation:landscape)_and_(max-height:540px)]:text-[11px] font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
                       {formatRupiah(displayPrice)}
                     </span>
-                    <span className="w-7 h-7 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white flex items-center justify-center transition shrink-0">
-                      <Plus className="w-3.5 h-3.5" />
+                    <span className="w-7 h-7 [@media(orientation:landscape)_and_(max-height:540px)]:w-6 [@media(orientation:landscape)_and_(max-height:540px)]:h-6 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white flex items-center justify-center transition shrink-0">
+                      <Plus className="w-3.5 h-3.5 [@media(orientation:landscape)_and_(max-height:540px)]:w-3 [@media(orientation:landscape)_and_(max-height:540px)]:h-3" />
                     </span>
                   </div>
                 </div>
