@@ -52,7 +52,12 @@ import {
   isSelfReferralCommission,
   normalizeAffiliatePhone,
 } from "@/lib/affiliate";
-import { isDemoStoreRecord } from "@/lib/subscription";
+import {
+  resolveIsDemoOrInternalTenant,
+  TenantClassificationOverride,
+} from "@/lib/subscription";
+
+const TENANT_OVERRIDES_KEY = "superadmin_tenant_classifications";
 
 const PLAN_MRR_BY_CYCLE: Record<
   PlanTier,
@@ -97,6 +102,7 @@ export function SuperadminClient({
   menuCounts = {},
   orderCounts = {},
   ownerEmails = {},
+  initialTenantOverrides = {},
   initialPromoConfig = DEFAULT_LANDING_PROMO,
   initialAffiliateSettings = DEFAULT_AFFILIATE_SETTINGS,
   adminEmail,
@@ -107,10 +113,14 @@ export function SuperadminClient({
   menuCounts?: Record<string, number>;
   orderCounts?: Record<string, number>;
   ownerEmails?: Record<string, string>;
+  initialTenantOverrides?: Record<string, TenantClassificationOverride>;
   initialPromoConfig?: LandingPromoConfig;
   initialAffiliateSettings?: AffiliateSettingsConfig;
   adminEmail: string;
 }) {
+  const [tenantOverrides, setTenantOverrides] = useState<
+    Record<string, TenantClassificationOverride>
+  >(initialTenantOverrides);
   const [activeTab, setActiveTab] = useState<"tenants" | "affiliate" | "promo">(
     "tenants"
   );
@@ -227,12 +237,15 @@ export function SuperadminClient({
       const ownerEmail = primaryStore.owner_id
         ? ownerEmails[primaryStore.owner_id] || ""
         : "";
-      const isInternalAccount =
-        Boolean(adminEmail.trim()) &&
-        ownerEmail.trim().toLowerCase() === adminEmail.trim().toLowerCase();
-      const isDemoTenant = groupStores.some((st) =>
-        isDemoStoreRecord(st, ownerEmail)
+      const classifications = groupStores.map((st) =>
+        resolveIsDemoOrInternalTenant(st, {
+          ownerEmail,
+          adminEmail,
+          overrides: tenantOverrides,
+        })
       );
+      const isInternalAccount = classifications.some((c) => c.isInternal);
+      const isDemoTenant = classifications.some((c) => c.isDemo);
 
       return {
         groupKey,
@@ -249,7 +262,15 @@ export function SuperadminClient({
         isInternalAccount,
       };
     });
-  }, [stores, menuCounts, orderCounts, ownerEmails, adminEmail, nowMs]);
+  }, [
+    stores,
+    menuCounts,
+    orderCounts,
+    ownerEmails,
+    tenantOverrides,
+    adminEmail,
+    nowMs,
+  ]);
 
   const profileMap = useMemo(() => {
     const m = new Map<string, AffiliateProfile>();
@@ -590,6 +611,48 @@ export function SuperadminClient({
     setBusyId(null);
   };
 
+  const handleToggleTenantClassification = async (
+    groupStores: Store[],
+    currentlyDemoOrInternal: boolean
+  ) => {
+    const lead = groupStores[0];
+    const nextClassification: TenantClassificationOverride =
+      currentlyDemoOrInternal ? "real" : "demo";
+    const nextOverrides: Record<string, TenantClassificationOverride> = {
+      ...tenantOverrides,
+    };
+    for (const st of groupStores) {
+      nextOverrides[st.id] = nextClassification;
+    }
+
+    setBusyId(lead.id);
+    setError(null);
+    setSuccessMsg(null);
+    setTenantOverrides(nextOverrides);
+
+    const supabase = createClient();
+    const { error: upsertErr } = await supabase.from("app_settings").upsert(
+      {
+        key: TENANT_OVERRIDES_KEY,
+        value: nextOverrides,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "key" }
+    );
+
+    if (upsertErr) {
+      setTenantOverrides(tenantOverrides);
+      setError(upsertErr.message);
+    } else {
+      setSuccessMsg(
+        `${lead.name} ditandai sebagai akun ${
+          nextClassification === "real" ? "REAL" : "DEMO / TESTING"
+        }.`
+      );
+    }
+    setBusyId(null);
+  };
+
   const handleSavePromo = async (e: React.FormEvent) => {
     e.preventDefault();
     setSavingPromo(true);
@@ -777,6 +840,7 @@ export function SuperadminClient({
               stores={stores}
               ownerGroups={ownerGroups}
               ownerEmails={ownerEmails}
+              tenantOverrides={tenantOverrides}
               adminEmail={adminEmail}
               nowMs={nowMs}
               refreshing={refreshingStores}
@@ -913,6 +977,7 @@ export function SuperadminClient({
                     isExpired,
                     isExpiringSoon,
                     isDemoTenant,
+                    isInternalAccount,
                   }) => {
                     const currentMax = primaryStore.max_outlets || 1;
                     const expiredDateStr = new Date(
@@ -1047,6 +1112,28 @@ export function SuperadminClient({
                               <MessageCircle className="w-3.5 h-3.5" />
                               <span>Follow Up WA</span>
                             </a>
+
+                            {/* Quick Toggle Demo / Real */}
+                            <button
+                              type="button"
+                              disabled={busyId === primaryStore.id}
+                              onClick={() =>
+                                handleToggleTenantClassification(
+                                  groupStores,
+                                  isDemoTenant || isInternalAccount
+                                )
+                              }
+                              className={`px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+                                isDemoTenant || isInternalAccount
+                                  ? "bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 hover:bg-amber-100"
+                                  : "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100"
+                              }`}
+                              title="Ubah klasifikasi tenant antara Demo/Testing dan Real"
+                            >
+                              {isDemoTenant || isInternalAccount
+                                ? "Tandai Real"
+                                : "Tandai Demo"}
+                            </button>
 
                             {/* Plan Tier Switcher */}
                             <select

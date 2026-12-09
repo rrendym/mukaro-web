@@ -49,7 +49,10 @@ const DEMO_STORE_SLUGS = new Set([
   "demo-enterprise",
   "demo-enterprise-2",
   "demo-enterprise-3",
+  "resto",
 ]);
+
+export type TenantClassificationOverride = "demo" | "real";
 
 export function isDemoStoreSlug(slug: string): boolean {
   const normalized = slug.trim().toLowerCase();
@@ -57,7 +60,9 @@ export function isDemoStoreSlug(slug: string): boolean {
     DEMO_STORE_SLUGS.has(normalized) ||
     normalized.startsWith("demo-") ||
     normalized.endsWith("-demo") ||
-    normalized.includes("-demo-")
+    normalized.includes("-demo-") ||
+    normalized.startsWith("test-") ||
+    normalized.endsWith("-test")
   );
 }
 
@@ -71,7 +76,11 @@ export function isDemoStoreRecord(
   if (store.demo_last_reset_date) return true;
 
   const lowerName = (store.name || "").toLowerCase();
-  if (lowerName.includes("demo") || lowerName.includes("uji coba")) {
+  if (
+    lowerName.includes("demo") ||
+    lowerName.includes("uji coba") ||
+    lowerName.includes("testing")
+  ) {
     return true;
   }
 
@@ -81,6 +90,35 @@ export function isDemoStoreRecord(
   }
 
   return false;
+}
+
+export function resolveIsDemoOrInternalTenant(
+  store: Pick<Store, "id" | "slug" | "name"> & {
+    demo_last_reset_date?: string | null;
+  },
+  options?: {
+    ownerEmail?: string | null;
+    adminEmail?: string | null;
+    overrides?: Record<string, TenantClassificationOverride>;
+  }
+): { isDemo: boolean; isInternal: boolean } {
+  const ownerEmail = (options?.ownerEmail || "").trim().toLowerCase();
+  const adminEmail = (options?.adminEmail || "").trim().toLowerCase();
+  const isInternal = Boolean(adminEmail) && ownerEmail === adminEmail;
+
+  const override =
+    options?.overrides?.[store.id] ?? options?.overrides?.[store.slug];
+  if (override === "real") {
+    return { isDemo: false, isInternal: false };
+  }
+  if (override === "demo") {
+    return { isDemo: true, isInternal };
+  }
+
+  return {
+    isDemo: isDemoStoreRecord(store, ownerEmail),
+    isInternal,
+  };
 }
 
 /**

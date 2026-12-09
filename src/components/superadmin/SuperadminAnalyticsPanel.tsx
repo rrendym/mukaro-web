@@ -11,7 +11,10 @@ import {
 } from "lucide-react";
 import { PlanTier, Store } from "@/types/database";
 import { formatRupiah } from "@/lib/format";
-import { isDemoStoreRecord } from "@/lib/subscription";
+import {
+  resolveIsDemoOrInternalTenant,
+  TenantClassificationOverride,
+} from "@/lib/subscription";
 import { AffiliateBillingCycle } from "@/lib/affiliate";
 
 export interface SuperadminGroupSummary {
@@ -30,6 +33,7 @@ interface SuperadminAnalyticsPanelProps {
   stores: Store[];
   ownerGroups: SuperadminGroupSummary[];
   ownerEmails: Record<string, string>;
+  tenantOverrides: Record<string, TenantClassificationOverride>;
   adminEmail: string;
   nowMs: number;
   refreshing: boolean;
@@ -81,6 +85,7 @@ export function SuperadminAnalyticsPanel({
   stores,
   ownerGroups,
   ownerEmails,
+  tenantOverrides,
   adminEmail,
   nowMs,
   refreshing,
@@ -128,12 +133,13 @@ export function SuperadminAnalyticsPanel({
       if (!bucket) continue;
 
       const email = st.owner_id ? ownerEmails[st.owner_id] || "" : "";
-      const isInternal =
-        Boolean(normalizedAdminEmail) &&
-        email.trim().toLowerCase() === normalizedAdminEmail;
-      const isDemo = isDemoStoreRecord(st, email) || isInternal;
+      const { isDemo, isInternal } = resolveIsDemoOrInternalTenant(st, {
+        ownerEmail: email,
+        adminEmail: normalizedAdminEmail,
+        overrides: tenantOverrides,
+      });
 
-      if (isDemo) {
+      if (isDemo || isInternal) {
         bucket.demoReg += 1;
       } else {
         bucket.realReg += 1;
@@ -163,7 +169,7 @@ export function SuperadminAnalyticsPanel({
         realRevenue: val.realRevenue,
       };
     });
-  }, [stores, ownerGroups, ownerEmails, normalizedAdminEmail, nowMs]);
+  }, [stores, ownerGroups, ownerEmails, tenantOverrides, normalizedAdminEmail, nowMs]);
 
   const trendSummary = useMemo(() => {
     let realReg14 = 0;
@@ -238,10 +244,11 @@ export function SuperadminAnalyticsPanel({
     return sorted
       .map((st) => {
         const email = st.owner_id ? ownerEmails[st.owner_id] || "" : "";
-        const isInternal =
-          Boolean(normalizedAdminEmail) &&
-          email.trim().toLowerCase() === normalizedAdminEmail;
-        const isDemo = isDemoStoreRecord(st, email);
+        const { isDemo, isInternal } = resolveIsDemoOrInternalTenant(st, {
+          ownerEmail: email,
+          adminEmail: normalizedAdminEmail,
+          overrides: tenantOverrides,
+        });
         const expMs = new Date(st.expired_at).getTime();
         const isExpired =
           st.subscription_status === "expired" || expMs < nowMs;
@@ -257,7 +264,7 @@ export function SuperadminAnalyticsPanel({
         logFilter === "real_only" ? !item.isDemo && !item.isInternal : true
       )
       .slice(0, 20);
-  }, [stores, ownerEmails, normalizedAdminEmail, nowMs, logFilter]);
+  }, [stores, ownerEmails, tenantOverrides, normalizedAdminEmail, nowMs, logFilter]);
 
   const svgWidth = 560;
   const svgHeight = 164;

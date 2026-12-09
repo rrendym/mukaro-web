@@ -19,6 +19,9 @@ import {
   DEFAULT_AFFILIATE_SETTINGS,
   mergeAffiliateSettings,
 } from "@/lib/affiliate-settings";
+import type { TenantClassificationOverride } from "@/lib/subscription";
+
+const TENANT_OVERRIDES_KEY = "superadmin_tenant_classifications";
 
 export const dynamic = "force-dynamic";
 
@@ -57,6 +60,7 @@ export default async function SuperadminPage() {
     { data: ordersRows },
     { data: promoRow },
     { data: affiliateSettingsRow },
+    { data: tenantOverridesRow },
   ] = await Promise.all([
     supabase
       .from("stores")
@@ -83,6 +87,11 @@ export default async function SuperadminPage() {
       .from("app_settings")
       .select("value")
       .eq("key", AFFILIATE_SETTINGS_KEY)
+      .maybeSingle(),
+    supabase
+      .from("app_settings")
+      .select("value")
+      .eq("key", TENANT_OVERRIDES_KEY)
       .maybeSingle(),
   ]);
 
@@ -121,6 +130,16 @@ export default async function SuperadminPage() {
     }
   }
 
+  const initialTenantOverrides =
+    tenantOverridesRow?.value &&
+    typeof tenantOverridesRow.value === "object" &&
+    !Array.isArray(tenantOverridesRow.value)
+      ? (tenantOverridesRow.value as Record<
+          string,
+          TenantClassificationOverride
+        >)
+      : {};
+
   return (
     <SuperadminClient
       initialStores={(storesData as Store[]) || []}
@@ -129,6 +148,7 @@ export default async function SuperadminPage() {
       menuCounts={menuCounts}
       orderCounts={orderCounts}
       ownerEmails={ownerEmails}
+      initialTenantOverrides={initialTenantOverrides}
       initialPromoConfig={initialPromoConfig}
       initialAffiliateSettings={initialAffiliateSettings}
       adminEmail={user.email || ""}
