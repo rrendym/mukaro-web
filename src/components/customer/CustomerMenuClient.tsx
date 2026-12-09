@@ -241,7 +241,36 @@ export function CustomerMenuClient({
     return { src: null, errorKey: primaryKey };
   };
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const cartHistoryPushedRef = useRef(false);
   const [isOrderStatusOpen, setIsOrderStatusOpen] = useState(false);
+
+  const openCartModal = () => {
+    if (!cartHistoryPushedRef.current && typeof window !== "undefined") {
+      window.history.pushState({ mukaroCartOpen: true }, "");
+      cartHistoryPushedRef.current = true;
+    }
+    setIsCartOpen(true);
+  };
+
+  const closeCartModal = () => {
+    setIsCartOpen(false);
+    if (cartHistoryPushedRef.current && typeof window !== "undefined") {
+      cartHistoryPushedRef.current = false;
+      window.history.back();
+    }
+  };
+
+  useEffect(() => {
+    if (!isCartOpen) return;
+    const onPopState = () => {
+      cartHistoryPushedRef.current = false;
+      setIsCartOpen(false);
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => {
+      window.removeEventListener("popstate", onPopState);
+    };
+  }, [isCartOpen]);
 
   // Promo modal & copy state
   const [nowMs] = useState(() => Date.now());
@@ -507,6 +536,7 @@ export function CustomerMenuClient({
     total: number;
     createdAt: string;
   }) => {
+    cartHistoryPushedRef.current = false;
     const newEntry: StoredCustomerOrder = {
       ...summary,
       orderStatus: "pending_payment",
@@ -590,7 +620,7 @@ export function CustomerMenuClient({
 
             <button
               type="button"
-              onClick={() => setIsCartOpen(true)}
+              onClick={openCartModal}
               aria-label="Keranjang"
               className="relative w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white dark:bg-[#090D16] border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-900 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 transition"
             >
@@ -1017,7 +1047,7 @@ export function CustomerMenuClient({
               {/* Checkout / Cart Button (Always Visible) */}
               <button
                 type="button"
-                onClick={() => setIsCartOpen(true)}
+                onClick={openCartModal}
                 className="flex-1 sm:flex-none min-w-0 sm:min-w-[240px] py-2 sm:py-2.5 px-3 sm:px-4 rounded-full text-white shadow-md flex items-center justify-between gap-2 transition active:scale-[0.99]"
                 style={{
                   backgroundColor:
@@ -1062,7 +1092,7 @@ export function CustomerMenuClient({
           cart={cart}
           mejaParam={mejaParam}
           tableLabel={tableBadgeText}
-          onClose={() => setIsCartOpen(false)}
+          onClose={closeCartModal}
           onUpdateQty={handleUpdateQty}
           onRemoveItem={handleRemoveItem}
           onClearCart={() => setCart([])}

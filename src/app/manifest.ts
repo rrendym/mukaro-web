@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "Mukaro",
     description:
       "Platform SaaS QR Self-Order, Kasir POS, Layar Dapur, Stok Bahan Baku, dan Pembayaran QRIS untuk usaha kuliner.",
-    start_url: "/",
+    start_url: "/pwa",
     scope: "/",
     display: "standalone",
     orientation: "any",
