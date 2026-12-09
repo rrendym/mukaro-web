@@ -7,6 +7,15 @@ interface HeroNotationProps {
   children: React.ReactNode;
 }
 
+const LIGHT_HIGHLIGHT = "rgba(37, 99, 235, 0.22)";
+const DARK_HIGHLIGHT = "rgba(59, 130, 246, 0.38)";
+
+function getHighlightColor(): string {
+  return document.documentElement.classList.contains("dark")
+    ? DARK_HIGHLIGHT
+    : LIGHT_HIGHLIGHT;
+}
+
 export function HeroNotation({ children }: HeroNotationProps) {
   const spanRef = useRef<HTMLSpanElement | null>(null);
 
@@ -20,7 +29,7 @@ export function HeroNotation({ children }: HeroNotationProps) {
 
     const annotation = annotate(el, {
       type: "highlight",
-      color: "rgba(59, 130, 246, 0.22)",
+      color: getHighlightColor(),
       multiline: true,
       iterations: 1,
       animate: !prefersReducedMotion,
@@ -31,14 +40,23 @@ export function HeroNotation({ children }: HeroNotationProps) {
       annotation.show();
     }, 250);
 
+    const observer = new MutationObserver(() => {
+      annotation.color = getHighlightColor();
+    });
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+
     return () => {
+      observer.disconnect();
       window.clearTimeout(timer);
       annotation.remove();
     };
   }, []);
 
   return (
-    <span ref={spanRef} className="inline">
+    <span ref={spanRef} className="relative z-10 inline">
       {children}
     </span>
   );
