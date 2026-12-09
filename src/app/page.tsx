@@ -375,7 +375,7 @@ export default function LandingPage() {
                 onClick={(e) => handleNavScroll(e, item.href)}
                 className={`transition active:scale-95 whitespace-nowrap ${
                   activeSection === item.href
-                    ? "text-[#131b2b] dark:text-[#cfeae0] font-bold"
+                    ? "text-[#2563EB] dark:text-[#cfeae0] font-bold"
                     : "hover:text-[#131b2b] dark:hover:text-white"
                 }`}
               >
@@ -389,13 +389,13 @@ export default function LandingPage() {
             <ThemeToggle />
             <Link
               href="/login"
-              className="px-4 py-2 rounded-lg text-sm font-semibold text-[#131b2b] dark:text-slate-100 hover:bg-[#cfeae0]/40 dark:hover:bg-[#2f4a63]/40 transition whitespace-nowrap"
+              className="px-4 py-2 rounded-full text-sm font-semibold text-[#131b2b] dark:text-slate-100 hover:bg-[#cfeae0]/40 dark:hover:bg-[#2f4a63]/40 transition whitespace-nowrap"
             >
               Masuk
             </Link>
             <Link
               href="/login"
-              className="px-4 py-2 rounded-xl bg-[#131b2b] hover:bg-[#2f4a63] dark:bg-[#cfeae0] dark:hover:bg-white text-white dark:text-[#131b2b] text-sm font-bold transition shadow-xs whitespace-nowrap"
+              className="px-5 py-2 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-bold transition shadow-xs whitespace-nowrap"
             >
               Mulai Gratis
             </Link>
@@ -411,13 +411,13 @@ export default function LandingPage() {
           <div className="flex items-center gap-2 shrink-0">
             <Link
               href="/login"
-              className="hidden sm:inline-flex px-3 py-1.5 rounded-lg text-xs font-semibold text-[#131b2b] dark:text-slate-100 hover:bg-[#cfeae0]/40 transition"
+              className="hidden sm:inline-flex px-3 py-1.5 rounded-full text-xs font-semibold text-[#131b2b] dark:text-slate-100 hover:bg-[#cfeae0]/40 transition"
             >
               Masuk
             </Link>
             <Link
               href="/login"
-              className="hidden sm:inline-flex px-3.5 py-1.5 rounded-lg bg-[#131b2b] dark:bg-[#cfeae0] text-white dark:text-[#131b2b] text-xs font-bold transition"
+              className="hidden sm:inline-flex px-4 py-1.5 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold transition"
             >
               Mulai Gratis
             </Link>
@@ -470,7 +470,7 @@ export default function LandingPage() {
               </Link>
               <Link
                 href="/login"
-                className="py-2.5 rounded-lg bg-[#131b2b] dark:bg-[#cfeae0] text-center text-sm font-bold text-white dark:text-[#131b2b]"
+                className="py-2.5 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-center text-sm font-bold text-white"
               >
                 Mulai Gratis
               </Link>
@@ -553,48 +553,48 @@ export default function LandingPage() {
           </div>
         )}
 
-        {/* 2. Centered Hero + Soft Seafoam/Teal Glow UI Showcase */}
+        {/* 2. Centered Hero + Soft Seafoam/Blue Glow UI Showcase */}
         <section className="pt-8 sm:pt-12 pb-16 px-4 sm:px-6 overflow-hidden">
           <div className="max-w-5xl mx-auto text-center space-y-6 animate-stagger">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 dark:bg-[#1e293b] border border-[#5b91a3]/30 dark:border-[#2f4a63] text-xs font-semibold text-[#2f4a63] dark:text-[#cfeae0] shadow-xs">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#5b91a3]" />
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/95 dark:bg-[#1e293b] border border-[#2563EB]/25 dark:border-[#2f4a63] text-xs font-semibold text-[#2563EB] dark:text-[#cfeae0] shadow-xs">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#2563EB]" />
               <span>
-                Satu Sistem QR Self-Order, Kasir POS &amp; Dapur Multi-Outlet
+                QR Self-Order, Kasir POS &amp; Dapur untuk Usaha Kuliner
               </span>
             </div>
 
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-[-0.03em] text-[#131b2b] dark:text-white leading-[1.08] max-w-4xl mx-auto">
-              Satukan QR Order, Kasir POS, dan Dapur dalam Satu Kendali
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-[-0.03em] text-[#131b2b] dark:text-white leading-[1.06] max-w-4xl mx-auto">
+              ORDER QR, KASIR POS, DAN DAPUR DALAM SATU LAYAR.
             </h1>
 
             <p className="text-base sm:text-lg text-[#2f4a63] dark:text-slate-300 max-w-2xl mx-auto leading-relaxed">
               Dari kedai kopi, resto keluarga, hingga jaringan food court
-              multi-cabang — pelanggan pesan mandiri lewat QR meja, kasir
-              memproses pembayaran tanpa antre, dan dapur langsung menerima
-              tiket pesanan sambil memotong stok bahan baku otomatis.
+              multi-outlet — pelanggan scan QR di meja, kasir memproses
+              pembayaran tanpa antre, dan dapur langsung memasak sambil
+              memotong stok bahan baku otomatis.
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
               <Link
                 href="/login"
-                className="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-[#131b2b] hover:bg-[#2f4a63] dark:bg-[#cfeae0] dark:hover:bg-white text-white dark:text-[#131b2b] text-sm font-bold transition inline-flex items-center justify-center gap-2 shadow-sm"
+                className="w-full sm:w-auto px-7 py-3.5 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-bold transition inline-flex items-center justify-center gap-2 shadow-sm"
               >
                 <span>Mulai Gratis 14 Hari</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
                 href="/kopi-senja"
-                className="w-full sm:w-auto px-6 py-3.5 rounded-xl border border-[#2f4a63]/25 dark:border-[#2f4a63] bg-white hover:bg-[#cfeae0]/30 dark:bg-[#1e293b] dark:hover:bg-[#2f4a63]/50 text-[#131b2b] dark:text-slate-100 text-sm font-semibold transition inline-flex items-center justify-center gap-2"
+                className="w-full sm:w-auto px-6 py-3.5 rounded-full border border-[#2f4a63]/25 dark:border-[#2f4a63] bg-white hover:bg-[#cfeae0]/30 dark:bg-[#1e293b] dark:hover:bg-[#2f4a63]/50 text-[#131b2b] dark:text-slate-100 text-sm font-semibold transition inline-flex items-center justify-center gap-2"
               >
-                <span>Lihat Demo Menu Interaktif</span>
-                <ArrowRight className="w-4 h-4 text-[#5b91a3]" />
+                <span>Lihat Demo Menu</span>
+                <ArrowRight className="w-4 h-4 text-[#2563EB]" />
               </Link>
             </div>
 
             {/* 2 Structured Micro-Indicator Rows */}
             <div className="pt-2 flex flex-col items-center gap-2 text-xs text-[#2f4a63] dark:text-slate-300">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 dark:bg-[#1e293b] border border-[#5b91a3]/25 dark:border-[#2f4a63]">
-                <CheckCircle2 className="w-4 h-4 text-[#5b91a3] shrink-0" />
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/95 dark:bg-[#1e293b] border border-[#2f4a63]/15 dark:border-[#2f4a63]">
+                <CheckCircle2 className="w-4 h-4 text-[#2563EB] shrink-0" />
                 <span>
                   <strong className="font-mono tabular-nums text-[#131b2b] dark:text-white">
                     0% potongan komisi transaksi
@@ -602,8 +602,8 @@ export default function LandingPage() {
                   — seluruh omzet masuk 100% ke rekening usaha Anda
                 </span>
               </div>
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 dark:bg-[#1e293b] border border-[#5b91a3]/25 dark:border-[#2f4a63]">
-                <Zap className="w-4 h-4 text-[#5b91a3] shrink-0" />
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/95 dark:bg-[#1e293b] border border-[#2f4a63]/15 dark:border-[#2f4a63]">
+                <Zap className="w-4 h-4 text-[#2563EB] shrink-0" />
                 <span>
                   <strong className="font-mono tabular-nums text-[#131b2b] dark:text-white">
                     Siap jalan dalam 5 menit
@@ -987,7 +987,7 @@ export default function LandingPage() {
                   onClick={() => setBillingCycle("monthly")}
                   className={`px-3.5 sm:px-4 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
                     billingCycle === "monthly"
-                      ? "bg-[#5b91a3] text-white"
+                      ? "bg-[#2563EB] text-white"
                       : "text-slate-300 hover:text-white"
                   }`}
                 >
@@ -998,7 +998,7 @@ export default function LandingPage() {
                   onClick={() => setBillingCycle("semiannual")}
                   className={`px-3.5 sm:px-4 py-2 rounded-lg text-xs font-bold transition inline-flex items-center gap-1.5 cursor-pointer ${
                     billingCycle === "semiannual"
-                      ? "bg-[#5b91a3] text-white"
+                      ? "bg-[#2563EB] text-white"
                       : "text-slate-300 hover:text-white"
                   }`}
                 >
@@ -1012,7 +1012,7 @@ export default function LandingPage() {
                   onClick={() => setBillingCycle("yearly")}
                   className={`px-3.5 sm:px-4 py-2 rounded-lg text-xs font-bold transition inline-flex items-center gap-1.5 cursor-pointer ${
                     billingCycle === "yearly"
-                      ? "bg-[#5b91a3] text-white"
+                      ? "bg-[#2563EB] text-white"
                       : "text-slate-300 hover:text-white"
                   }`}
                 >
@@ -1211,7 +1211,7 @@ export default function LandingPage() {
           <div className="max-w-6xl mx-auto rounded-3xl border border-[#5b91a3]/30 bg-gradient-to-br from-[#cfeae0]/45 via-white to-[#cfeae0]/25 dark:from-[#1b273c] dark:via-[#131b2b] dark:to-[#1e3246] p-7 sm:p-10">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
               <div className="lg:col-span-7 space-y-3">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#131b2b] dark:bg-[#cfeae0] text-white dark:text-[#131b2b] text-[11px] font-bold">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#2563EB] text-white text-[11px] font-bold">
                   <Handshake className="w-3.5 h-3.5" />
                   <span>Program Partner Affiliate Mukaro</span>
                 </span>
@@ -1269,7 +1269,7 @@ export default function LandingPage() {
                 </div>
                 <Link
                   href="/affiliate"
-                  className="w-full py-3 px-5 rounded-xl bg-[#131b2b] hover:bg-[#2f4a63] dark:bg-[#cfeae0] dark:hover:bg-white text-white dark:text-[#131b2b] text-sm font-bold inline-flex items-center justify-center gap-2 transition"
+                  className="w-full py-3 px-5 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-bold inline-flex items-center justify-center gap-2 transition"
                 >
                   <span>Gabung Program Affiliate Gratis</span>
                   <ArrowRight className="w-4 h-4" />
@@ -1332,7 +1332,7 @@ export default function LandingPage() {
             <div className="pt-2">
               <Link
                 href="/login"
-                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-[#cfeae0] text-[#131b2b] hover:bg-white text-sm font-bold transition shadow-sm"
+                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-bold transition shadow-sm"
               >
                 <span>Buat Akun Gratis Sekarang</span>
                 <ArrowRight className="w-4 h-4" />
