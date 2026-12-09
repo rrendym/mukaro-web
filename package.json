@@ -18,6 +18,7 @@
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "recharts": "^3.11.1",
+    "rough-notation": "^0.5.1",
     "xlsx": "^0.18.5"
   },
   "devDependencies": {

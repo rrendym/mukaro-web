@@ -23,6 +23,7 @@ import {
   Handshake,
 } from "lucide-react";
 import { MukaroLogo } from "@/components/MukaroLogo";
+import { HeroNotation } from "@/components/HeroNotation";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ScrollToTopButton } from "@/components/ScrollToTopButton";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
@@ -567,7 +568,8 @@ export default function LandingPage() {
             </div>
 
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-[-0.03em] text-[#131b2b] dark:text-white leading-[1.08] max-w-4xl mx-auto">
-              Satukan QR Order, Kasir POS, dan Dapur dalam Satu Kendali
+              Satukan QR Order, Kasir POS, dan Dapur dalam{" "}
+              <HeroNotation>Satu Kendali</HeroNotation>
             </h1>
 
             <p className="text-base sm:text-lg text-[#2f4a63] dark:text-slate-300 max-w-2xl mx-auto leading-relaxed">
