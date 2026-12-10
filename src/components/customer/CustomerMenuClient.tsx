@@ -769,15 +769,15 @@ export function CustomerMenuClient({
 
         {/* Horizontal Circular Categories with Generous Padding (No Ring Clipping) */}
         <section>
-          <div className="flex items-start gap-2.5 sm:gap-3.5 overflow-x-auto no-scrollbar py-2.5 px-2 -mx-2">
+          <div className="flex items-start gap-2 sm:gap-3 overflow-x-auto no-scrollbar py-2.5 px-2 -mx-2">
             {/* All Category */}
             <button
               type="button"
               onClick={() => setSelectedCategoryId("all")}
-              className="flex flex-col items-center gap-1.5 shrink-0 min-w-[64px] sm:min-w-[72px] group"
+              className="flex flex-col items-center text-center gap-1.5 shrink-0 w-[74px] sm:w-[84px] group"
             >
               <div
-                className={`w-13 h-13 sm:w-14 sm:h-14 rounded-full flex items-center justify-center bg-white dark:bg-[#111827] border transition ${
+                className={`w-13 h-13 sm:w-14 sm:h-14 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:w-10 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:h-10 shrink-0 rounded-full flex items-center justify-center bg-white dark:bg-[#111827] border transition ${
                   selectedCategoryId === "all"
                     ? "ring-2 ring-offset-2 ring-offset-[#F0F9FF] dark:ring-offset-[#090D16] border-transparent shadow-sm"
                     : "border-slate-200 dark:border-slate-800 group-hover:border-[#2563EB]/40"
@@ -789,7 +789,7 @@ export function CustomerMenuClient({
                 }
               >
                 <StoreIcon
-                  className="w-5 h-5 sm:w-6 sm:h-6"
+                  className="w-5 h-5 sm:w-6 sm:h-6 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:w-4 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:h-4"
                   style={
                     selectedCategoryId === "all"
                       ? { color: accentColor }
@@ -798,7 +798,7 @@ export function CustomerMenuClient({
                 />
               </div>
               <span
-                className={`text-[11px] sm:text-xs font-semibold text-center leading-tight whitespace-nowrap ${
+                className={`w-full text-[11px] sm:text-xs font-semibold text-center leading-[1.2] line-clamp-2 ${
                   selectedCategoryId === "all"
                     ? "text-slate-900 dark:text-slate-100"
                     : "text-neutral-500 dark:text-slate-400"
@@ -810,15 +810,21 @@ export function CustomerMenuClient({
 
             {categories.map((cat) => {
               const isSelected = selectedCategoryId === cat.id;
+              const catImgErrorKey = `cat:${cat.id}`;
+              const showCatImage = Boolean(
+                cat.image_url && !failedImageKeys[catImgErrorKey]
+              );
+              const catInitials = cat.name.trim().slice(0, 2).toUpperCase();
+
               return (
                 <button
                   key={cat.id}
                   type="button"
                   onClick={() => setSelectedCategoryId(cat.id)}
-                  className="flex flex-col items-center gap-1.5 shrink-0 min-w-[64px] sm:min-w-[72px] group"
+                  className="flex flex-col items-center text-center gap-1.5 shrink-0 w-[74px] sm:w-[84px] group"
                 >
                   <div
-                    className={`w-13 h-13 sm:w-14 sm:h-14 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:w-10 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:h-10 rounded-full overflow-hidden bg-white dark:bg-[#111827] border transition ${
+                    className={`w-13 h-13 sm:w-14 sm:h-14 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:w-10 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:h-10 shrink-0 rounded-full overflow-hidden flex items-center justify-center bg-white dark:bg-[#111827] border transition ${
                       isSelected
                         ? "ring-2 ring-offset-2 ring-offset-[#F0F9FF] dark:ring-offset-[#090D16] border-transparent shadow-sm"
                         : "border-slate-200 dark:border-slate-800 group-hover:border-[#2563EB]/40"
@@ -831,20 +837,27 @@ export function CustomerMenuClient({
                         : undefined
                     }
                   >
-                    {cat.image_url ? (
+                    {showCatImage && cat.image_url ? (
                       <img
                         src={cat.image_url}
                         alt={cat.name}
+                        onError={() =>
+                          setFailedImageKeys((prev) =>
+                            prev[catImgErrorKey]
+                              ? prev
+                              : { ...prev, [catImgErrorKey]: true }
+                          )
+                        }
                         className="w-full h-full object-cover"
                       />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center text-xs font-bold text-neutral-500 dark:text-slate-400">
-                        {cat.name.slice(0, 2).toUpperCase()}
-                      </div>
+                      <span className="w-full h-full flex items-center justify-center text-xs font-bold tracking-wide leading-none select-none text-neutral-600 dark:text-slate-300">
+                        {catInitials}
+                      </span>
                     )}
                   </div>
                   <span
-                    className={`text-[11px] sm:text-xs font-semibold text-center leading-tight whitespace-nowrap ${
+                    className={`w-full text-[11px] sm:text-xs font-semibold text-center leading-[1.2] line-clamp-2 ${
                       isSelected
                         ? "text-slate-900 dark:text-slate-100"
                         : "text-neutral-500 dark:text-slate-400"
