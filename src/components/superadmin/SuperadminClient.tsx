@@ -1161,8 +1161,8 @@ export function SuperadminClient({
                               </span>
 
                               {primaryStore.referred_by_code && (
-                                <span className="px-2 py-0.5 rounded-full bg-purple-50 dark:bg-purple-950/50 text-purple-700 dark:text-purple-300 text-[10px] font-mono font-bold">
-                                  Ref: {primaryStore.referred_by_code}
+                                <span className="px-2 py-0.5 rounded-full bg-purple-50 dark:bg-purple-950/50 text-purple-700 dark:text-purple-300 text-[10px] font-mono uppercase font-bold">
+                                  Ref: {primaryStore.referred_by_code.trim().toUpperCase()}
                                 </span>
                               )}
                             </div>

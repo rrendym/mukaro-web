@@ -81,7 +81,8 @@ export function PartnerDashboardClient({
   const [savingBank, setSavingBank] = useState(false);
   const [bankSaved, setBankSaved] = useState(false);
 
-  const referralLink = `https://mukaro-web-project.vercel.app/?ref=${profile.referral_code}`;
+  const normalizedReferralCode = profile.referral_code.trim().toUpperCase();
+  const referralLink = `https://mukaro-web-project.vercel.app/?ref=${normalizedReferralCode}`;
 
   const stats = useMemo(() => {
     let pending = 0;
@@ -192,7 +193,7 @@ export function PartnerDashboardClient({
 
   const handleRequestWithdraw = () => {
     const msg = encodeURIComponent(
-      `Halo Admin Mukaro, saya Partner Affiliate "${profile.full_name}" (Kode: ${profile.referral_code}, Email: ${userEmail}) ingin mengajukan pencairan komisi siap cair sebesar ${formatRupiah(stats.available)} (${stats.activePaidCount} outlet aktif berbayar).\nRekening: ${bankName || "-"} / ${accountNumber || "-"} a.n ${accountHolder || "-"}`
+      `Halo Admin Mukaro, saya Partner Affiliate "${profile.full_name}" (Kode: ${normalizedReferralCode}, Email: ${userEmail}) ingin mengajukan pencairan komisi siap cair sebesar ${formatRupiah(stats.available)} (${stats.activePaidCount} outlet aktif berbayar).\nRekening: ${bankName || "-"} / ${accountNumber || "-"} a.n ${accountHolder || "-"}`
     );
     window.open(
       `https://wa.me/6282118699431?text=${msg}`,
@@ -299,8 +300,8 @@ export function PartnerDashboardClient({
               </p>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 Kode Unik:{" "}
-                <strong className="font-mono text-slate-900 dark:text-slate-100">
-                  {profile.referral_code}
+                <strong className="font-mono uppercase text-slate-900 dark:text-slate-100">
+                  {normalizedReferralCode}
                 </strong>
               </p>
             </div>

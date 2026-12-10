@@ -645,7 +645,7 @@ export function AffiliateManagementPanel({
                         </p>
                       </td>
                       <td className="py-3 pr-4 font-mono font-bold text-[#2563EB]">
-                        {p.referral_code}
+                        {p.referral_code.trim().toUpperCase()}
                       </td>
                       <td className="py-3 pr-4 font-mono tabular-nums">
                         {st.referralCount} outlet
@@ -774,7 +774,7 @@ export function AffiliateManagementPanel({
                           {partner?.full_name || "Partner"}
                         </p>
                         <p className="text-[11px] font-mono text-slate-500">
-                          {partner?.referral_code || "-"} •{" "}
+                          {partner?.referral_code?.trim().toUpperCase() || "-"} •{" "}
                           {partner?.whatsapp || "-"}
                         </p>
                       </td>

@@ -81,8 +81,11 @@ export default function LoginPage() {
     () => ""
   );
   const [referralInput, setReferralInput] = useState<string | null>(null);
-  const referralCode =
-    referralInput !== null ? referralInput : storedRefCode;
+  const referralCode = (
+    referralInput !== null ? referralInput : storedRefCode
+  )
+    .trim()
+    .toUpperCase();
   const [activeSlide, setActiveSlide] = useState(0);
   const [loading, setLoading] = useState(false);
   const [redirecting, setRedirecting] = useState(false);
@@ -538,9 +541,14 @@ export default function LoginPage() {
                       <Gift className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                       <input
                         type="text"
+                        autoCapitalize="characters"
+                        autoCorrect="off"
+                        spellCheck={false}
                         value={referralCode}
                         onChange={(e) =>
-                          setReferralInput(e.target.value.toUpperCase())
+                          setReferralInput(
+                            e.target.value.toUpperCase().replace(/\s+/g, "")
+                          )
                         }
                         placeholder="MKR88A"
                         className="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-mono uppercase text-[#0F172A] focus:outline-none focus:border-[#161515] transition"

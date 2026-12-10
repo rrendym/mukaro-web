@@ -20,7 +20,7 @@ export function getStoredReferralCode(): string {
       window.localStorage.removeItem(REF_STORAGE_KEY);
       return "";
     }
-    return parsed.code;
+    return parsed.code.trim().toUpperCase();
   } catch {
     return "";
   }
