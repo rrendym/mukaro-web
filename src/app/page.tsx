@@ -92,7 +92,7 @@ const FAQS = [
   },
   {
     q: "Apakah ada masa coba gratis sebelum berlangganan?",
-    a: "Ya, setiap outlet baru otomatis mendapatkan masa uji coba gratis penuh selama 14 hari tanpa perlu kartu kredit.",
+    a: "Ya, setiap outlet baru otomatis mendapatkan masa uji coba gratis penuh selama 1 bulan pertama (30 hari) tanpa perlu kartu kredit.",
   },
   {
     q: "Apakah data stok bahan baku dan order aman jika masa aktif habis?",
@@ -244,10 +244,10 @@ export default function LandingPage() {
           : 34000,
     pro:
       billingCycle === "monthly"
-        ? 99000
+        ? 59000
         : billingCycle === "semiannual"
-          ? 84000
-          : 69000,
+          ? 50000
+          : 41000,
     enterprise:
       billingCycle === "monthly"
         ? 199000
@@ -265,10 +265,10 @@ export default function LandingPage() {
           : 408000,
     pro:
       billingCycle === "monthly"
-        ? 99000
+        ? 59000
         : billingCycle === "semiannual"
-          ? 504000
-          : 828000,
+          ? 300000
+          : 492000,
     enterprise:
       billingCycle === "monthly"
         ? 199000
@@ -286,10 +286,10 @@ export default function LandingPage() {
           : 49000 * 12,
     pro:
       billingCycle === "monthly"
-        ? 149000
+        ? 99000
         : billingCycle === "semiannual"
-          ? 99000 * 6
-          : 99000 * 12,
+          ? 59000 * 6
+          : 59000 * 12,
     enterprise:
       billingCycle === "monthly"
         ? 299000
@@ -341,8 +341,8 @@ export default function LandingPage() {
         : "Total paket Rp 408.000/tahun",
     pro:
       billingCycle === "semiannual"
-        ? "Total paket Rp 504.000/6bln"
-        : "Total paket Rp 828.000/tahun",
+        ? "Total paket Rp 300.000/6bln"
+        : "Total paket Rp 492.000/tahun",
     enterprise:
       billingCycle === "semiannual"
         ? "Total paket Rp 1.014.000/6bln"
@@ -624,7 +624,7 @@ export default function LandingPage() {
                 href="/login"
                 className="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-[#131b2b] hover:bg-[#2f4a63] dark:bg-[#cfeae0] dark:hover:bg-white text-white dark:text-[#131b2b] text-sm font-bold transition inline-flex items-center justify-center gap-2 shadow-sm"
               >
-                <span>Mulai Gratis 14 Hari</span>
+                <span>Mulai Gratis 1 Bulan</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
@@ -943,7 +943,7 @@ export default function LandingPage() {
                 Pilih Paket Sesuai Skala Bisnis
               </h2>
               <p className="text-sm sm:text-base text-slate-300">
-                Mulai gratis 14 hari tanpa kartu kredit. 0% komisi per
+                Mulai gratis 1 bulan pertama (30 hari) tanpa kartu kredit. 0% komisi per
                 transaksi.
               </p>
 
@@ -1057,7 +1057,7 @@ export default function LandingPage() {
                   <div className="lg:min-h-[76px]">
                     <h3 className="text-lg font-bold text-white">Pro / Growth</h3>
                     <p className="text-xs text-blue-200 mt-1 leading-relaxed">
-                      Fitur penjualan &amp; tim lengkap untuk kedai kopi, resto, dan UMKM bertumbuh.
+                      Pilihan utama paling pas untuk pencatatan penjualan harian, stok, dan rekapan bulanan UMKM.
                     </p>
                   </div>
                   <div className="space-y-2">
@@ -1103,7 +1103,7 @@ export default function LandingPage() {
                   href="/login"
                   className="w-full py-3.5 rounded-xl bg-white hover:bg-blue-50 text-center text-sm font-bold text-[#1E3A8A] transition shadow-md"
                 >
-                  Mulai Gratis 14 Hari
+                  Mulai Gratis 1 Bulan
                 </Link>
               </div>
 
@@ -1186,16 +1186,16 @@ export default function LandingPage() {
                   Rekomendasikan Outlet Baru, Dapatkan Komisi 30% Transaksi Pertama
                 </h2>
                 <p className="text-sm text-[#2f4a63] dark:text-slate-300 leading-relaxed">
-                  Bagikan link referral Anda ke pemilik kedai kopi, resto, atau
+                  Bagikan link referral Anda ke pemilik kedai, warung, resto, atau
                   pengelola food court. Mereka mendapat{" "}
                   <strong className="text-[#131b2b] dark:text-white">
-                    total 28 hari uji coba gratis
+                    gratis coba 1 bulan pertama (30 hari penuh)
                   </strong>
                   , dan Anda menerima komisi{" "}
                   <strong className="text-[#131b2b] dark:text-white">
-                    30% khusus pada pembayaran pertama
+                    30% khusus pada pembayaran pertama setelah masa trial
                   </strong>{" "}
-                  (tidak berlaku untuk perpanjangan), dengan batas maksimum{" "}
+                  (sekali di awal, tanpa komisi berulang di bulan berikutnya), dengan batas maksimum{" "}
                   <strong className="text-[#131b2b] dark:text-white">
                     Rp 100.000
                   </strong>{" "}
@@ -1293,8 +1293,8 @@ export default function LandingPage() {
               Siap Otomatiskan Pemesanan di Usaha Kuliner Anda?
             </h2>
             <p className="text-sm sm:text-base text-[#cfeae0] max-w-xl mx-auto">
-              Daftarkan outlet Anda sekarang, cetak QR meja dalam hitungan
-              menit, dan nikmati uji coba gratis 14 hari.
+              Daftarkan usaha Anda sekarang, catat penjualan &amp; cetak QR dalam hitungan
+              menit, dan nikmati uji coba gratis 1 bulan pertama.
             </p>
             <div className="pt-2">
               <Link

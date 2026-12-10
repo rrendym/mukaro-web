@@ -30,8 +30,8 @@ const PLAN_OPTIONS: {
   {
     id: "pro",
     name: "Pro / Growth",
-    monthlyPrice: 99000,
-    tagline: "Poster promo carousel, voucher, stok & tim Karyawan",
+    monthlyPrice: 59000,
+    tagline: "Pencatatan penjualan harian, stok, rekapan bulanan & tim Karyawan",
     badge: "Paling Worth It",
   },
   {

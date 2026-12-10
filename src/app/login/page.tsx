@@ -387,9 +387,9 @@ export default function LoginPage() {
   const currentSlide = HERO_SLIDES[activeSlide];
 
   return (
-    <div className="h-[100dvh] max-h-[100dvh] w-full overflow-hidden bg-[#0B1120] p-2 sm:p-3 lg:p-4 flex flex-col lg:grid lg:grid-cols-12 gap-2.5 sm:gap-3 lg:gap-4 select-none sm:select-auto">
+    <div className="h-[100dvh] max-h-[100dvh] w-full overflow-hidden bg-[#0B1120] p-1.5 sm:p-3 lg:p-4 flex flex-col lg:grid lg:grid-cols-12 gap-2 sm:gap-3 lg:gap-4 select-none sm:select-auto">
       {/* Left Hero Panel */}
-      <section className="relative lg:col-span-7 rounded-[20px] overflow-hidden min-h-[124px] sm:min-h-[168px] lg:h-full flex flex-col justify-between p-4 sm:p-6 lg:p-9 shrink-0 lg:shrink bg-[#0F172A] animate-page-enter">
+      <section className="relative lg:col-span-7 rounded-[20px] overflow-hidden min-h-[96px] sm:min-h-[168px] lg:h-full flex flex-col justify-between p-3.5 sm:p-6 lg:p-9 shrink-0 lg:shrink bg-[#0F172A] animate-page-enter">
         {/* Static Cafe / Business Atmosphere Background */}
         <div
           className="absolute inset-0 bg-cover bg-center"
@@ -458,22 +458,22 @@ export default function LoginPage() {
       </section>
 
       {/* Right Login Card */}
-      <main className="lg:col-span-5 flex-1 min-h-0 bg-[#FEFEFE] text-[#0F172A] rounded-[20px] border border-slate-200/80 shadow-2xl px-5 py-4 sm:px-8 sm:py-6 lg:px-10 lg:py-8 flex flex-col justify-center overflow-hidden animate-modal-enter">
-        <div className="w-full max-w-sm mx-auto space-y-3.5 sm:space-y-4">
+      <main className="lg:col-span-5 flex-1 min-h-0 bg-[#FEFEFE] text-[#0F172A] rounded-[20px] border border-slate-200/80 shadow-2xl px-4 py-3.5 sm:px-8 sm:py-6 lg:px-10 lg:py-8 flex flex-col justify-center overflow-y-auto animate-modal-enter">
+        <div className="w-full max-w-sm mx-auto space-y-3 sm:space-y-4">
           {/* Card Heading */}
           <div className="space-y-1">
             <h1 className="text-xl sm:text-2xl font-extrabold tracking-[-0.03em] text-[#161515]">
               {mode === "login"
                 ? "Selamat Datang Kembali!"
                 : mode === "register"
-                  ? "Daftarkan Toko Baru"
+                  ? "Daftarkan Usaha Baru"
                   : "Reset Password"}
             </h1>
             <p className="text-xs text-[#475569] leading-relaxed">
               {mode === "login"
                 ? "Masuk sebagai Owner atau Karyawan (akun Pro & Enterprise) melalui satu form terpadu."
                 : mode === "register"
-                  ? "Buat akun owner dan mulai gunakan menu digital Mukaro gratis 14 hari."
+                  ? "Catat penjualan harian, stok, dan rekapan bulanan dengan mudah — gratis 1 bulan pertama."
                   : "Masukkan email akun Anda untuk menerima tautan pemulihan password."}
             </p>
           </div>
@@ -495,7 +495,7 @@ export default function LoginPage() {
               <>
                 <div>
                   <label className="block text-[11px] font-semibold text-[#161515] mb-1">
-                    Nama Kafe / Resto
+                    Nama Usaha / Toko / Warung
                   </label>
                   <div className="relative">
                     <StoreIcon className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -504,7 +504,7 @@ export default function LoginPage() {
                       required
                       value={storeName}
                       onChange={(e) => handleStoreNameChange(e.target.value)}
-                      placeholder="Contoh: Kopi Senja"
+                      placeholder="Contoh: Warung Mbak Sari / Kopi Senja"
                       className="w-full pl-10 pr-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm text-[#0F172A] focus:outline-none focus:border-[#161515] transition"
                     />
                   </div>
@@ -513,16 +513,21 @@ export default function LoginPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <div>
                     <label className="block text-[11px] font-semibold text-[#161515] mb-1">
-                      Slug URL Toko
+                      Link Toko (Otomatis)
                     </label>
-                    <input
-                      type="text"
-                      required
-                      value={storeSlug}
-                      onChange={(e) => setStoreSlug(slugify(e.target.value))}
-                      placeholder="kopi-senja"
-                      className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-mono text-[#0F172A] focus:outline-none focus:border-[#161515] transition"
-                    />
+                    <div className="flex items-center rounded-xl border border-slate-200 bg-white overflow-hidden focus-within:border-[#161515] transition">
+                      <span className="pl-2.5 pr-1 py-2 text-[11px] font-mono text-slate-400 bg-slate-50 border-r border-slate-200 shrink-0 select-none">
+                        mukaro.id/
+                      </span>
+                      <input
+                        type="text"
+                        required
+                        value={storeSlug}
+                        onChange={(e) => setStoreSlug(slugify(e.target.value))}
+                        placeholder="warung-sari"
+                        className="w-full min-w-0 px-2 py-2 bg-white text-xs font-mono text-[#0F172A] focus:outline-none"
+                      />
+                    </div>
                   </div>
 
                   <div>

@@ -27,7 +27,7 @@ import {
 const AFFILIATE_FAQS = [
   {
     q: "Bagaimana cara kerja komisi 30% Mukaro?",
-    a: "Komisi 30% hanya diberikan 1 kali pada transaksi pembayaran pertama (tidak berlaku untuk perpanjangan berikutnya) setelah pembayaran merchant terverifikasi lunas. Paket Bulanan: Starter Rp 14.700, Pro Rp 29.700, Enterprise Rp 59.700. Paket 6 Bulan dibatasi maksimal Rp 100.000 per transaksi, dan paket Tahunan dibatasi maksimal Rp 200.000 per transaksi.",
+    a: "Komisi 30% hanya diberikan 1 kali pada pembayaran pertama setelah masa trial 1 bulan berakhir (sekali di awal, tanpa komisi berulang di bulan berikutnya). Paket Bulanan: Starter Rp 14.700, Pro (Rp 59.000/bln) Rp 17.700, Enterprise Rp 59.700. Paket 6 Bulan dibatasi maksimal Rp 100.000 per transaksi, dan paket Tahunan dibatasi maksimal Rp 200.000 per transaksi.",
   },
   {
     q: "Apakah pendaftaran affiliate gratis dan butuh modal?",
@@ -39,7 +39,7 @@ const AFFILIATE_FAQS = [
   },
   {
     q: "Apa keuntungan bagi merchant yang mendaftar lewat link saya?",
-    a: "Merchant baru mendapatkan tambahan bonus +14 hari masa uji coba (total 28 hari trial gratis, tanpa double diskon ganda) sehingga mereka lebih leluasa menguji operasional toko.",
+    a: "Usaha baru mendapatkan masa uji coba gratis penuh 1 bulan pertama (30 hari, tanpa double diskon ganda) sehingga pemilik UMKM leluasa mencoba pencatatan penjualan harian, stok, dan rekapan bulanan.",
   },
   {
     q: "Bagaimana cara mempromosikan Mukaro jika belum punya banyak followers?",

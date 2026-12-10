@@ -12,14 +12,14 @@ export interface LandingPromoConfig {
 
 export const DEFAULT_LANDING_PROMO: LandingPromoConfig = {
   enabled: true,
-  ownerTitle: "Gratis Uji Coba 14 Hari Full Fitur + 0% Komisi Transaksi",
+  ownerTitle: "Gratis Uji Coba 1 Bulan Pertama Full Fitur + 0% Komisi Transaksi",
   ownerDesc:
-    "Langsung aktifkan QR Self-Order Meja, Kasir POS & Ojol, Layar Dapur Live, serta Stok Resep tanpa kartu kredit.",
+    "Langsung aktifkan pencatatan penjualan harian, QR Self-Order, Kasir POS, Stok Resep & Rekapan Bulanan tanpa kartu kredit.",
   ownerCta: "Mulai Gratis Sekarang",
   affiliateTitle:
-    "Komisi 30% Tanpa Modal — Bonus 28 Hari Trial untuk Outlet Baru",
+    "Komisi 30% Pembayaran Pertama — Gratis 1 Bulan Trial untuk Usaha Baru",
   affiliateDesc:
-    "Bagikan link referral Anda ke pemilik kedai kopi, resto, atau warmindo dan pantau komisi secara real-time.",
+    "Bagikan link referral Anda ke pemilik kedai, warung, resto, atau UMKM kuliner dan pantau komisi secara real-time.",
   affiliateCta: "Gabung Affiliate Gratis",
 };
 

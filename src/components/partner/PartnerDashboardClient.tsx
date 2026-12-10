@@ -118,21 +118,21 @@ export function PartnerDashboardClient({
     () => [
       {
         id: "wa_owner",
-        title: "Pesan Penawaran WhatsApp ke Pemilik Kedai",
+        title: "Pesan Penawaran WhatsApp ke Pemilik Usaha",
         badge: "Direct Outreach",
-        text: `Halo Kak, izin sharing solusi buat kedai/restonya nih 🙏\n\nSekarang pelanggan bisa langsung scan QR di meja untuk pesan & bayar QRIS otomatis (0% potongan komisi), order langsung bunyi di layar dapur, plus ada kasir POS & stok resep otomatis.\n\nCobain gratis dulu 28 hari (bonus +14 hari lewat link khusus partner) tanpa kartu kredit:\n${referralLink}`,
+        text: `Halo Kak, izin sharing solusi buat usaha kulinernya nih 🙏\n\nSekarang pencatatan penjualan harian, stok bahan, sampai rekapan bulanan bisa rapi otomatis. Pelanggan juga bisa scan QR atau kasir input langsung tanpa potongan komisi.\n\nCobain gratis dulu 1 bulan pertama (30 hari penuh) tanpa kartu kredit:\n${referralLink}`,
       },
       {
         id: "tiktok_reels",
         title: "Hook & Script Video Pendek TikTok / Reels",
         badge: "Short Video",
-        text: `[HOOK 0-3 DETIK]\n"Punya kedai kopi atau tempat makan tapi kasir masih sering keteteran pas jam ramai?"\n\n[ISI]\n"Pakai Mukaro aja! Pelanggan tinggal scan QR di meja, pilih varian sendiri, bayar QRIS langsung masuk rekening 100% tanpa potongan komisi. Orderan otomatis masuk ke kasir POS, layar dapur, dan langsung potong stok bahan baku."\n\n[CTA]\n"Coba gratis 28 hari lewat link referral di bio atau daftar di sini:"\n${referralLink}`,
+        text: `[HOOK 0-3 DETIK]\n"Punya kedai, warung, atau tempat makan tapi masih catat penjualan harian manual dan sering selisih stok?"\n\n[ISI]\n"Pakai Mukaro aja! Catat penjualan harian, pantau stok otomatis, dan dapatkan rekapan bulanan rapi. Pelanggan bisa scan QR sendiri atau kasir input cepat dengan 0% potongan komisi."\n\n[CTA]\n"Coba gratis 1 bulan pertama lewat link referral di bio atau daftar di sini:"\n${referralLink}`,
       },
       {
         id: "group_broadcast",
         title: "Broadcast Grup Komunitas Kuliner / UMKM",
         badge: "Komunitas",
-        text: `Info buat rekan-rekan pemilik Kedai Kopi, Resto, Warmindo, atau Booth Kuliner! ☕🍜\n\nYuk rapikan antrean & pembukuan outlet pakai sistem QR Self-Order + Kasir POS Mukaro:\n✅ 0% potongan komisi transaksi\n✅ Harga menu terpisah untuk Dine-in & Ojol\n✅ Cetak struk thermal 58mm & laporan Google Sheets\n\nDaftar lewat link ini untuk dapat total 28 hari uji coba gratis:\n${referralLink}`,
+        text: `Info buat rekan-rekan pemilik Kedai, Warung, Kafe, Warmindo, atau Booth UMKM! ☕🍜\n\nYuk rapikan pencatatan penjualan harian, stok, & rekapan bulanan pakai Mukaro (mulai Pro Rp 59.000/bln):\n✅ 0% potongan komisi transaksi\n✅ Pencatatan penjualan harian & rekapan bulanan otomatis\n✅ Cetak struk thermal 58mm & QR Self-Order\n\nDaftar lewat link ini untuk coba gratis 1 bulan pertama (30 hari):\n${referralLink}`,
       },
     ],
     [referralLink]
@@ -160,7 +160,7 @@ export function PartnerDashboardClient({
 
   const handleShareWa = () => {
     const text = encodeURIComponent(
-      `Pakai Mukaro untuk QR Self-Order & Kasir POS kedai/resto kamu! Daftar lewat link ini untuk dapat BONUS +14 hari ekstra trial (total 28 hari gratis): ${referralLink}`
+      `Pakai Mukaro untuk catat penjualan harian, stok & kasir POS usaha kamu! Daftar lewat link ini untuk coba GRATIS 1 bulan pertama (30 hari): ${referralLink}`
     );
     window.open(`https://wa.me/?text=${text}`, "_blank", "noopener,noreferrer");
   };
