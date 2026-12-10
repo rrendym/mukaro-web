@@ -96,6 +96,8 @@ export default function LoginPage() {
   );
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
+  const [pendingVerificationEmail, setPendingVerificationEmail] = useState<string | null>(null);
+  const [resendingVerification, setResendingVerification] = useState(false);
   const displayedError =
     error ||
     (authRequiredFromUrl && !loading && !redirecting
@@ -284,6 +286,13 @@ export default function LoginPage() {
 
         navigateToDashboard(`/${storeData.slug}/admin/menu`);
       } else {
+        const trimmedEmail = email.trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+          throw new Error(
+            "Format email belum valid. Pastikan menggunakan email aktif (contoh: nama@gmail.com)."
+          );
+        }
+
         const cleanSlug = slugify(storeSlug);
         if (!storeName.trim() || !cleanSlug) {
           throw new Error("Nama toko dan slug URL wajib diisi.");
@@ -291,7 +300,7 @@ export default function LoginPage() {
 
         const { data: authData, error: signUpError } =
           await supabase.auth.signUp({
-            email: email.trim(),
+            email: trimmedEmail,
             password,
           });
 
@@ -370,8 +379,9 @@ export default function LoginPage() {
 
           navigateToDashboard(`/${cleanSlug}/admin/menu`);
         } else {
+          setPendingVerificationEmail(trimmedEmail);
           setInfo(
-            "Pendaftaran berhasil! Silakan cek email Anda untuk verifikasi sebelum login."
+            `Pendaftaran berhasil! Kami telah mengirim tautan verifikasi ke ${trimmedEmail}. Cek kotak masuk atau folder Spam/Promosi, lalu klik tautan sebelum masuk untuk mulai gratis 1 bulan (30 hari).`
           );
           setMode("login");
         }
@@ -384,6 +394,31 @@ export default function LoginPage() {
       setError(msg);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleResendVerification = async () => {
+    if (!pendingVerificationEmail || resendingVerification) return;
+    setResendingVerification(true);
+    setError(null);
+    try {
+      const supabase = createClient();
+      const { error: resendErr } = await supabase.auth.resend({
+        type: "signup",
+        email: pendingVerificationEmail,
+      });
+      if (resendErr) throw resendErr;
+      setInfo(
+        `Email verifikasi berhasil dikirim ulang ke ${pendingVerificationEmail}. Silakan cek kotak masuk atau folder Spam/Promosi.`
+      );
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Gagal mengirim ulang email verifikasi. Coba beberapa saat lagi."
+      );
+    } finally {
+      setResendingVerification(false);
     }
   };
 
@@ -488,8 +523,25 @@ export default function LoginPage() {
           )}
 
           {info && (
-            <div className="px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] sm:text-xs text-emerald-700 font-medium leading-snug">
-              {info}
+            <div className="px-3 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] sm:text-xs text-emerald-800 font-medium leading-snug space-y-2">
+              <p>{info}</p>
+              {pendingVerificationEmail && (
+                <button
+                  type="button"
+                  disabled={resendingVerification}
+                  onClick={handleResendVerification}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-semibold transition disabled:opacity-60 cursor-pointer"
+                >
+                  {resendingVerification && (
+                    <Loader2 className="w-3 h-3 animate-spin" />
+                  )}
+                  <span>
+                    {resendingVerification
+                      ? "Mengirim ulang..."
+                      : "Kirim Ulang Email Verifikasi"}
+                  </span>
+                </button>
+              )}
             </div>
           )}
 
@@ -561,17 +613,25 @@ export default function LoginPage() {
 
             <div>
               <label className="block text-xs font-semibold text-[#161515] mb-1">
-                Email
+                {mode === "register" ? "Email Aktif (untuk Verifikasi)" : "Email"}
               </label>
               <div className="relative">
                 <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="email"
+                  inputMode="email"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
                   required
                   autoComplete="email"
                   value={email}
                   onChange={(e) => setEmailInput(e.target.value)}
-                  placeholder="nama@outletanda.id"
+                  placeholder={
+                    mode === "register"
+                      ? "contoh@gmail.com"
+                      : "nama@outletanda.id"
+                  }
                   className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#161515] transition"
                 />
               </div>
