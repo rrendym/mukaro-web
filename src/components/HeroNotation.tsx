@@ -7,8 +7,8 @@ interface HeroNotationProps {
   children: React.ReactNode;
 }
 
-const LIGHT_STROKE = "#054d28";
-const DARK_STROKE = "#9fe870";
+const LIGHT_STROKE = "#2563EB";
+const DARK_STROKE = "#60A5FA";
 
 function getStrokeColor(): string {
   return document.documentElement.classList.contains("dark")
