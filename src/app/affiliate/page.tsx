@@ -21,8 +21,40 @@ import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { formatRupiah } from "@/lib/format";
 import {
   AffiliateBillingCycle,
-  calculateAffiliateCommission,
 } from "@/lib/affiliate";
+import { PlanTier } from "@/types/database";
+
+const DISPLAY_PLAN_TOTALS: Record<
+  PlanTier,
+  Record<AffiliateBillingCycle, number>
+> = {
+  starter: {
+    monthly: 49_000,
+    semiannual: 249_000,
+    yearly: 408_000,
+  },
+  pro: {
+    monthly: 59_000,
+    semiannual: 300_000,
+    yearly: 492_000,
+  },
+  enterprise: {
+    monthly: 199_000,
+    semiannual: 1_014_000,
+    yearly: 1_668_000,
+  },
+};
+
+function getDisplayAffiliateCommission(
+  plan: PlanTier,
+  cycle: AffiliateBillingCycle
+): number {
+  const totalPaid = DISPLAY_PLAN_TOTALS[plan][cycle];
+  const raw = Math.round(totalPaid * 0.3);
+  if (cycle === "semiannual") return Math.min(raw, 100_000);
+  if (cycle === "yearly") return Math.min(raw, 200_000);
+  return raw;
+}
 
 const AFFILIATE_FAQS = [
   {
@@ -253,7 +285,7 @@ export default function AffiliatePage() {
                   { plan: "Enterprise", key: "enterprise" },
                 ] as const
               ).map((t) => {
-                const comm = calculateAffiliateCommission(t.key, simCycle);
+                const comm = getDisplayAffiliateCommission(t.key, simCycle);
                 return (
                   <div
                     key={t.plan}
@@ -302,7 +334,7 @@ export default function AffiliatePage() {
                 </span>
                 <span className="text-2xl font-extrabold font-mono tabular-nums text-emerald-600">
                   {formatRupiah(
-                    simOutlets * calculateAffiliateCommission("pro", simCycle)
+                    simOutlets * getDisplayAffiliateCommission("pro", simCycle)
                   )}
                 </span>
               </div>

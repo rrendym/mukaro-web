@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -31,10 +31,50 @@ import { formatRupiah } from "@/lib/format";
 import { createClient } from "@/lib/supabase/client";
 import {
   AffiliateBillingCycle,
-  calculateAffiliateCommission,
   isSelfReferralCommission,
 } from "@/lib/affiliate";
 import { MIN_AFFILIATE_WITHDRAWAL } from "@/lib/affiliate-settings";
+
+const SIM_PLAN_TOTALS: Record<
+  PlanTier,
+  Record<AffiliateBillingCycle, number>
+> = {
+  starter: {
+    monthly: 49_000,
+    semiannual: 249_000,
+    yearly: 408_000,
+  },
+  pro: {
+    monthly: 59_000,
+    semiannual: 300_000,
+    yearly: 492_000,
+  },
+  enterprise: {
+    monthly: 199_000,
+    semiannual: 1_014_000,
+    yearly: 1_668_000,
+  },
+};
+
+function getDisplaySimCommission(
+  plan: PlanTier,
+  cycle: AffiliateBillingCycle
+): number {
+  const totalPaid = SIM_PLAN_TOTALS[plan][cycle];
+  const raw = Math.round(totalPaid * 0.3);
+  if (cycle === "semiannual") return Math.min(raw, 100_000);
+  if (cycle === "yearly") return Math.min(raw, 200_000);
+  return raw;
+}
+
+function formatDisplayName(raw: string): string {
+  return raw
+    .trim()
+    .replace(/\s+/g, " ")
+    .replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+const emptySubscribe = () => () => {};
 
 interface PartnerDashboardClientProps {
   profile: AffiliateProfile;
@@ -44,7 +84,7 @@ interface PartnerDashboardClientProps {
 
 const SIM_PLANS: { key: PlanTier; label: string }[] = [
   { key: "starter", label: "Starter" },
-  { key: "pro", label: "Pro" },
+  { key: "pro", label: "Pro (Rp 59rb)" },
   { key: "enterprise", label: "Enterprise" },
 ];
 
@@ -82,7 +122,12 @@ export function PartnerDashboardClient({
   const [bankSaved, setBankSaved] = useState(false);
 
   const normalizedReferralCode = profile.referral_code.trim().toUpperCase();
-  const referralLink = `https://mukaro-web-project.vercel.app/?ref=${normalizedReferralCode}`;
+  const appOrigin = useSyncExternalStore(
+    emptySubscribe,
+    () => window.location.origin,
+    () => "https://mukaro.id"
+  );
+  const referralLink = `${appOrigin}/?ref=${normalizedReferralCode}`;
 
   const stats = useMemo(() => {
     let pending = 0;
@@ -112,7 +157,7 @@ export function PartnerDashboardClient({
     };
   }, [commissions, profile]);
 
-  const activeSimComm = calculateAffiliateCommission(simPlan, simCycle);
+  const activeSimComm = getDisplaySimCommission(simPlan, simCycle);
   const simMonthlyIncome = simOutlets * activeSimComm;
 
   const promoTemplates = useMemo(
@@ -255,10 +300,10 @@ export function PartnerDashboardClient({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-extrabold tracking-[-0.03em] text-slate-900 dark:text-slate-100">
-              Halo, {profile.full_name}
+              Halo, {formatDisplayName(profile.full_name)}
             </h1>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Bagikan link referral Anda untuk mendapatkan komisi 30% pada transaksi pembayaran pertama setiap outlet (maks. Rp 100.000 untuk 6 Bulan &amp; Rp 200.000 untuk Tahunan).
+              Usaha baru mendapat gratis coba 1 bulan (30 hari). Anda mendapat komisi 30% sekali pada pembayaran pertama setelah trial (maks. Rp 100.000 untuk 6 Bulan &amp; Rp 200.000 untuk Tahunan).
             </p>
           </div>
 
@@ -419,7 +464,7 @@ export function PartnerDashboardClient({
                     {formatRupiah(stats.available)}
                   </p>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    Syarat: min. 2 outlet aktif berbayar
+                    Syarat: min. {minOutletsRequired} outlet aktif berbayar &amp; saldo {formatRupiah(MIN_AFFILIATE_WITHDRAWAL)}
                   </p>
                 </div>
               </div>
@@ -505,13 +550,16 @@ export function PartnerDashboardClient({
                 />
                 <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
                   <span className="text-xs text-slate-600 dark:text-slate-400">
-                    Estimasi Komisi Transaksi Pertama ({simOutlets} ×{" "}
+                    Estimasi Komisi Pembayaran Pertama ({simOutlets} ×{" "}
                     {formatRupiah(activeSimComm)})
                   </span>
                   <span className="text-xl font-extrabold font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
                     {formatRupiah(simMonthlyIncome)}
                   </span>
                 </div>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  Calon UMKM mendapat gratis 1 bulan pertama (30 hari). Komisi 30% berlaku sekali pada pembayaran pertama setelah masa trial, bukan perpanjangan bulanan.
+                </p>
               </div>
             </div>
 
@@ -558,8 +606,8 @@ export function PartnerDashboardClient({
                   </div>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400">
                     {remainingOutletsNeeded > 0
-                      ? `${stats.activePaidCount}/2 Outlet Aktif — Ajak ${remainingOutletsNeeded} outlet aktif lagi untuk membuka pencairan komisi.`
-                      : "2/2 Outlet Aktif terpenuhi! Anda dapat mengajukan pencairan komisi."}
+                      ? `${stats.activePaidCount}/${minOutletsRequired} Outlet Aktif — Ajak ${remainingOutletsNeeded} outlet aktif berbayar & capai saldo min. ${formatRupiah(MIN_AFFILIATE_WITHDRAWAL)} untuk pencairan.`
+                      : `${stats.activePaidCount}/${minOutletsRequired} Outlet Aktif terpenuhi! Minimal saldo pencairan ${formatRupiah(MIN_AFFILIATE_WITHDRAWAL)}.`}
                   </p>
                 </div>
 
@@ -636,7 +684,7 @@ export function PartnerDashboardClient({
                     </span>
                   </button>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400 text-center">
-                    Komisi 30% hanya berlaku 1x pada pembayaran pertama (bukan perpanjangan), maks. Rp 100.000 (6 Bulan) &amp; Rp 200.000 (Tahunan) • Min. tarik {formatRupiah(MIN_AFFILIATE_WITHDRAWAL)}.
+                    Komisi 30% berlaku 1x pada pembayaran pertama setelah trial 1 bulan (maks. Rp 100.000 untuk 6 Bulan &amp; Rp 200.000 untuk Tahunan) • Syarat tarik: min. {minOutletsRequired} outlet aktif berbayar &amp; saldo {formatRupiah(MIN_AFFILIATE_WITHDRAWAL)}.
                   </p>
                 </div>
               </form>
