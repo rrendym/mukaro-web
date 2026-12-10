@@ -24,7 +24,7 @@ const PLAN_OPTIONS: {
   {
     id: "starter",
     name: "Starter / Basic",
-    monthlyPrice: 49000,
+    monthlyPrice: 39000,
     tagline: "Menu digital, order Dine-in/Take Away & POS inti",
   },
   {
@@ -37,7 +37,7 @@ const PLAN_OPTIONS: {
   {
     id: "enterprise",
     name: "Enterprise",
-    monthlyPrice: 199000,
+    monthlyPrice: 99000,
     tagline: "Semua fitur Pro untuk hingga 3 outlet / tenant aktif",
   },
 ];
@@ -50,7 +50,7 @@ const DURATION_OPTIONS: {
 }[] = [
   { id: "1m", label: "1 Bulan", months: 1, discountPercent: 0 },
   { id: "6m", label: "6 Bulan", months: 6, discountPercent: 15 },
-  { id: "12m", label: "1 Tahun", months: 12, discountPercent: 20 },
+  { id: "12m", label: "1 Tahun", months: 12, discountPercent: 30 },
 ];
 
 export function SubscriptionPaywall({

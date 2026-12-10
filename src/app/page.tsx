@@ -238,10 +238,10 @@ export default function LandingPage() {
   const activeMonthlyAmounts = {
     starter:
       billingCycle === "monthly"
-        ? 49000
+        ? 39000
         : billingCycle === "semiannual"
-          ? 41500
-          : 34000,
+          ? 33000
+          : 27000,
     pro:
       billingCycle === "monthly"
         ? 59000
@@ -250,19 +250,19 @@ export default function LandingPage() {
           : 41000,
     enterprise:
       billingCycle === "monthly"
-        ? 199000
+        ? 99000
         : billingCycle === "semiannual"
-          ? 169000
-          : 139000,
+          ? 84000
+          : 69000,
   };
 
   const billedTotalAmounts = {
     starter:
       billingCycle === "monthly"
-        ? 49000
+        ? 39000
         : billingCycle === "semiannual"
-          ? 249000
-          : 408000,
+          ? 198000
+          : 324000,
     pro:
       billingCycle === "monthly"
         ? 59000
@@ -271,19 +271,19 @@ export default function LandingPage() {
           : 492000,
     enterprise:
       billingCycle === "monthly"
-        ? 199000
+        ? 99000
         : billingCycle === "semiannual"
-          ? 1014000
-          : 1668000,
+          ? 504000
+          : 828000,
   };
 
   const originalAmounts = {
     starter:
       billingCycle === "monthly"
-        ? 79000
+        ? 59000
         : billingCycle === "semiannual"
-          ? 49000 * 6
-          : 49000 * 12,
+          ? 39000 * 6
+          : 39000 * 12,
     pro:
       billingCycle === "monthly"
         ? 99000
@@ -292,10 +292,10 @@ export default function LandingPage() {
           : 59000 * 12,
     enterprise:
       billingCycle === "monthly"
-        ? 299000
+        ? 149000
         : billingCycle === "semiannual"
-          ? 199000 * 6
-          : 199000 * 12,
+          ? 99000 * 6
+          : 99000 * 12,
   };
 
   const strikeSuffix =
@@ -337,16 +337,16 @@ export default function LandingPage() {
   const billedNote = {
     starter:
       billingCycle === "semiannual"
-        ? "Total paket Rp 249.000/6bln"
-        : "Total paket Rp 408.000/tahun",
+        ? "Total paket Rp 198.000/6bln"
+        : "Total paket Rp 324.000/tahun",
     pro:
       billingCycle === "semiannual"
         ? "Total paket Rp 300.000/6bln"
         : "Total paket Rp 492.000/tahun",
     enterprise:
       billingCycle === "semiannual"
-        ? "Total paket Rp 1.014.000/6bln"
-        : "Total paket Rp 1.668.000/tahun",
+        ? "Total paket Rp 504.000/6bln"
+        : "Total paket Rp 828.000/tahun",
   };
 
   const billingNote =
