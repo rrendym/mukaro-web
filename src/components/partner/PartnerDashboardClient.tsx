@@ -40,9 +40,9 @@ const SIM_PLAN_TOTALS: Record<
   Record<AffiliateBillingCycle, number>
 > = {
   starter: {
-    monthly: 49_000,
-    semiannual: 249_000,
-    yearly: 408_000,
+    monthly: 39_000,
+    semiannual: 198_000,
+    yearly: 324_000,
   },
   pro: {
     monthly: 59_000,
@@ -50,9 +50,9 @@ const SIM_PLAN_TOTALS: Record<
     yearly: 492_000,
   },
   enterprise: {
-    monthly: 199_000,
-    semiannual: 1_014_000,
-    yearly: 1_668_000,
+    monthly: 99_000,
+    semiannual: 504_000,
+    yearly: 828_000,
   },
 };
 
@@ -83,9 +83,9 @@ interface PartnerDashboardClientProps {
 }
 
 const SIM_PLANS: { key: PlanTier; label: string }[] = [
-  { key: "starter", label: "Starter" },
+  { key: "starter", label: "Starter (Rp 39rb)" },
   { key: "pro", label: "Pro (Rp 59rb)" },
-  { key: "enterprise", label: "Enterprise" },
+  { key: "enterprise", label: "Enterprise (Rp 99rb)" },
 ];
 
 const SIM_CYCLES: { key: AffiliateBillingCycle; label: string }[] = [

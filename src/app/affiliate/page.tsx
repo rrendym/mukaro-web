@@ -29,9 +29,9 @@ const DISPLAY_PLAN_TOTALS: Record<
   Record<AffiliateBillingCycle, number>
 > = {
   starter: {
-    monthly: 49_000,
-    semiannual: 249_000,
-    yearly: 408_000,
+    monthly: 39_000,
+    semiannual: 198_000,
+    yearly: 324_000,
   },
   pro: {
     monthly: 59_000,
@@ -39,9 +39,9 @@ const DISPLAY_PLAN_TOTALS: Record<
     yearly: 492_000,
   },
   enterprise: {
-    monthly: 199_000,
-    semiannual: 1_014_000,
-    yearly: 1_668_000,
+    monthly: 99_000,
+    semiannual: 504_000,
+    yearly: 828_000,
   },
 };
 
@@ -59,7 +59,7 @@ function getDisplayAffiliateCommission(
 const AFFILIATE_FAQS = [
   {
     q: "Bagaimana cara kerja komisi 30% Mukaro?",
-    a: "Komisi 30% hanya diberikan 1 kali pada pembayaran pertama setelah masa trial 1 bulan berakhir (sekali di awal, tanpa komisi berulang di bulan berikutnya). Paket Bulanan: Starter Rp 14.700, Pro (Rp 59.000/bln) Rp 17.700, Enterprise Rp 59.700. Paket 6 Bulan dibatasi maksimal Rp 100.000 per transaksi, dan paket Tahunan dibatasi maksimal Rp 200.000 per transaksi.",
+    a: "Komisi 30% hanya diberikan 1 kali pada pembayaran pertama setelah masa trial 1 bulan berakhir (sekali di awal, tanpa komisi berulang di bulan berikutnya). Paket Bulanan: Starter (Rp 39.000/bln) Rp 11.700, Pro (Rp 59.000/bln) Rp 17.700, Enterprise (Rp 99.000/bln) Rp 29.700. Paket 6 Bulan dibatasi maksimal Rp 100.000 per transaksi, dan paket Tahunan dibatasi maksimal Rp 200.000 per transaksi.",
   },
   {
     q: "Apakah pendaftaran affiliate gratis dan butuh modal?",
