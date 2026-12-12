@@ -560,7 +560,7 @@ export default function LoginPage() {
                       value={storeName}
                       onChange={(e) => handleStoreNameChange(e.target.value)}
                       placeholder="Contoh: Warung Mbak Sari / Kopi Senja"
-                      className="w-full pl-10 pr-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm text-[#0F172A] focus:outline-none focus:border-[#161515] transition"
+                      className="w-full pl-10 pr-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm text-[#0F172A] focus:outline-none focus:border-[#2563EB] transition"
                     />
                   </div>
                 </div>
@@ -570,7 +570,7 @@ export default function LoginPage() {
                     <label className="block text-[11px] font-semibold text-[#161515] mb-1">
                       Link Toko (Otomatis)
                     </label>
-                    <div className="flex items-center rounded-xl border border-slate-200 bg-white overflow-hidden focus-within:border-[#161515] transition">
+                    <div className="flex items-center rounded-xl border border-slate-200 bg-white overflow-hidden focus-within:border-[#2563EB] transition">
                       <span className="pl-2.5 pr-1 py-2 text-[11px] font-mono text-slate-400 bg-slate-50 border-r border-slate-200 shrink-0 select-none">
                         mukaro.id/
                       </span>
@@ -603,7 +603,7 @@ export default function LoginPage() {
                           )
                         }
                         placeholder="MKR88A"
-                        className="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-mono uppercase text-[#0F172A] focus:outline-none focus:border-[#161515] transition"
+                        className="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-mono uppercase text-[#0F172A] focus:outline-none focus:border-[#2563EB] transition"
                       />
                     </div>
                   </div>
@@ -632,7 +632,7 @@ export default function LoginPage() {
                       ? "contoh@gmail.com"
                       : "nama@outletanda.id"
                   }
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#161515] transition"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] transition"
                 />
               </div>
             </div>
@@ -654,7 +654,7 @@ export default function LoginPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Minimal 6 karakter"
-                    className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#161515] transition"
+                    className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] transition"
                   />
                   <button
                     type="button"
@@ -679,7 +679,7 @@ export default function LoginPage() {
                     type="checkbox"
                     checked={rememberMe}
                     onChange={(e) => setRememberMe(e.target.checked)}
-                    className="w-3.5 h-3.5 rounded border-slate-300 accent-[#161515] cursor-pointer"
+                    className="w-3.5 h-3.5 rounded border-slate-300 accent-[#2563EB] cursor-pointer"
                   />
                   <span>Ingat saya</span>
                 </label>
@@ -701,7 +701,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading || redirecting}
-              className="w-full py-2.5 sm:py-3 rounded-xl bg-[#161515] hover:bg-[#272626] active:scale-[0.99] text-white font-semibold text-sm transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer shadow-sm"
+              className="w-full py-2.5 sm:py-3 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] active:scale-[0.99] text-white font-semibold text-sm transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer shadow-sm"
             >
               {(loading || redirecting) && (
                 <Loader2 className="w-4 h-4 animate-spin" />

@@ -193,9 +193,9 @@ export default function AffiliatePage() {
   };
 
   return (
-    <div className="min-h-screen bg-[linear-gradient(180deg,#E0F2FE_0%,#F0F9FF_38%,#FFFFFF_100%)] dark:bg-none dark:bg-[#090D16] text-slate-900 dark:text-slate-100 flex flex-col">
+    <div className="min-h-screen bg-[linear-gradient(180deg,#EFF6FF_0%,#F8FAFC_38%,#FFFFFF_100%)] dark:bg-none dark:bg-canvas text-text-primary flex flex-col">
       {/* Header */}
-      <header className="animate-nav-enter sticky top-0 z-30 bg-white/85 dark:bg-[#090D16]/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+      <header className="animate-nav-enter sticky top-0 z-30 bg-canvas/90 backdrop-blur-md border-b border-border-subtle">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <Link href="/" className="inline-flex items-center gap-3">
             <MukaroLogo size="sm" />
@@ -204,14 +204,14 @@ export default function AffiliatePage() {
             <ThemeToggle />
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary transition"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Beranda</span>
             </Link>
             <Link
               href="/partner"
-              className="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold transition"
+              className="px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-semibold transition"
             >
               Dashboard Partner
             </Link>
