@@ -476,14 +476,14 @@ export function PosCashierClient({
         </div>
 
         {/* Mobile pane switcher */}
-        <div className="lg:hidden grid grid-cols-2 gap-1 p-1 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:p-0.5 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:rounded-xl">
+        <div className="lg:hidden grid grid-cols-2 gap-1 p-1 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:p-0.5 bg-surface border border-border-subtle rounded-2xl [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:rounded-xl">
           <button
             type="button"
             onClick={() => setMobilePane("menu")}
-            className={`py-2 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:py-1 px-4 rounded-xl [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:rounded-lg text-xs [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-[11px] font-semibold transition ${
+            className={`py-2 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:py-1 px-4 rounded-xl [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:rounded-lg text-xs [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-[11px] font-semibold transition cursor-pointer ${
               mobilePane === "menu"
-                ? "bg-[#2563EB] text-white"
-                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:text-slate-100"
+                ? "bg-brand text-white"
+                : "text-text-secondary hover:text-text-primary"
             }`}
           >
             Pilih Menu
@@ -491,10 +491,10 @@ export function PosCashierClient({
           <button
             type="button"
             onClick={() => setMobilePane("cart")}
-            className={`py-2 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:py-1 px-4 rounded-xl [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:rounded-lg text-xs [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-[11px] font-semibold transition ${
+            className={`py-2 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:py-1 px-4 rounded-xl [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:rounded-lg text-xs [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-[11px] font-semibold transition cursor-pointer ${
               mobilePane === "cart"
-                ? "bg-[#2563EB] text-white"
-                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:text-slate-100"
+                ? "bg-brand text-white"
+                : "text-text-secondary hover:text-text-primary"
             }`}
           >
             Struk ({cartItemCount})
@@ -527,15 +527,15 @@ export function PosCashierClient({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* LEFT: Receipt Cart & Payment */}
         <div
-          className={`lg:col-span-5 bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col gap-4 p-5 h-fit sticky top-6 ${
+          className={`lg:col-span-5 bg-surface rounded-2xl border border-border-subtle shadow-xs flex flex-col gap-4 p-5 h-fit sticky top-6 ${
             mobilePane === "cart" ? "block" : "hidden lg:flex"
           }`}
         >
           {/* Cart Header */}
-          <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+          <div className="flex items-center justify-between border-b border-border-subtle pb-3">
             <div className="flex items-center gap-2">
-              <ShoppingBag className="w-4 h-4 text-[#2563EB]" />
-              <h2 className="text-sm font-bold tracking-tight text-slate-900 dark:text-slate-100">
+              <ShoppingBag className="w-4 h-4 text-brand" />
+              <h2 className="text-sm font-bold tracking-tight text-text-primary">
                 Struk ({orderSource.toUpperCase()})
               </h2>
             </div>
@@ -543,7 +543,7 @@ export function PosCashierClient({
               <button
                 type="button"
                 onClick={() => setCart([])}
-                className="text-xs font-semibold text-rose-600 hover:underline"
+                className="text-xs font-semibold text-rose-600 hover:underline cursor-pointer"
               >
                 Kosongkan
               </button>
@@ -553,7 +553,7 @@ export function PosCashierClient({
           <div className="space-y-4">
             {/* Cart Items */}
             {computedCart.length === 0 ? (
-              <p className="text-xs text-slate-400 text-center py-6">
+              <p className="text-xs text-text-secondary text-center py-6">
                 Klik menu di sebelah kanan untuk menambahkan ke struk.
               </p>
             ) : (
@@ -561,7 +561,7 @@ export function PosCashierClient({
                 {computedCart.map((item) => (
                   <div
                     key={item.cartKey}
-                    className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#F8FAFC] dark:bg-[#090D16] border border-slate-100 dark:border-slate-800/80"
+                    className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-subtle border border-border-subtle"
                   >
                     <div className="min-w-0 flex-1">
                       <p className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">
@@ -620,14 +620,14 @@ export function PosCashierClient({
                 value={customerName}
                 onChange={(e) => setCustomerName(e.target.value)}
                 placeholder={isOjol ? "Kode Driver/Order" : "Nama Pelanggan"}
-                className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 text-xs focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/15 transition"
+                className="px-3 py-2 rounded-xl bg-surface text-text-primary border border-border-subtle text-xs placeholder:text-text-secondary/70 focus:outline-none focus:border-brand focus:ring-2 focus:ring-blue-500/15 transition"
               />
               <input
                 type="text"
                 value={tableNumber}
                 onChange={(e) => setTableNumber(e.target.value)}
                 placeholder="No. Meja (opsional)"
-                className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 text-xs focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/15 transition"
+                className="px-3 py-2 rounded-xl bg-surface text-text-primary border border-border-subtle text-xs placeholder:text-text-secondary/70 focus:outline-none focus:border-brand focus:ring-2 focus:ring-blue-500/15 transition"
               />
             </div>
 
@@ -638,10 +638,10 @@ export function PosCashierClient({
                   <button
                     type="button"
                     onClick={() => setWalkInPayment("cash")}
-                    className={`py-2 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition ${
+                    className={`py-2 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer ${
                       walkInPayment === "cash"
-                        ? "bg-[#2563EB] text-white border-[#2563EB]"
-                        : "border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-slate-300"
+                        ? "bg-brand text-white border-brand"
+                        : "border-border-subtle text-text-primary hover:border-brand/50"
                     }`}
                   >
                     <Banknote className="w-3.5 h-3.5" />
@@ -650,10 +650,10 @@ export function PosCashierClient({
                   <button
                     type="button"
                     onClick={() => setWalkInPayment("qris")}
-                    className={`py-2 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition ${
+                    className={`py-2 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer ${
                       walkInPayment === "qris"
-                        ? "bg-[#2563EB] text-white border-[#2563EB]"
-                        : "border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-slate-300"
+                        ? "bg-brand text-white border-brand"
+                        : "border-border-subtle text-text-primary hover:border-brand/50"
                     }`}
                   >
                     <QrCode className="w-3.5 h-3.5" />
@@ -662,8 +662,8 @@ export function PosCashierClient({
                 </div>
 
                 {walkInPayment === "cash" && (
-                  <div className="p-3 rounded-2xl bg-[#F8FAFC] dark:bg-[#090D16] border border-slate-200 dark:border-slate-800 space-y-2">
-                    <label className="block text-[11px] font-semibold text-slate-900 dark:text-slate-100">
+                  <div className="p-3 rounded-2xl bg-subtle border border-border-subtle space-y-2">
+                    <label className="block text-[11px] font-semibold text-text-primary">
                       Uang Diterima (Rp)
                     </label>
                     <input
@@ -672,7 +672,7 @@ export function PosCashierClient({
                       value={cashReceived}
                       onChange={(e) => setCashReceived(e.target.value)}
                       placeholder="0"
-                      className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 text-sm font-mono font-bold tabular-nums focus:outline-none focus:border-[#2563EB]"
+                      className="w-full px-3 py-2 rounded-xl bg-surface border border-border-subtle text-sm font-mono font-bold tabular-nums text-text-primary focus:outline-none focus:border-brand"
                     />
                     <div className="flex flex-wrap gap-1.5">
                       {[
@@ -685,15 +685,15 @@ export function PosCashierClient({
                           key={q.label}
                           type="button"
                           onClick={() => setCashReceived(String(q.val))}
-                          className="px-2.5 py-1 rounded-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 text-[11px] font-semibold hover:border-[#2563EB] transition"
+                          className="px-2.5 py-1 rounded-lg bg-surface border border-border-subtle text-[11px] font-semibold text-text-primary hover:border-brand transition cursor-pointer"
                         >
                           {q.label}
                         </button>
                       ))}
                     </div>
                     <div className="flex justify-between text-xs font-bold pt-1">
-                      <span className="text-slate-600 dark:text-slate-400">Kembalian:</span>
-                      <span className="text-[#059669] font-mono tabular-nums">
+                      <span className="text-text-secondary">Kembalian:</span>
+                      <span className="text-emerald-600 dark:text-emerald-400 font-mono tabular-nums">
                         {formatRupiah(cashChange)}
                       </span>
                     </div>
@@ -701,31 +701,31 @@ export function PosCashierClient({
                 )}
               </div>
             ) : (
-              <div className="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 text-[11px] text-emerald-700 font-semibold">
+              <div className="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-900/60 text-[11px] text-emerald-700 dark:text-emerald-300 font-semibold">
                 Tercatat sebagai <strong>ojol_platform</strong> (Lunas) —
                 terpisah dari uang tunai laci kasir.
               </div>
             )}
 
             {/* Totals */}
-            <div className="border-t border-slate-200 dark:border-slate-800 pt-3 space-y-1 text-xs">
-              <div className="flex justify-between text-slate-600 dark:text-slate-400">
+            <div className="border-t border-border-subtle pt-3 space-y-1 text-xs">
+              <div className="flex justify-between text-text-secondary">
                 <span>Subtotal</span>
                 <span className="font-mono tabular-nums">{formatRupiah(subtotal)}</span>
               </div>
               {taxAmount > 0 && (
-                <div className="flex justify-between text-slate-600 dark:text-slate-400">
+                <div className="flex justify-between text-text-secondary">
                   <span>Pajak ({store.tax_percent}%)</span>
                   <span className="font-mono tabular-nums">{formatRupiah(taxAmount)}</span>
                 </div>
               )}
               {serviceAmount > 0 && (
-                <div className="flex justify-between text-slate-600 dark:text-slate-400">
+                <div className="flex justify-between text-text-secondary">
                   <span>Service ({store.service_percent}%)</span>
                   <span className="font-mono tabular-nums">{formatRupiah(serviceAmount)}</span>
                 </div>
               )}
-              <div className="flex justify-between font-bold text-base text-slate-900 dark:text-slate-100 pt-1 border-t border-slate-200 dark:border-slate-800">
+              <div className="flex justify-between font-bold text-base text-text-primary pt-1 border-t border-border-subtle">
                 <span>Total</span>
                 <span className="font-mono tabular-nums">{formatRupiah(grandTotal)}</span>
               </div>
@@ -739,9 +739,9 @@ export function PosCashierClient({
                 type="button"
                 disabled={submitting}
                 onClick={() => setSplitModalOpen(true)}
-                className="px-3.5 py-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#090D16] hover:border-[#2563EB] text-slate-900 dark:text-slate-100 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 disabled:opacity-50 transition shrink-0"
+                className="px-3.5 py-3.5 rounded-xl border border-border-subtle bg-subtle hover:border-brand text-text-primary text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 disabled:opacity-50 transition shrink-0 cursor-pointer"
               >
-                <Split className="w-4 h-4 text-[#2563EB]" />
+                <Split className="w-4 h-4 text-brand" />
                 <span>Split Bill</span>
               </button>
             )}
@@ -749,7 +749,7 @@ export function PosCashierClient({
               type="button"
               disabled={computedCart.length === 0 || submitting}
               onClick={handleSubmitOrder}
-              className="flex-1 py-3.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-semibold flex items-center justify-center gap-2 disabled:opacity-50 transition active:scale-[0.99]"
+              className="flex-1 py-3.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-sm font-semibold flex items-center justify-center gap-2 disabled:opacity-50 transition active:scale-[0.99] cursor-pointer"
             >
               {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
               <span className="font-mono tabular-nums">
@@ -772,10 +772,10 @@ export function PosCashierClient({
                 key={src.key}
                 type="button"
                 onClick={() => setOrderSource(src.key)}
-                className={`py-2.5 px-3 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:py-1 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:px-2 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-[11px] rounded-xl border text-xs font-semibold transition ${
+                className={`py-2.5 px-3 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:py-1 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:px-2 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-[11px] rounded-xl border text-xs font-semibold transition cursor-pointer ${
                   orderSource === src.key
-                    ? "bg-[#2563EB] text-white border-[#2563EB]"
-                    : "bg-white dark:bg-[#111827] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-slate-300"
+                    ? "bg-brand text-white border-brand"
+                    : "bg-surface border-border-subtle text-text-primary hover:border-brand/50"
                 }`}
               >
                 {src.label}
@@ -786,23 +786,25 @@ export function PosCashierClient({
           {/* Search & Category Filter */}
           <div className="flex flex-col sm:flex-row [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:flex-row gap-2.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:gap-1.5">
             <div className="relative flex-1">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-text-secondary absolute left-3.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Cari menu..."
-                className="w-full pl-10 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:pl-8 pr-4 py-2.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:py-1.5 rounded-xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 text-sm [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-xs focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/15 transition"
+                className="w-full pl-10 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:pl-8 pr-4 py-2.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:py-1.5 rounded-xl bg-surface border border-border-subtle text-sm [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-xs text-text-primary placeholder:text-text-secondary/70 focus:outline-none focus:border-brand focus:ring-2 focus:ring-blue-500/15 transition"
               />
             </div>
             <select
               value={catFilter}
               onChange={(e) => setCatFilter(e.target.value)}
-              className="px-4 py-2.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:px-2.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:py-1.5 rounded-xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 text-xs [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-[11px] font-semibold focus:outline-none focus:border-[#2563EB]"
+              className="px-4 py-2.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:px-2.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:py-1.5 rounded-xl bg-surface border border-border-subtle text-xs [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-[11px] font-semibold text-text-primary focus:outline-none focus:border-brand"
             >
-              <option value="all">Semua Kategori</option>
+              <option value="all" className="bg-surface text-text-primary">
+                Semua Kategori
+              </option>
               {categories.map((c) => (
-                <option key={c.id} value={c.id}>
+                <option key={c.id} value={c.id} className="bg-surface text-text-primary">
                   {c.name}
                 </option>
               ))}
@@ -832,14 +834,14 @@ export function PosCashierClient({
                       handleMenuClick(menu);
                     }
                   }}
-                  className={`relative bg-white dark:bg-[#111827] rounded-2xl [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:rounded-xl p-3 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:p-2 border text-left flex flex-col justify-between gap-2.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:gap-1.5 transition select-none ${
+                  className={`relative bg-surface rounded-2xl [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:rounded-xl p-3 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:p-2 border shadow-xs text-left flex flex-col justify-between gap-2.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:gap-1.5 transition select-none ${
                     qtyInCart > 0
-                      ? "border-[#2563EB] ring-1 ring-[#2563EB]/20"
-                      : "border-slate-200 dark:border-slate-800"
+                      ? "border-brand ring-1 ring-blue-500/20"
+                      : "border-border-subtle"
                   } ${
                     disabled
                       ? "opacity-50 cursor-not-allowed"
-                      : "hover:border-[#2563EB] cursor-pointer active:scale-[0.98]"
+                      : "hover:border-brand cursor-pointer active:scale-[0.98]"
                   }`}
                 >
                   {/* Cancel X button when item is in cart */}
@@ -861,13 +863,13 @@ export function PosCashierClient({
                   )}
 
                   {qtyInCart > 0 && (
-                    <span className="absolute top-2 left-2 z-10 px-2 py-0.5 rounded-full bg-[#2563EB] text-white text-[10px] font-mono font-bold shadow">
+                    <span className="absolute top-2 left-2 z-10 px-2 py-0.5 rounded-full bg-brand text-white text-[10px] font-mono font-bold shadow">
                       {qtyInCart}x
                     </span>
                   )}
 
                   {/* Uniform Aspect Ratio Image */}
-                  <div className="aspect-[4/3] [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:aspect-[16/9] w-full rounded-xl [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:rounded-lg overflow-hidden bg-slate-100 dark:bg-[#090D16] flex items-center justify-center">
+                  <div className="aspect-[4/3] [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:aspect-[16/9] w-full rounded-xl [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:rounded-lg overflow-hidden bg-subtle flex items-center justify-center">
                     {menu.image_url ? (
                       <img
                         src={menu.image_url}
@@ -875,25 +877,25 @@ export function PosCashierClient({
                         className="w-full h-full object-cover"
                       />
                     ) : (
-                      <UtensilsCrossed className="w-6 h-6 text-slate-300 dark:text-slate-600" />
+                      <UtensilsCrossed className="w-6 h-6 text-text-secondary/40" />
                     )}
                   </div>
 
                   <div>
-                    <p className="text-xs [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-[11px] [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:leading-tight font-bold text-slate-900 dark:text-slate-100 line-clamp-2 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:line-clamp-1">
+                    <p className="text-xs [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-[11px] [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:leading-tight font-bold text-text-primary line-clamp-2 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:line-clamp-1">
                       {menu.name}
                     </p>
                     {isOjol && menu.ojol_price != null && (
-                      <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 text-[10px] font-semibold">
+                      <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-[10px] font-semibold">
                         Harga Ojol
                       </span>
                     )}
                   </div>
                   <div className="flex items-center justify-between pt-0.5">
-                    <span className="text-xs [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-[11px] font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
+                    <span className="text-xs [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-[11px] font-bold font-mono tabular-nums text-text-primary">
                       {formatRupiah(displayPrice)}
                     </span>
-                    <span className="w-7 h-7 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:w-6 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:h-6 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white flex items-center justify-center transition shrink-0">
+                    <span className="w-7 h-7 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:w-6 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:h-6 rounded-full bg-brand hover:bg-brand-hover text-white flex items-center justify-center transition shrink-0">
                       <Plus className="w-3.5 h-3.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:w-3 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:h-3" />
                     </span>
                   </div>

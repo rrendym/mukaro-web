@@ -25,6 +25,7 @@ import {
 } from "recharts";
 import { Ingredient, Menu, Order, OrderItem, Store } from "@/types/database";
 import { formatRupiah } from "@/lib/format";
+import { useTheme } from "@/components/ThemeProvider";
 import { MukaroAiAdvisorPanel } from "./MukaroAiAdvisorPanel";
 
 interface ExecutiveDashboardClientProps {
@@ -48,6 +49,8 @@ export function ExecutiveDashboardClient({
   lowStockMenus,
   lowStockIngredients,
 }: ExecutiveDashboardClientProps) {
+  const { theme } = useTheme();
+  const isDark = theme === "dark";
   const [hqMode, setHqMode] = useState(false);
   const [trendRange, setTrendRange] = useState<"today" | "7d" | "30d">("today");
   const [channelRange, setChannelRange] = useState<
@@ -425,14 +428,14 @@ export function ExecutiveDashboardClient({
         </div>
         <div className="flex flex-wrap items-center gap-2 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:gap-1.5">
           {ownerStores.length > 1 && (
-            <div className="inline-flex p-1 rounded-xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800">
+            <div className="inline-flex p-1 rounded-xl bg-surface border border-border-subtle shadow-xs">
               <button
                 type="button"
                 onClick={() => setHqMode(false)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
                   !hqMode
-                    ? "bg-[#2563EB] text-white"
-                    : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+                    ? "bg-brand text-white"
+                    : "text-text-secondary hover:text-text-primary"
                 }`}
               >
                 Outlet Ini
@@ -440,10 +443,10 @@ export function ExecutiveDashboardClient({
               <button
                 type="button"
                 onClick={() => setHqMode(true)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1 transition ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1 transition cursor-pointer ${
                   hqMode
-                    ? "bg-[#2563EB] text-white"
-                    : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+                    ? "bg-brand text-white"
+                    : "text-text-secondary hover:text-text-primary"
                 }`}
               >
                 <Building2 className="w-3.5 h-3.5" />
@@ -453,7 +456,7 @@ export function ExecutiveDashboardClient({
           )}
           <Link
             href={`/${store.slug}/admin/pos`}
-            className="inline-flex items-center justify-center px-5 py-2.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:px-3.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:py-1.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-[11px] rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold transition w-fit"
+            className="inline-flex items-center justify-center px-5 py-2.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:px-3.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:py-1.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-[11px] rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-semibold transition shadow-xs w-fit"
           >
             Buka Kasir POS
           </Link>
@@ -463,20 +466,20 @@ export function ExecutiveDashboardClient({
       {/* Baris 1 — 4 Kartu KPI Utama */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:grid-cols-4 gap-5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:gap-2.5 animate-stagger">
         {/* KPI 1: Total Sales Hari Ini */}
-        <div className="bg-white dark:bg-[#111827] rounded-2xl [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:rounded-xl border border-slate-200 dark:border-slate-800 p-5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:p-2.5 flex items-start gap-4 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:gap-2">
-          <div className="w-11 h-11 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] flex items-center justify-center shrink-0 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:hidden">
+        <div className="bg-surface rounded-2xl [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:rounded-xl border border-border-subtle shadow-xs hover:border-blue-300 dark:hover:border-blue-800/80 transition p-5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:p-2.5 flex items-start gap-4 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:gap-2">
+          <div className="w-11 h-11 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-brand flex items-center justify-center shrink-0 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:hidden">
             <TrendingUp className="w-5 h-5" />
           </div>
           <div className="min-w-0 flex-1 space-y-1 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:space-y-0.5">
-            <p className="text-xs [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-[10px] [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:truncate font-medium text-slate-500 dark:text-slate-400">
+            <p className="text-xs [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-[10px] [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:truncate font-medium text-text-secondary">
               Total Sales Hari Ini
             </p>
-            <p className="text-2xl [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-sm font-bold tracking-tight font-mono tabular-nums text-slate-900 dark:text-slate-100 truncate">
+            <p className="text-2xl [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-sm font-bold tracking-tight font-mono tabular-nums text-text-primary truncate">
               {formatRupiah(todaySales)}
             </p>
             <p
               className={`text-xs [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-[10px] font-semibold font-mono tabular-nums ${
-                growthPercent >= 0 ? "text-[#059669]" : "text-rose-600"
+                growthPercent >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"
               }`}
             >
               {growthPercent >= 0 ? `+${growthPercent}%` : `${growthPercent}%`}{" "}
@@ -486,45 +489,45 @@ export function ExecutiveDashboardClient({
         </div>
 
         {/* KPI 2: Total Orders */}
-        <div className="bg-white dark:bg-[#111827] rounded-2xl [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:rounded-xl border border-slate-200 dark:border-slate-800 p-5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:p-2.5 flex items-start gap-4 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:gap-2">
-          <div className="w-11 h-11 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] flex items-center justify-center shrink-0 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:hidden">
+        <div className="bg-surface rounded-2xl [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:rounded-xl border border-border-subtle shadow-xs hover:border-blue-300 dark:hover:border-blue-800/80 transition p-5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:p-2.5 flex items-start gap-4 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:gap-2">
+          <div className="w-11 h-11 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-brand flex items-center justify-center shrink-0 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:hidden">
             <ShoppingBag className="w-5 h-5" />
           </div>
           <div className="min-w-0 flex-1 space-y-1 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:space-y-0.5">
-            <p className="text-xs [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-[10px] [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:truncate font-medium text-slate-500 dark:text-slate-400">Total Orders</p>
-            <p className="text-2xl [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-sm font-bold tracking-tight font-mono tabular-nums text-slate-900 dark:text-slate-100">
+            <p className="text-xs [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-[10px] [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:truncate font-medium text-text-secondary">Total Orders</p>
+            <p className="text-2xl [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-sm font-bold tracking-tight font-mono tabular-nums text-text-primary">
               {todayOrders.length} Order
             </p>
-            <p className="text-xs [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-[10px] font-semibold text-[#059669]">
+            <p className="text-xs [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
               Transaksi lunas hari ini
             </p>
           </div>
         </div>
 
         {/* KPI 3: Progress Target Sales */}
-        <div className="bg-white dark:bg-[#111827] rounded-2xl [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:rounded-xl border border-slate-200 dark:border-slate-800 p-5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:p-2.5 flex items-start gap-4 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:gap-2">
-          <div className="w-11 h-11 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] flex items-center justify-center shrink-0 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:hidden">
+        <div className="bg-surface rounded-2xl [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:rounded-xl border border-border-subtle shadow-xs hover:border-blue-300 dark:hover:border-blue-800/80 transition p-5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:p-2.5 flex items-start gap-4 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:gap-2">
+          <div className="w-11 h-11 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-brand flex items-center justify-center shrink-0 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:hidden">
             <Target className="w-5 h-5" />
           </div>
           <div className="min-w-0 flex-1 space-y-1.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:space-y-0.5">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-[10px] [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:truncate font-medium text-slate-500 dark:text-slate-400">
+              <p className="text-xs [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-[10px] [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:truncate font-medium text-text-secondary">
                 Progress Target Sales
               </p>
-              <span className="text-xs [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-[10px] font-bold font-mono tabular-nums text-[#2563EB]">
+              <span className="text-xs [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-[10px] font-bold font-mono tabular-nums text-brand">
                 {targetPercent}%
               </span>
             </div>
-            <p className="text-2xl [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-sm font-bold tracking-tight font-mono tabular-nums text-slate-900 dark:text-slate-100 truncate">
+            <p className="text-2xl [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-sm font-bold tracking-tight font-mono tabular-nums text-text-primary truncate">
               {formatRupiah(targetSales)}
             </p>
-            <div className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+            <div className="w-full h-1.5 rounded-full bg-subtle overflow-hidden">
               <div
-                className="h-full rounded-full bg-[#2563EB] transition-all"
+                className="h-full rounded-full bg-brand transition-all"
                 style={{ width: `${targetPercent}%` }}
               />
             </div>
-            <p className="text-[11px] [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-[10px] font-medium text-slate-500 dark:text-slate-400 font-mono tabular-nums truncate">
+            <p className="text-[11px] [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-[10px] font-medium text-text-secondary font-mono tabular-nums truncate">
               {targetSales > 0
                 ? targetRemaining > 0
                   ? `Sisa ${formatRupiah(targetRemaining)}`
@@ -535,18 +538,18 @@ export function ExecutiveDashboardClient({
         </div>
 
         {/* KPI 4: Rata-Rata Order (AOV) */}
-        <div className="bg-white dark:bg-[#111827] rounded-2xl [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:rounded-xl border border-slate-200 dark:border-slate-800 p-5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:p-2.5 flex items-start gap-4 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:gap-2">
-          <div className="w-11 h-11 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] flex items-center justify-center shrink-0 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:hidden">
+        <div className="bg-surface rounded-2xl [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:rounded-xl border border-border-subtle shadow-xs hover:border-blue-300 dark:hover:border-blue-800/80 transition p-5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:p-2.5 flex items-start gap-4 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:gap-2">
+          <div className="w-11 h-11 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-brand flex items-center justify-center shrink-0 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:hidden">
             <Receipt className="w-5 h-5" />
           </div>
           <div className="min-w-0 flex-1 space-y-1 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:space-y-0.5">
-            <p className="text-xs [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-[10px] [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:truncate font-medium text-slate-500 dark:text-slate-400">
+            <p className="text-xs [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-[10px] [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:truncate font-medium text-text-secondary">
               Rata-Rata Order (AOV)
             </p>
-            <p className="text-2xl [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-sm font-bold tracking-tight font-mono tabular-nums text-slate-900 dark:text-slate-100 truncate">
+            <p className="text-2xl [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-sm font-bold tracking-tight font-mono tabular-nums text-text-primary truncate">
               {formatRupiah(aov)}
             </p>
-            <p className="text-xs [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-[10px] font-medium text-slate-500 dark:text-slate-400">
+            <p className="text-xs [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-[10px] font-medium text-text-secondary">
               Per transaksi lunas
             </p>
           </div>
@@ -556,17 +559,17 @@ export function ExecutiveDashboardClient({
       {/* Baris 2 — Grafik Recharts & Ringkasan Channel */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:gap-3">
         {/* Kiri: Grafik Tren Penjualan */}
-        <div className="lg:col-span-8 bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 p-5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:p-3 space-y-4 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:space-y-2">
+        <div className="lg:col-span-8 bg-surface rounded-2xl border border-border-subtle shadow-xs p-5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:p-3 space-y-4 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:space-y-2">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="text-sm font-bold tracking-tight text-slate-900 dark:text-slate-100">
+              <h2 className="text-sm font-bold tracking-tight text-text-primary">
                 Tren Penjualan
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-text-secondary">
                 Batang biru gelap menandai jam/hari dengan omzet tertinggi.
               </p>
             </div>
-            <div className="inline-flex p-1 rounded-xl bg-[#F8FAFC] dark:bg-[#090D16] border border-slate-200 dark:border-slate-800">
+            <div className="inline-flex p-1 rounded-xl bg-subtle border border-border-subtle">
               {[
                 { key: "today" as const, label: "Hari Ini" },
                 { key: "7d" as const, label: "7 Hari" },
@@ -576,10 +579,10 @@ export function ExecutiveDashboardClient({
                   key={t.key}
                   type="button"
                   onClick={() => setTrendRange(t.key)}
-                  className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition ${
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
                     trendRange === t.key
-                      ? "bg-[#2563EB] text-white"
-                      : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+                      ? "bg-brand text-white"
+                      : "text-text-secondary hover:text-text-primary"
                   }`}
                 >
                   {t.label}
@@ -594,16 +597,16 @@ export function ExecutiveDashboardClient({
                 <CartesianGrid
                   vertical={false}
                   strokeDasharray="4 4"
-                  stroke="#E2E8F0"
+                  stroke={isDark ? "#1E293B" : "#E2E8F0"}
                 />
                 <XAxis
                   dataKey="label"
-                  tick={{ fontSize: 11, fill: "#64748B" }}
+                  tick={{ fontSize: 11, fill: isDark ? "#94A3B8" : "#64748B" }}
                   axisLine={false}
                   tickLine={false}
                 />
                 <YAxis
-                  tick={{ fontSize: 11, fill: "#64748B" }}
+                  tick={{ fontSize: 11, fill: isDark ? "#94A3B8" : "#64748B" }}
                   axisLine={false}
                   tickLine={false}
                   tickFormatter={(v) =>
@@ -611,22 +614,22 @@ export function ExecutiveDashboardClient({
                   }
                 />
                 <Tooltip
-                  cursor={{ fill: "rgba(37, 99, 235, 0.08)" }}
+                  cursor={{ fill: isDark ? "rgba(59, 130, 246, 0.14)" : "rgba(37, 99, 235, 0.08)" }}
                   contentStyle={{
-                    backgroundColor: "#FFFFFF",
-                    borderColor: "#E2E8F0",
+                    backgroundColor: isDark ? "#0F172A" : "#FFFFFF",
+                    borderColor: isDark ? "#1E293B" : "#E2E8F0",
                     borderRadius: "12px",
-                    boxShadow: "0 10px 25px -5px rgba(15, 23, 42, 0.12)",
+                    boxShadow: "0 10px 25px -5px rgba(15, 23, 42, 0.25)",
                     padding: "8px 12px",
                   }}
                   labelStyle={{
-                    color: "#0F172A",
+                    color: isDark ? "#F1F5F9" : "#0F172A",
                     fontWeight: 700,
                     fontSize: "12px",
                     marginBottom: "4px",
                   }}
                   itemStyle={{
-                    color: "#2563EB",
+                    color: isDark ? "#60A5FA" : "#2563EB",
                     fontWeight: 700,
                     fontSize: "12px",
                   }}
@@ -655,17 +658,17 @@ export function ExecutiveDashboardClient({
         {/* Kanan: Omzet per Channel & Alert Stok Menipis */}
         <div className="lg:col-span-4 space-y-5">
           {/* Omzet per Channel */}
-          <div className="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-4">
+          <div className="bg-surface rounded-2xl border border-border-subtle shadow-xs p-5 space-y-4">
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-brand flex items-center justify-center shrink-0">
                   <Wallet className="w-4 h-4" />
                 </div>
                 <div>
-                  <h2 className="text-sm font-bold tracking-tight text-slate-900 dark:text-slate-100">
+                  <h2 className="text-sm font-bold tracking-tight text-text-primary">
                     Omzet per Channel
                   </h2>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  <p className="text-[11px] text-text-secondary">
                     {filteredChannelBreakdown.label}
                   </p>
                 </div>
@@ -673,7 +676,7 @@ export function ExecutiveDashboardClient({
             </div>
 
             {/* Filter Periode Channel */}
-            <div className="flex flex-wrap gap-1 p-1 rounded-xl bg-[#F8FAFC] dark:bg-[#090D16] border border-slate-200 dark:border-slate-800">
+            <div className="flex flex-wrap gap-1 p-1 rounded-xl bg-subtle border border-border-subtle">
               {[
                 { key: "today" as const, label: "Hari Ini" },
                 { key: "7d" as const, label: "7 Hari" },
@@ -684,10 +687,10 @@ export function ExecutiveDashboardClient({
                   key={opt.key}
                   type="button"
                   onClick={() => setChannelRange(opt.key)}
-                  className={`flex-1 min-w-[56px] px-2 py-1 rounded-lg text-[11px] font-bold transition ${
+                  className={`flex-1 min-w-[56px] px-2 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ${
                     channelRange === opt.key
-                      ? "bg-[#2563EB] text-white"
-                      : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
+                      ? "bg-brand text-white"
+                      : "text-text-secondary hover:text-text-primary"
                   }`}
                 >
                   {opt.label}
@@ -701,65 +704,65 @@ export function ExecutiveDashboardClient({
                   type="date"
                   value={channelCustomStart}
                   onChange={(e) => setChannelCustomStart(e.target.value)}
-                  className="px-2.5 py-1.5 rounded-lg bg-[#F8FAFC] dark:bg-[#090D16] border border-slate-200 dark:border-slate-800 text-[11px] font-mono text-slate-800 dark:text-slate-200"
+                  className="px-2.5 py-1.5 rounded-lg bg-subtle border border-border-subtle text-[11px] font-mono text-text-primary"
                 />
                 <input
                   type="date"
                   value={channelCustomEnd}
                   onChange={(e) => setChannelCustomEnd(e.target.value)}
-                  className="px-2.5 py-1.5 rounded-lg bg-[#F8FAFC] dark:bg-[#090D16] border border-slate-200 dark:border-slate-800 text-[11px] font-mono text-slate-800 dark:text-slate-200"
+                  className="px-2.5 py-1.5 rounded-lg bg-subtle border border-border-subtle text-[11px] font-mono text-text-primary"
                 />
               </div>
             )}
 
             <div className="space-y-2 text-xs">
-              <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#F8FAFC] dark:bg-[#090D16] border border-slate-100 dark:border-slate-800/80">
-                <span className="font-semibold text-slate-900 dark:text-slate-100">QRIS</span>
-                <span className="font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
+              <div className="flex items-center justify-between p-2.5 rounded-xl bg-subtle border border-border-subtle">
+                <span className="font-semibold text-text-primary">QRIS</span>
+                <span className="font-bold font-mono tabular-nums text-text-primary">
                   {formatRupiah(filteredChannelBreakdown.qris)}
                 </span>
               </div>
-              <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#F8FAFC] dark:bg-[#090D16] border border-slate-100 dark:border-slate-800/80">
-                <span className="font-semibold text-slate-900 dark:text-slate-100">Tunai</span>
-                <span className="font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
+              <div className="flex items-center justify-between p-2.5 rounded-xl bg-subtle border border-border-subtle">
+                <span className="font-semibold text-text-primary">Tunai</span>
+                <span className="font-bold font-mono tabular-nums text-text-primary">
                   {formatRupiah(filteredChannelBreakdown.cash)}
                 </span>
               </div>
-              <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#F8FAFC] dark:bg-[#090D16] border border-slate-100 dark:border-slate-800/80">
-                <span className="font-semibold text-slate-900 dark:text-slate-100">
+              <div className="flex items-center justify-between p-2.5 rounded-xl bg-subtle border border-border-subtle">
+                <span className="font-semibold text-text-primary">
                   GoFood / Grab / Shopee
                 </span>
-                <span className="font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
+                <span className="font-bold font-mono tabular-nums text-text-primary">
                   {formatRupiah(filteredChannelBreakdown.ojol)}
                 </span>
               </div>
             </div>
 
             {/* Ringkasan Kas & Modal Awal Deposit */}
-            <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-1.5 text-xs">
-              <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+            <div className="pt-3 border-t border-border-subtle space-y-1.5 text-xs">
+              <div className="flex items-center justify-between text-[11px] text-text-secondary">
                 <span>Modal Awal Deposit</span>
-                <span className="font-mono tabular-nums font-semibold text-slate-700 dark:text-slate-300">
+                <span className="font-mono tabular-nums font-semibold text-text-primary">
                   {formatRupiah(cashDrawerInitial)}
                 </span>
               </div>
-              <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+              <div className="flex items-center justify-between text-[11px] text-text-secondary">
                 <span>+ Pemasukan Tunai</span>
-                <span className="font-mono tabular-nums font-semibold text-[#059669]">
+                <span className="font-mono tabular-nums font-semibold text-emerald-600 dark:text-emerald-400">
                   +{formatRupiah(filteredChannelBreakdown.cash)}
                 </span>
               </div>
               <div className="flex items-center justify-between p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-900/50">
-                <span className="font-bold text-slate-900 dark:text-slate-100">
+                <span className="font-bold text-text-primary">
                   Estimasi Kas Closing
                 </span>
-                <span className="font-extrabold font-mono tabular-nums text-[#059669]">
+                <span className="font-extrabold font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
                   {formatRupiah(estimatedClosingCash)}
                 </span>
               </div>
-              <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 pt-0.5">
+              <div className="flex items-center justify-between text-[11px] text-text-secondary pt-0.5">
                 <span>Total Non-Tunai (QRIS + Ojol)</span>
-                <span className="font-mono tabular-nums font-semibold text-[#2563EB]">
+                <span className="font-mono tabular-nums font-semibold text-brand">
                   {formatRupiah(nonCashTotal)}
                 </span>
               </div>
@@ -767,7 +770,7 @@ export function ExecutiveDashboardClient({
           </div>
 
           {/* Alert Stok Menipis */}
-          <div className="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-3">
+          <div className="bg-surface rounded-2xl border border-border-subtle shadow-xs p-5 space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <span className="px-2.5 py-1 rounded-full bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 text-[11px] font-bold inline-flex items-center gap-1">
@@ -777,7 +780,7 @@ export function ExecutiveDashboardClient({
               </div>
               <Link
                 href={`/${store.slug}/admin/inventory`}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[#2563EB] hover:underline"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline"
               >
                 <span>Opname</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -795,7 +798,7 @@ export function ExecutiveDashboardClient({
                     key={m.id}
                     className="flex items-center justify-between p-2.5 rounded-xl bg-rose-50/70 dark:bg-rose-950/30 text-xs"
                   >
-                    <span className="font-semibold text-slate-900 dark:text-slate-100 truncate">
+                    <span className="font-semibold text-text-primary truncate">
                       {m.name}
                     </span>
                     <span className="font-bold font-mono tabular-nums text-rose-700 dark:text-rose-300 shrink-0">
@@ -808,7 +811,7 @@ export function ExecutiveDashboardClient({
                     key={ing.id}
                     className="flex items-center justify-between p-2.5 rounded-xl bg-rose-50/70 dark:bg-rose-950/30 text-xs"
                   >
-                    <span className="font-semibold text-slate-900 dark:text-slate-100 truncate">
+                    <span className="font-semibold text-text-primary truncate">
                       {ing.name}
                     </span>
                     <span className="font-bold font-mono tabular-nums text-rose-700 dark:text-rose-300 shrink-0">
@@ -823,23 +826,23 @@ export function ExecutiveDashboardClient({
       </div>
 
       {/* Baris 3 — Top 5 Menu Terlaris */}
-      <div className="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-4">
+      <div className="bg-surface rounded-2xl border border-border-subtle shadow-xs p-5 space-y-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-brand flex items-center justify-center shrink-0">
             <Award className="w-4 h-4" />
           </div>
           <div>
-            <h2 className="text-sm font-bold tracking-tight text-slate-900 dark:text-slate-100">
+            <h2 className="text-sm font-bold tracking-tight text-text-primary">
               Top 5 Menu Terlaris
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-text-secondary">
               Berdasarkan total porsi terjual dalam 30 hari terakhir.
             </p>
           </div>
         </div>
 
         {topMenus.length === 0 ? (
-          <p className="text-xs text-slate-500 dark:text-slate-400 py-4">
+          <p className="text-xs text-text-secondary py-4">
             Belum ada data penjualan menu.
           </p>
         ) : (
@@ -847,9 +850,9 @@ export function ExecutiveDashboardClient({
             {topMenus.map((item, idx) => (
               <div
                 key={item.name}
-                className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-[#F8FAFC] dark:bg-[#090D16] flex items-center gap-3"
+                className="p-3 rounded-xl border border-border-subtle bg-subtle flex items-center gap-3"
               >
-                <div className="w-11 h-11 rounded-xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 overflow-hidden shrink-0 flex items-center justify-center">
+                <div className="w-11 h-11 rounded-xl bg-surface border border-border-subtle overflow-hidden shrink-0 flex items-center justify-center">
                   {item.imageUrl ? (
                     <img
                       src={item.imageUrl}

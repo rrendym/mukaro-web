@@ -317,11 +317,11 @@ export function LiveOrdersClient({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:gap-1.5">
         <div>
-          <h1 className="text-2xl [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-base font-extrabold tracking-[-0.03em] text-slate-900 dark:text-slate-100 flex items-center gap-2">
-            <BellRing className="w-6 h-6 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:w-4 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:h-4 text-[#2563EB]" />
+          <h1 className="text-2xl [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-base font-extrabold tracking-[-0.03em] text-text-primary flex items-center gap-2">
+            <BellRing className="w-6 h-6 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:w-4 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:h-4 text-brand" />
             <span>Pesanan Live &amp; Dapur</span>
           </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:hidden">
+          <p className="text-xs text-text-secondary mt-0.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:hidden">
             Pantau pesanan masuk secara real-time, proses dapur, dan cetak struk 58mm.
           </p>
         </div>
@@ -330,12 +330,12 @@ export function LiveOrdersClient({
           <button
             type="button"
             onClick={handleToggleSound}
-            className={`px-3.5 py-2 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:px-2.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:py-1 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-[11px] rounded-xl text-xs font-semibold border flex items-center gap-1.5 transition ${
+            className={`px-3.5 py-2 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:px-2.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:py-1 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-[11px] rounded-xl text-xs font-semibold border flex items-center gap-1.5 transition cursor-pointer ${
               autoplayBlocked
                 ? "bg-amber-50 dark:bg-amber-950/50 border-amber-200 dark:border-amber-900/60 text-amber-700 dark:text-amber-300"
                 : soundEnabled
                   ? "bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-900/60 text-emerald-700 dark:text-emerald-300"
-                  : "bg-white dark:bg-[#111827] border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400"
+                  : "bg-surface border-border-subtle text-text-secondary"
             }`}
           >
             {soundEnabled && !autoplayBlocked ? (
@@ -353,10 +353,10 @@ export function LiveOrdersClient({
           <button
             type="button"
             onClick={toggleWakeLock}
-            className={`px-3.5 py-2 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:px-2.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:py-1 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-[11px] rounded-xl text-xs font-semibold border flex items-center gap-1.5 transition ${
+            className={`px-3.5 py-2 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:px-2.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:py-1 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-[11px] rounded-xl text-xs font-semibold border flex items-center gap-1.5 transition cursor-pointer ${
               wakeLockActive
-                ? "bg-[#2563EB] border-[#2563EB] text-white"
-                : "bg-white dark:bg-[#111827] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
+                ? "bg-brand border-brand text-white"
+                : "bg-surface border-border-subtle text-text-primary hover:bg-subtle"
             }`}
           >
             <Monitor className="w-3.5 h-3.5" />
@@ -391,10 +391,10 @@ export function LiveOrdersClient({
             key={tab.key}
             type="button"
             onClick={() => setActiveTab(tab.key)}
-            className={`px-4 py-2 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:px-3 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:py-1.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-[11px] rounded-xl text-xs font-semibold whitespace-nowrap transition ${
+            className={`px-4 py-2 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:px-3 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:py-1.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:text-[11px] rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer ${
               activeTab === tab.key
-                ? "bg-[#2563EB] text-white"
-                : "bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+                ? "bg-brand text-white shadow-xs"
+                : "bg-surface border border-border-subtle text-text-secondary hover:text-text-primary"
             }`}
           >
             {tab.label}
@@ -404,7 +404,7 @@ export function LiveOrdersClient({
 
       {/* Orders Grid */}
       {currentList.length === 0 ? (
-        <div className="bg-white dark:bg-[#111827] rounded-2xl p-12 text-center border border-slate-200 dark:border-slate-800 text-sm text-slate-500 dark:text-slate-400">
+        <div className="bg-surface rounded-2xl p-12 text-center border border-border-subtle shadow-xs text-sm text-text-secondary">
           Tidak ada pesanan pada tab ini.
         </div>
       ) : (
@@ -422,10 +422,10 @@ export function LiveOrdersClient({
             return (
               <div
                 key={order.id}
-                className="bg-white dark:bg-[#111827] rounded-2xl [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:rounded-xl border border-slate-200 dark:border-slate-800 flex flex-col justify-between overflow-hidden"
+                className="bg-surface rounded-2xl [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:rounded-xl border border-border-subtle shadow-xs flex flex-col justify-between overflow-hidden"
               >
                 {/* Card header strip */}
-                <div className="bg-[#0F172A] text-white px-4 py-2.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:px-3 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:py-1.5 flex items-center justify-between gap-2">
+                <div className="bg-[#0F172A] dark:bg-[#090D16] border-b border-slate-800 text-white px-4 py-2.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:px-3 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:py-1.5 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-sm font-mono font-bold tabular-nums tracking-tight">
                       {order.order_number}
@@ -434,18 +434,18 @@ export function LiveOrdersClient({
                       {order.order_source}
                     </span>
                     {order.table_number && (
-                      <span className="px-2 py-0.5 rounded-full bg-[#2563EB] text-white text-[10px] font-bold">
+                      <span className="px-2 py-0.5 rounded-full bg-brand text-white text-[10px] font-bold">
                         Meja {order.table_number}
                       </span>
                     )}
                   </div>
                   <span
-                    className={`px-2.5 py-1 rounded-full text-[10px] font-bold shrink-0 ${
+                    className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 border ${
                       order.payment_status === "paid"
-                        ? "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700"
+                        ? "bg-emerald-500/20 text-emerald-300 border-emerald-400/30"
                         : order.payment_status === "pending"
-                          ? "bg-rose-50 dark:bg-rose-950/50 text-rose-700"
-                          : "bg-white/10 text-white/80"
+                          ? "bg-rose-500/20 text-rose-300 border-rose-400/30"
+                          : "bg-white/10 text-white/80 border-white/15"
                     }`}
                   >
                     {order.payment_status === "paid"
@@ -457,7 +457,7 @@ export function LiveOrdersClient({
                 </div>
 
                 <div className="p-4 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:p-2.5 space-y-3 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:space-y-2 flex-1">
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <p className="text-xs text-text-secondary">
                     {order.customer_name || "Pelanggan"} •{" "}
                     {new Date(order.created_at).toLocaleTimeString("id-ID", {
                       hour: "2-digit",
@@ -466,14 +466,14 @@ export function LiveOrdersClient({
                   </p>
 
                   {/* Items */}
-                  <div className="border-t border-b border-slate-200 dark:border-slate-800 py-3 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:py-1.5 space-y-2 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:space-y-1">
+                  <div className="border-t border-b border-border-subtle py-3 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:py-1.5 space-y-2 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:space-y-1">
                     {(order.order_items || []).map((item) => (
                       <div
                         key={item.id}
                         className="flex justify-between gap-2 text-xs"
                       >
                         <div>
-                          <span className="font-bold text-slate-900 dark:text-slate-100">
+                          <span className="font-bold text-text-primary">
                             {item.qty}x {item.menu_name}
                           </span>
                           {item.selected_variants &&
@@ -490,7 +490,7 @@ export function LiveOrdersClient({
                             </p>
                           )}
                         </div>
-                        <span className="font-semibold text-slate-700 dark:text-slate-300 shrink-0 font-mono tabular-nums">
+                        <span className="font-semibold text-text-primary shrink-0 font-mono tabular-nums">
                           {formatRupiah(Number(item.subtotal))}
                         </span>
                       </div>
@@ -498,19 +498,19 @@ export function LiveOrdersClient({
                   </div>
 
                   {order.notes && (
-                    <p className="text-xs bg-[#F8FAFC] dark:bg-[#090D16] border border-slate-100 dark:border-slate-800/80 p-2.5 rounded-xl text-slate-700 dark:text-slate-300">
+                    <p className="text-xs bg-subtle border border-border-subtle p-2.5 rounded-xl text-text-primary">
                       <span className="font-bold">Catatan:</span> {order.notes}
                     </p>
                   )}
 
                   {order.void_reason && (
-                    <p className="text-xs bg-rose-50 dark:bg-rose-950/50 p-2.5 rounded-xl text-rose-700">
+                    <p className="text-xs bg-rose-50 dark:bg-rose-950/50 p-2.5 rounded-xl text-rose-700 dark:text-rose-300">
                       <span className="font-bold">Alasan Batal:</span>{" "}
                       {order.void_reason}
                     </p>
                   )}
 
-                  <div className="flex items-center justify-between text-sm font-bold text-slate-900 dark:text-slate-100">
+                  <div className="flex items-center justify-between text-sm font-bold text-text-primary">
                     <span>Total ({order.payment_method || "-"})</span>
                     <span className="font-mono tabular-nums">{formatRupiah(Number(order.total_amount))}</span>
                   </div>
@@ -523,7 +523,7 @@ export function LiveOrdersClient({
                       type="button"
                       disabled={processingId === order.id}
                       onClick={() => handleAcceptCash(order)}
-                      className="flex-1 py-2.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:py-1.5 px-4 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:px-3 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold flex items-center justify-center gap-1.5 disabled:opacity-60 transition"
+                      className="flex-1 py-2.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:py-1.5 px-4 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:px-3 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-semibold flex items-center justify-center gap-1.5 disabled:opacity-60 transition cursor-pointer"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       <span>Terima Tunai &amp; Proses</span>
@@ -535,7 +535,7 @@ export function LiveOrdersClient({
                       type="button"
                       disabled={processingId === order.id}
                       onClick={() => handleUpdateStatus(order, nextAction.next)}
-                      className="flex-1 py-2.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:py-1.5 px-4 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:px-3 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold disabled:opacity-60 transition"
+                      className="flex-1 py-2.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:py-1.5 px-4 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:px-3 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-semibold disabled:opacity-60 transition cursor-pointer"
                     >
                       {nextAction.label}
                     </button>
@@ -544,7 +544,7 @@ export function LiveOrdersClient({
                   <button
                     type="button"
                     onClick={() => setPrintOrder(order)}
-                    className="py-2.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:py-1.5 px-3.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:px-2.5 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-[#F8FAFC] dark:hover:bg-[#090D16] flex items-center gap-1.5 transition"
+                    className="py-2.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:py-1.5 px-3.5 [@media(orientation:landscape)_and_(max-height:500px)_and_(max-width:1023px)]:px-2.5 rounded-xl border border-border-subtle text-xs font-semibold text-text-primary hover:bg-subtle flex items-center gap-1.5 transition cursor-pointer"
                   >
                     <Printer className="w-3.5 h-3.5" />
                     <span>Cetak</span>
@@ -559,7 +559,7 @@ export function LiveOrdersClient({
                         setVoidReason("");
                         setVoidError(null);
                       }}
-                      className="py-2.5 px-3.5 rounded-xl border border-rose-200 dark:border-rose-900/60 text-xs font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/50 flex items-center gap-1 transition"
+                      className="py-2.5 px-3.5 rounded-xl border border-rose-200 dark:border-rose-900/60 text-xs font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/50 flex items-center gap-1 transition cursor-pointer"
                     >
                       <XCircle className="w-3.5 h-3.5" />
                       <span>Void</span>
@@ -579,17 +579,17 @@ export function LiveOrdersClient({
           onClick={() => setVoidOrder(null)}
         >
           <div
-            className="w-full max-w-sm bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-4 shadow-2xl"
+            className="w-full max-w-sm bg-surface rounded-2xl border border-border-subtle p-6 space-y-4 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-extrabold tracking-tight text-slate-900 dark:text-slate-100">
+              <h3 className="text-base font-extrabold tracking-tight text-text-primary">
                 Batalkan / Void {voidOrder.order_number}
               </h3>
               <button
                 type="button"
                 onClick={() => setVoidOrder(null)}
-                className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700 transition"
+                className="w-8 h-8 rounded-full bg-subtle border border-border-subtle text-text-secondary hover:text-text-primary flex items-center justify-center transition"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -603,7 +603,7 @@ export function LiveOrdersClient({
 
             <form onSubmit={handleConfirmVoid} className="space-y-3">
               <div>
-                <label className="block text-xs font-bold text-slate-900 dark:text-slate-100 mb-1">
+                <label className="block text-xs font-bold text-text-primary mb-1">
                   PIN Supervisor *
                 </label>
                 <input
@@ -612,11 +612,11 @@ export function LiveOrdersClient({
                   value={voidPin}
                   onChange={(e) => setVoidPin(e.target.value)}
                   placeholder="Masukkan PIN Supervisor"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#090D16] text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[#2563EB] transition"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-border-subtle bg-subtle text-sm text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-brand transition"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-900 dark:text-slate-100 mb-1">
+                <label className="block text-xs font-bold text-text-primary mb-1">
                   Alasan Pembatalan *
                 </label>
                 <input
@@ -625,7 +625,7 @@ export function LiveOrdersClient({
                   value={voidReason}
                   onChange={(e) => setVoidReason(e.target.value)}
                   placeholder="Contoh: Salah input / Stok habis"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#090D16] text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[#2563EB] transition"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-border-subtle bg-subtle text-sm text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-brand transition"
                 />
               </div>
               <button
