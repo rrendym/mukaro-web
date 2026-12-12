@@ -2,29 +2,67 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
+  /* Kompatibilitas lama */
   --background: #FFFFFF;
-  --foreground: #0F172A;
+  --foreground: #0B1B3F;
+
+  /* Surface */
   --bg-canvas: #FFFFFF;
   --bg-surface: #FFFFFF;
-  --bg-subtle: #F8FAFC;
-  --border-subtle: #E2E8F0;
-  --text-primary: #0F172A;
-  --text-secondary: #64748B;
+  --bg-subtle: #F3F6FC;
+  --border-subtle: #DCE3F0;
+  --bg-inverse: #0B1B3F;
+  --bg-brand-soft: #E8F0FF;
+
+  /* Teks */
+  --text-primary: #0B1B3F;
+  --text-secondary: #55648A;
+  --text-on-inverse: #F4F7FF;
+  --text-on-inverse-muted: #A9B8DD;
+
+  /* Brand + aksen */
   --brand-primary: #2563EB;
   --brand-primary-hover: #1D4ED8;
+  --accent: #FFB627;
+  --accent-ink: #1B1400;
+
+  /* Status: hanya untuk status order/stok/pembayaran */
+  --success: #15803D;  --success-soft: #DCFCE7;
+  --warning: #B45309;  --warning-soft: #FEF3C7;
+  --danger:  #B91C1C;  --danger-soft:  #FEE2E2;
+
+  /* Bentuk */
+  --radius-card: 12px;
+  --radius-panel: 28px;
+  --shadow-float: 0 10px 32px rgba(11, 27, 63, 0.14), 0 2px 6px rgba(11, 27, 63, 0.06);
 }
 
 .dark {
-  --background: #090D16;
-  --foreground: #F1F5F9;
-  --bg-canvas: #090D16;
-  --bg-surface: #0F172A;
-  --bg-subtle: #111827;
-  --border-subtle: #1E293B;
-  --text-primary: #F1F5F9;
-  --text-secondary: #94A3B8;
-  --brand-primary: #3B82F6;
-  --brand-primary-hover: #2563EB;
+  --background: #070D1F;
+  --foreground: #EEF3FF;
+
+  --bg-canvas: #070D1F;
+  --bg-surface: #0D1838;
+  --bg-subtle: #111F45;
+  --border-subtle: #22336B;
+  --bg-inverse: #122255;
+  --bg-brand-soft: #14265E;
+
+  --text-primary: #EEF3FF;
+  --text-secondary: #9AA8CC;
+  --text-on-inverse: #F4F7FF;
+  --text-on-inverse-muted: #A9B8DD;
+
+  --brand-primary: #4F86F7;
+  --brand-primary-hover: #3B72E6;
+  --accent: #FFB627;
+  --accent-ink: #1B1400;
+
+  --success: #4ADE80;  --success-soft: rgba(74, 222, 128, 0.14);
+  --warning: #FBBF24;  --warning-soft: rgba(251, 191, 36, 0.14);
+  --danger:  #F87171;  --danger-soft:  rgba(248, 113, 113, 0.14);
+
+  --shadow-float: 0 12px 36px rgba(0, 0, 0, 0.6);
 }
 
 @theme inline {
@@ -38,8 +76,40 @@
   --color-text-secondary: var(--text-secondary);
   --color-brand: var(--brand-primary);
   --color-brand-hover: var(--brand-primary-hover);
+  --color-brand-soft: var(--bg-brand-soft);
+  --color-inverse: var(--bg-inverse);
+  --color-on-inverse: var(--text-on-inverse);
+  --color-on-inverse-muted: var(--text-on-inverse-muted);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+
+  --radius-card: var(--radius-card);
+  --radius-panel: var(--radius-panel);
+  --shadow-float: var(--shadow-float);
+
   --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Headline fluid: ~40px di mobile, maks ~88px di desktop */
+@utility display-xl {
+  font-size: clamp(2.5rem, 1.2rem + 6vw, 5.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+  font-weight: 800;
+}
+@utility display-lg {
+  font-size: clamp(2rem, 1.1rem + 3.6vw, 3.75rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-weight: 800;
 }
 
 html {
